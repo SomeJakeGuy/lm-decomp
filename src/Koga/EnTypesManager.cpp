@@ -84,16 +84,16 @@ namespace Koga {
         const char* name;
         
         if (param_1->isValid() && param_1->getToolData()->getValue(param_1->mEntryIndex, "name", &name)) {
-            return EnTypesManager::fn_800DAB18(name);
+            return EnTypesManager::getActorIndex(name);
         }
 
         return -1;
     }
 
-    s32 EnTypesManager::fn_800DAB18(const char* pName) {
+    s32 EnTypesManager::getActorIndex(const char* pName) {
         u32 nameHash = hashStringSeperate(pName);
 
-        for (u32 i = 0; i < 381; i++) {
+        for (u32 i = 0; i < ACTOR_DATA_COUNT; i++) {
             if (nameHash == hashStringSeperate(ActorData::getActorName(i))) {
                 if (strcmp(pName, ActorData::getActorName(i)) == 0) {
                     return i;

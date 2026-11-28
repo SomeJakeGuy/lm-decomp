@@ -4,7 +4,9 @@
 #include <types.h>
 #include <JSystem/JUtility/JUTColor.hpp>
 
+#define ACTOR_DATA_COUNT 381
 
+// This could actually be just CharacterData instead and actually be apart of Character.cpp? Unsure.
 class ActorData {
     public:
         /* 0x0 */ u32 mGroupID;
@@ -23,9 +25,6 @@ class ActorData {
         static const char* getActorName(s32);
         static u16 checkFlags(s32, u16);
         static ActorData* getActorData(s32);
-    
-    private:
-        static ActorData sActorData[];
 };
 
 #endif

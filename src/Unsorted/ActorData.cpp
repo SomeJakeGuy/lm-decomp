@@ -1,7 +1,7 @@
 #include "Unsorted/ActorData.hpp"
 #include "Koga/EnTypesManager.hpp"
 
-ActorData ActorData::sActorData[381] = {
+ActorData sActorData[] = {
     {0, 0, 0, 2, 0, -1, -1, "luige"},
     {0, 0, 0, 0xA, 0x800, -1, -1, "waluige"},
     {0x14, 3, 0, 2, 0x800, -1, -1, "dluige01"},
@@ -386,11 +386,11 @@ ActorData ActorData::sActorData[381] = {
 };
 
 u32 ActorData::getGroupID(s32 idx) {
-    return ActorData::sActorData[idx].mGroupID;
+    return sActorData[idx].mGroupID;
 }
 
 u16 ActorData::fn_8006A36C(s32 idx) {
-    return ActorData::sActorData[idx]._4;
+    return sActorData[idx]._4;
 }
 
 u32 ActorData::getEnemyBrightColor(s32 idx) {
@@ -398,14 +398,14 @@ u32 ActorData::getEnemyBrightColor(s32 idx) {
 }
 
 const char* ActorData::getActorName(s32 idx) {
-    return ActorData::sActorData[idx].mActorName;
+    return sActorData[idx].mActorName;
 }
 
 u16 ActorData::checkFlags(s32 idx, u16 flag) {
-    ActorData* pData = &ActorData::sActorData[idx];
+    ActorData* pData = &sActorData[idx];
     return pData->mFlags & flag;
 }
 
 ActorData* ActorData::getActorData(s32 idx) {
-    return &ActorData::sActorData[idx];
+    return &sActorData[idx];
 }
