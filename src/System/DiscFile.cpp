@@ -223,7 +223,7 @@ u8* openDiscFileAsync(const char* pFileName, DiscFileCallback pCallback, u8* pBu
 }
 
 //https://decomp.me/scratch/KlViD
-u8* openCompressedArchiveAsync(const char* pFileName, DiscFileCallback pCallback, u8* pArchiveBuffer, void* pCallbackArg) {
+JKRMemArchive* openCompressedArchiveAsync(const char* pFileName, DiscFileCallback pCallback, u8* pArchiveBuffer, void* pCallbackArg) {
     // Loads a Yay0-compressed archive and attempts to unpack it before mounting it.
     sDiscFileQueue.mAllocDirection = ALLOC_DIR_TAIL;
     // Seems like inlined init, though based on LMDvdFileOpen it could not be?
@@ -265,11 +265,11 @@ u8* openCompressedArchiveAsync(const char* pFileName, DiscFileCallback pCallback
     if (pArchiveBuffer != 0) {
         sDiscFileQueue.mCurrFileInfo->mBufferBreakFlag = MBF_0;
     }
-    return reinterpret_cast<u8*>(ret);
+    return ret;
 }
 
-u8* openCompressedArchive(const char* pFileName, u8* pBuffer) {
-    u8* data = openCompressedArchiveAsync(pFileName, nullptr, pBuffer, nullptr);
+JKRMemArchive* openCompressedArchive(const char* pFileName, u8* pBuffer) {
+    JKRMemArchive* data = openCompressedArchiveAsync(pFileName, nullptr, pBuffer, nullptr);
     u32 msg;
     OSReceiveMessage(&sDiscFileQueue.mCurrFileInfo->mMsgQueue, &msg, OS_MESSAGE_BLOCK);
     return data;
