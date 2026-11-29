@@ -3,6 +3,7 @@
 
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
+#include <JSystem/JGeometry/JGVec3.hpp>
 
 class RoomInfo {
 
@@ -10,11 +11,11 @@ class RoomInfo {
 
 class EventInfo {
     public:
-        EventInfo(); // Probably 8002DA34
+        EventInfo();
 
         static void loadEventInfo();
 
-        /* 0x00 */ Vec mPos;
+        /* 0x00 */ JGeometry::TVec3f mPos;
         /* 0x0C */ u32 mNum;
         /* 0x10 */ u32 mIfType;
         /* 0x14 */ u32 mArea;
