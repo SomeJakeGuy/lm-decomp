@@ -1,5 +1,7 @@
+#include <JSystem/JKernel/JKRMemArchive.hpp>
+
 #include "Unsorted/8002B4B8.hpp"
-#include "JSystem/JGeometry/JGVec3.hpp"
+#include "Unsorted/Character.hpp"
 #include "Unsorted/Player.hpp"
 #include "System/Scenes/SceneManager.hpp"
 #include "Unsorted/8002D4D0.hpp"
@@ -10,11 +12,12 @@
 #include "Unsorted/InGameFlagsUtil.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
 #include "macros.h"
-#include "types.h"
 #include <stdio.h>
 
 dummy_float_data()
 enemies_float_data()
+
+static char sKopaName[] = "dkopabody";
 
 Event* gEvents;
 static s16 sEventCount;
@@ -24,7 +27,7 @@ s8 gEventFlags[MAX_EVENTS];
 static u8 sEventNoInterrupt;
 static u8 lbl_804D837D;
 
-// Per-Event Functions Stubs
+// Per-Event Functions Declarations
 static void fn_8002CB84();
 static void fn_8002CBA4();
 static void fn_8002CBC4();
@@ -488,13 +491,13 @@ void Event::fn_8002B534(EventInfo* pEventInfo) {
     }
 
     if (pEventInfo->mLoad == 0) {
-        mFlags |= EVENT_LOAD_ONCE;
+        mFlags |= EVENT_NO_LIMIT;
     } else if (lbl_803CDEB0[pEventInfo->mNum] >= mLoad) { // Something else funky is going on here, but need lbl_803CDEB0 further decomp
-        mFlags |= 0x40;
+        mFlags |= EVENT_DISABLED;
     }
 
     if (getFlagValue(mDisappearFlag)) {
-        mFlags |= 0x40;
+        mFlags |= EVENT_DISABLED;
     }
 
     if (pEventInfo->mLock == 1) {
@@ -543,7 +546,7 @@ s8 Event::fn_8002B6D4() {
 }
 
 void Event::fn_8002B7BC() {
-    if (mFlags & 0x40) {
+    if (mFlags & EVENT_DISABLED) {
         return;
     }
 
@@ -586,15 +589,14 @@ void Event::fn_8002B7BC() {
 
     if (_3C == 0) {
         EventFunc temp3 = _1C;
-        fn_8002BFB0();
-        fn_80065DDC();
+        fn_80065DDC(getCurrentEventArchiveBuffer());
         fn_800F3D2C();
         temp3();
     } else {
         EventFunc temp4 = _20;
         fn_800F3F9C();
         if (fn_80065F7C() != 0) {
-            fn_8002BF54();
+            setFlag2();
             fn_800F3D2C();
         }
 
@@ -641,18 +643,18 @@ void Event::fn_8002BA54() {
 
     mFlags |= 0x8;
 
-    if (!(mFlags & EVENT_LOAD_ONCE)) {
+    if (!(mFlags & EVENT_NO_LIMIT)) {
         // Need lbl_803CDEB0 further decomp
         lbl_803CDEB0[mNum] += 1;
     }
 
-    if (!(mFlags & EVENT_LOAD_ONCE)) {
+    if (!(mFlags & EVENT_NO_LIMIT)) {
         // Need lbl_803CDEB0 further decomp
         lbl_803CDEB0[mNum] += 1;
     }
 
     if (getFlagValue(mDisappearFlag)) {
-        mFlags |= 0x40;
+        mFlags |= EVENT_DISABLED;
     }
  }
 
@@ -677,7 +679,7 @@ void Event::init(s32 count) {
     }
 }
 
-void Event::fn_8002BD00(EventInfo* pEventInfo) {
+void Event::add(EventInfo* pEventInfo) {
     EventCheckFunc pVar1;
     EventCheckFunc pVar2;
     EventCheckFunc pVar3;
@@ -743,3 +745,501 @@ void Event::fn_8002BD00(EventInfo* pEventInfo) {
     gEvents[sEventCount].fn_8002B534(pEventInfo);
     sEventCount++;
 }
+
+void Event::fn_8002BF44() {}
+
+s32 Event::getMem3C() {
+    return sCurrentEvent->_3C;
+}
+
+void Event::setFlag2() {
+    sCurrentEvent->mFlags |= 0x2;
+}
+
+s16 Event::getCurrentEventNum() {
+    return sCurrentEvent->mNum;
+}
+
+u32 Event::getCurrentEventParameter() {
+    return sCurrentEvent->mParameter;
+}
+
+Vec Event::getCurrentEventPosition() {
+    return sCurrentEvent->getPosition();
+}
+
+JKRMemArchive* Event::getCurrentEventArchiveBuffer() {
+    return sCurrentEvent->mArchiveBuffer;
+}
+
+void Event::fn_8002BFBC() {
+    for (s16 i = 0; i < sEventCount; i++) {
+        sCurrentEvent = &gEvents[i];
+        sCurrentEvent->fn_8002B7BC();
+    }
+}
+
+void Event::fn_8002C020() {
+    if (sEventCount == 0) {
+        return;
+    }
+
+    for (s16 i = 0; i < sEventCount; i++) {
+        sCurrentEvent = &gEvents[i];
+        Event* event = sCurrentEvent;
+        if (!(event->mFlags & 0x20)) {
+            continue;
+        }
+
+        EventFunc temp = event->_28;
+        fn_8002CB28();
+        temp();
+
+        if (event->mArchiveBuffer != nullptr) {
+            event->mArchiveBuffer->unmount();
+        }
+
+        event->mArchiveBuffer = nullptr;
+        event->mFlags &= ~0x3;
+        event->mFlags &= ~0x30;
+        gEventFlags[event->mNum] += 0x30;
+        
+        if (event->mFlags & EVENT_NO_INTERRUPT) {
+            sEventNoInterrupt--;
+        }
+
+        event->mFlags |= 0x8;
+        if (!(event->mFlags & EVENT_NO_LIMIT)) { 
+            // Need lbl_803CDEB0 further decomp
+            event->mFlags |= 0x40; // Fake line just for path to be shown
+        }
+
+        if (event->mFlags & EVENT_NO_LIMIT && event->mLoad) { 
+            // Need lbl_803CDEB0 further decomp
+            event->mFlags |= EVENT_DISABLED;
+        }
+
+        if (getFlagValue(event->mDisappearFlag)) {
+            event->mFlags |= EVENT_DISABLED;
+        }
+    }
+
+    delete [] gEvents;
+}
+
+s32 Event::fn_8002C198(s32 param_1) {
+    if (param_1 == -1) {
+        return 1;
+    }
+
+    unkEnManager1Wrapper range;
+    fn_800E98E0(&range);
+
+    // Requires more decompiled from unkEnManager1Wrapper
+    return 0;
+}
+
+void Event::fn_8002CB28() {
+    SceneManager::sSceneChangePending = 0;
+    fn_8002456C();
+    fn_800F3D2C();
+    fn_80043E04();
+    fn_80065DA4();
+    if (fn_80066D74() == 0) {
+        Player* pPlayer = getPlayer(0);
+        pPlayer->_40 &= ~0xC00;
+    }
+
+    setFlagOff(94);
+}
+
+
+// And so... beings the per-Event functions...
+
+void fn_8002CB84() {
+    Event::getCurrentEventArchiveBuffer();
+}
+
+void fn_8002CBA4() {
+    Event::getMem3C();
+}
+
+void fn_8002CBC4() {}
+void fn_8002CBC8() {}
+
+void fn_8002CBCC() {
+    Event::getMem3C();
+}
+
+void fn_8002CBEC() {}
+
+void fn_8002CBF0() {
+    Event::getCurrentEventArchiveBuffer();
+    fn_80121C38();
+}
+
+void fn_8002CC14() {
+    Event::getMem3C();
+    fn_80122654();
+}
+
+void fn_8002CC38() {
+    fn_80121CD0();
+}
+
+void fn_8002CC58() {}
+
+void fn_8002CC5C() {
+    Event::getMem3C();
+}
+
+void fn_8002CC7C() {}
+void fn_8002CC80() {}
+void fn_8002CC84() {}
+void fn_8002CC88() {}
+
+// Requires some other struct to be decompiled
+void fn_8002CC8C();
+void fn_8002CCD8();
+void fn_8002CD14();
+void fn_8002CD48();
+void fn_8002CDB8();
+void fn_8002CEB0();
+
+void fn_8002CEFC() {}
+void fn_8002CF00() {}
+void fn_8002CF04() {}
+void fn_8002CF08() {}
+void fn_8002CF0C() {}
+void fn_8002CF10() {}
+void fn_8002CF14() {}
+void fn_8002CF18() {}
+void fn_8002CF1C() {}
+void fn_8002CF20() {}
+void fn_8002CF24() {}
+void fn_8002CF28() {}
+void fn_8002CF2C() {}
+void fn_8002CF30() {}
+void fn_8002CF34() {}
+void fn_8002CF38() {}
+void fn_8002CF3C() {}
+void fn_8002CF40() {}
+void fn_8002CF44() {}
+void fn_8002CF48() {}
+void fn_8002CF4C() {}
+void fn_8002CF50() {}
+void fn_8002CF54() {}
+void fn_8002CF58() {}
+void fn_8002CF5C() {}
+void fn_8002CF60() {}
+void fn_8002CF64() {}
+void fn_8002CF68() {}
+void fn_8002CF6C() {}
+void fn_8002CF70() {}
+void fn_8002CF74() {}
+void fn_8002CF78() {}
+void fn_8002CF7C() {}
+void fn_8002CF80() {}
+void fn_8002CF84() {}
+void fn_8002CF88() {}
+void fn_8002CF8C() {}
+void fn_8002CF90() {}
+void fn_8002CF94() {}
+void fn_8002CF98() {}
+void fn_8002CF9C() {}
+void fn_8002CFA0() {}
+void fn_8002CFA4() {}
+void fn_8002CFA8() {}
+void fn_8002CFAC() {}
+void fn_8002CFB0() {}
+void fn_8002CFB4() {}
+void fn_8002CFB8() {}
+void fn_8002CFBC() {}
+void fn_8002CFC0() {}
+void fn_8002CFC4() {}
+void fn_8002CFC8() {}
+void fn_8002CFCC() {}
+void fn_8002CFD0() {}
+
+
+void fn_8002CFD4() {
+    fn_800376A4();
+}
+
+void fn_8002CFF4() {}
+void fn_8002CFF8() {}
+void fn_8002CFFC() {}
+void fn_8002D000() {}
+void fn_8002D004() {}
+void fn_8002D008() {}
+void fn_8002D00C() {}
+void fn_8002D010() {}
+void fn_8002D014() {}
+void fn_8002D018() {}
+void fn_8002D01C() {}
+void fn_8002D020() {}
+void fn_8002D024() {}
+void fn_8002D028() {}
+void fn_8002D02C() {}
+void fn_8002D030() {}
+void fn_8002D034() {}
+void fn_8002D038() {}
+void fn_8002D03C() {}
+void fn_8002D040() {}
+void fn_8002D044() {}
+void fn_8002D048() {}
+void fn_8002D04C() {}
+void fn_8002D050() {}
+void fn_8002D054() {}
+void fn_8002D058() {}
+void fn_8002D05C() {}
+void fn_8002D060() {}
+void fn_8002D064() {}
+void fn_8002D068() {}
+
+void fn_8002D06C() {
+    fn_8003783C();
+}
+
+void fn_8002D08C() {}
+void fn_8002D090() {}
+void fn_8002D094() {}
+void fn_8002D098() {}
+void fn_8002D09C() {}
+void fn_8002D0A0() {}
+void fn_8002D0A4() {}
+void fn_8002D0A8() {}
+void fn_8002D0AC() {}
+void fn_8002D0B0() {}
+void fn_8002D0B4() {}
+void fn_8002D0B8() {}
+void fn_8002D0BC() {}
+void fn_8002D0C0() {}
+void fn_8002D0C4() {}
+void fn_8002D0C8() {}
+void fn_8002D0CC() {}
+void fn_8002D0D0() {}
+void fn_8002D0D4() {}
+void fn_8002D0D8() {}
+void fn_8002D0DC() {}
+void fn_8002D0E0() {}
+void fn_8002D0E4() {}
+void fn_8002D0E8() {}
+void fn_8002D0EC() {}
+void fn_8002D0F0() {}
+void fn_8002D0F4() {}
+void fn_8002D0F8() {}
+void fn_8002D0FC() {}
+void fn_8002D100() {}
+void fn_8002D104() {}
+void fn_8002D108() {}
+void fn_8002D10C() {}
+void fn_8002D110() {}
+void fn_8002D114() {}
+void fn_8002D118() {}
+void fn_8002D11C() {}
+void fn_8002D120() {}
+void fn_8002D124() {}
+void fn_8002D128() {}
+void fn_8002D12C() {}
+void fn_8002D130() {}
+void fn_8002D134() {}
+void fn_8002D138() {}
+void fn_8002D13C() {}
+void fn_8002D140() {}
+void fn_8002D144() {}
+void fn_8002D148() {}
+void fn_8002D14C() {}
+
+void fn_8002D150() {
+    Event::getCurrentEventArchiveBuffer();
+    fn_80121C84();
+}
+
+void fn_8002D174() {
+    Event::getMem3C();
+    fn_80122680();
+}
+
+void fn_8002D198() {
+    fn_80121CD0();
+}
+
+void fn_8002D1B8() {}
+void fn_8002D1BC() {}
+void fn_8002D1C0() {}
+void fn_8002D1C4() {}
+void fn_8002D1C8() {}
+void fn_8002D1CC() {}
+void fn_8002D1D0() {}
+void fn_8002D1D4() {}
+void fn_8002D1D8() {}
+void fn_8002D1DC() {}
+void fn_8002D1E0() {}
+void fn_8002D1E4() {}
+void fn_8002D1E8() {}
+void fn_8002D1EC() {}
+void fn_8002D1F0() {}
+void fn_8002D1F4() {}
+void fn_8002D1F8() {}
+void fn_8002D1FC() {}
+void fn_8002D200() {}
+void fn_8002D204() {}
+void fn_8002D208() {}
+void fn_8002D20C() {}
+void fn_8002D210() {}
+void fn_8002D214() {}
+void fn_8002D218() {}
+void fn_8002D21C() {}
+void fn_8002D220() {}
+void fn_8002D224() {}
+void fn_8002D228() {}
+void fn_8002D22C() {}
+void fn_8002D230() {}
+void fn_8002D234() {}
+void fn_8002D238() {}
+void fn_8002D23C() {}
+void fn_8002D240() {}
+
+// Something about setting a strategy for "baby"
+void fn_8002D244();
+
+void fn_8002D274() {}
+void fn_8002D278() {}
+void fn_8002D27C() {}
+void fn_8002D280() {}
+void fn_8002D284() {}
+void fn_8002D288() {}
+void fn_8002D28C() {}
+void fn_8002D290() {}
+void fn_8002D294() {}
+void fn_8002D298() {}
+void fn_8002D29C() {}
+
+void fn_8002D2A0() {
+    fn_800377C4();
+}
+
+void fn_8002D2C0() {}
+void fn_8002D2C4() {}
+void fn_8002D2C8() {}
+void fn_8002D2CC() {}
+void fn_8002D2D0() {}
+void fn_8002D2D4() {}
+void fn_8002D2D8() {}
+void fn_8002D2DC() {}
+void fn_8002D2E0() {}
+void fn_8002D2E4() {}
+void fn_8002D2E8() {}
+void fn_8002D2EC() {}
+void fn_8002D2F0() {}
+void fn_8002D2F4() {}
+void fn_8002D2F8() {}
+void fn_8002D2FC() {}
+void fn_8002D300() {}
+void fn_8002D304() {}
+void fn_8002D308() {}
+void fn_8002D30C() {}
+
+// Something about setting a strategy for "dkopabody"
+void fn_8002D310();
+
+void fn_8002D344() {}
+void fn_8002D348() {}
+void fn_8002D34C() {}
+void fn_8002D350() {}
+void fn_8002D354() {}
+void fn_8002D358() {}
+void fn_8002D35C() {}
+void fn_8002D360() {}
+void fn_8002D364() {}
+void fn_8002D368() {}
+void fn_8002D36C() {}
+void fn_8002D370() {}
+void fn_8002D374() {}
+void fn_8002D378() {}
+void fn_8002D37C() {}
+void fn_8002D380() {}
+void fn_8002D384() {}
+void fn_8002D388() {}
+void fn_8002D38C() {}
+void fn_8002D390() {}
+void fn_8002D394() {}
+void fn_8002D398() {}
+void fn_8002D39C() {}
+void fn_8002D3A0() {}
+void fn_8002D3A4() {}
+void fn_8002D3A8() {}
+void fn_8002D3AC() {}
+void fn_8002D3B0() {}
+void fn_8002D3B4() {}
+void fn_8002D3B8() {}
+void fn_8002D3BC() {}
+void fn_8002D3C0() {}
+void fn_8002D3C4() {}
+void fn_8002D3C8() {}
+void fn_8002D3CC() {}
+void fn_8002D3D0() {}
+void fn_8002D3D4() {}
+void fn_8002D3D8() {}
+void fn_8002D3DC() {}
+void fn_8002D3E0() {}
+void fn_8002D3E4() {}
+void fn_8002D3E8() {}
+void fn_8002D3EC() {}
+void fn_8002D3F0() {}
+void fn_8002D3F4() {}
+void fn_8002D3F8() {}
+void fn_8002D3FC() {}
+void fn_8002D400() {}
+void fn_8002D404() {}
+void fn_8002D408() {}
+void fn_8002D40C() {}
+void fn_8002D410() {}
+void fn_8002D414() {}
+void fn_8002D418() {}
+void fn_8002D41C() {}
+void fn_8002D420() {}
+void fn_8002D424() {}
+void fn_8002D428() {}
+void fn_8002D42C() {}
+void fn_8002D430() {}
+void fn_8002D434() {}
+void fn_8002D438() {}
+void fn_8002D43C() {}
+void fn_8002D440() {}
+void fn_8002D444() {}
+void fn_8002D448() {}
+void fn_8002D44C() {}
+void fn_8002D450() {}
+void fn_8002D454() {}
+void fn_8002D458() {}
+void fn_8002D45C() {}
+void fn_8002D460() {}
+void fn_8002D464() {}
+void fn_8002D468() {}
+void fn_8002D46C() {}
+void fn_8002D470() {}
+void fn_8002D474() {}
+void fn_8002D478() {}
+void fn_8002D47C() {}
+void fn_8002D480() {}
+void fn_8002D484() {}
+void fn_8002D488() {}
+void fn_8002D48C() {}
+void fn_8002D490() {}
+void fn_8002D494() {}
+void fn_8002D498() {}
+void fn_8002D49C() {}
+void fn_8002D4A0() {}
+void fn_8002D4A4() {}
+void fn_8002D4A8() {}
+void fn_8002D4AC() {}
+void fn_8002D4B0() {}
+void fn_8002D4B4() {}
+void fn_8002D4B8() {}
+void fn_8002D4BC() {}
+void fn_8002D4C0() {}
+void fn_8002D4C4() {}
+void fn_8002D4C8() {}
+void fn_8002D4CC() {}
