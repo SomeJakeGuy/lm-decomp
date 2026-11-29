@@ -1,7 +1,461 @@
 #include "Unsorted/8002B4B8.hpp"
+#include "JSystem/JGeometry/JGVec3.hpp"
+#include "Unsorted/Player.hpp"
+#include "System/Scenes/SceneManager.hpp"
+#include "Unsorted/8002D4D0.hpp"
+#include "Koga/800E9568.hpp"
+#include "System/DiscFile.hpp"
 #include "Unsorted/GBHClock.hpp"
+#include "System/Scenes/SceneFunctionCalls.hpp"
+#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/AssortedEnManager.hpp"
+#include "macros.h"
+#include "types.h"
+#include <stdio.h>
 
-s32 checkTimeRange(s32 lower, s32 upper) {
+dummy_float_data()
+enemies_float_data()
+
+Event* gEvents;
+static s16 sEventCount;
+static Event* sCurrentEvent;
+s8 gEventFlags[MAX_EVENTS];
+
+static u8 sEventNoInterrupt;
+static u8 lbl_804D837D;
+
+// Per-Event Functions Stubs
+static void fn_8002CB84();
+static void fn_8002CBA4();
+static void fn_8002CBC4();
+static void fn_8002CBC8();
+static void fn_8002CBCC();
+static void fn_8002CBEC();
+static void fn_8002CBF0();
+static void fn_8002CC14();
+static void fn_8002CC38();
+static void fn_8002CC58();
+static void fn_8002CC5C();
+static void fn_8002CC7C();
+static void fn_8002CC80();
+static void fn_8002CC84();
+static void fn_8002CC88();
+static void fn_8002CC8C();
+static void fn_8002CCD8();
+static void fn_8002CD14();
+static void fn_8002CD48();
+static void fn_8002CDB8();
+static void fn_8002CEB0();
+static void fn_8002CEFC();
+static void fn_8002CF00();
+static void fn_8002CF04();
+static void fn_8002CF08();
+static void fn_8002CF0C();
+static void fn_8002CF10();
+static void fn_8002CF14();
+static void fn_8002CF18();
+static void fn_8002CF1C();
+static void fn_8002CF20();
+static void fn_8002CF24();
+static void fn_8002CF28();
+static void fn_8002CF2C();
+static void fn_8002CF30();
+static void fn_8002CF34();
+static void fn_8002CF38();
+static void fn_8002CF3C();
+static void fn_8002CF40();
+static void fn_8002CF44();
+static void fn_8002CF48();
+static void fn_8002CF4C();
+static void fn_8002CF50();
+static void fn_8002CF54();
+static void fn_8002CF58();
+static void fn_8002CF5C();
+static void fn_8002CF60();
+static void fn_8002CF64();
+static void fn_8002CF68();
+static void fn_8002CF6C();
+static void fn_8002CF70();
+static void fn_8002CF74();
+static void fn_8002CF78();
+static void fn_8002CF7C();
+static void fn_8002CF80();
+static void fn_8002CF84();
+static void fn_8002CF88();
+static void fn_8002CF8C();
+static void fn_8002CF90();
+static void fn_8002CF94();
+static void fn_8002CF98();
+static void fn_8002CF9C();
+static void fn_8002CFA0();
+static void fn_8002CFA4();
+static void fn_8002CFA8();
+static void fn_8002CFAC();
+static void fn_8002CFB0();
+static void fn_8002CFB4();
+static void fn_8002CFB8();
+static void fn_8002CFBC();
+static void fn_8002CFC0();
+static void fn_8002CFC4();
+static void fn_8002CFC8();
+static void fn_8002CFCC();
+static void fn_8002CFD0();
+static void fn_8002CFD4();
+static void fn_8002CFF4();
+static void fn_8002CFF8();
+static void fn_8002CFFC();
+static void fn_8002D000();
+static void fn_8002D004();
+static void fn_8002D008();
+static void fn_8002D00C();
+static void fn_8002D010();
+static void fn_8002D014();
+static void fn_8002D018();
+static void fn_8002D01C();
+static void fn_8002D020();
+static void fn_8002D024();
+static void fn_8002D028();
+static void fn_8002D02C();
+static void fn_8002D030();
+static void fn_8002D034();
+static void fn_8002D038();
+static void fn_8002D03C();
+static void fn_8002D040();
+static void fn_8002D044();
+static void fn_8002D048();
+static void fn_8002D04C();
+static void fn_8002D050();
+static void fn_8002D054();
+static void fn_8002D058();
+static void fn_8002D05C();
+static void fn_8002D060();
+static void fn_8002D064();
+static void fn_8002D068();
+static void fn_8002D06C();
+static void fn_8002D08C();
+static void fn_8002D090();
+static void fn_8002D094();
+static void fn_8002D098();
+static void fn_8002D09C();
+static void fn_8002D0A0();
+static void fn_8002D0A4();
+static void fn_8002D0A8();
+static void fn_8002D0AC();
+static void fn_8002D0B0();
+static void fn_8002D0B4();
+static void fn_8002D0B8();
+static void fn_8002D0BC();
+static void fn_8002D0C0();
+static void fn_8002D0C4();
+static void fn_8002D0C8();
+static void fn_8002D0CC();
+static void fn_8002D0D0();
+static void fn_8002D0D4();
+static void fn_8002D0D8();
+static void fn_8002D0DC();
+static void fn_8002D0E0();
+static void fn_8002D0E4();
+static void fn_8002D0E8();
+static void fn_8002D0EC();
+static void fn_8002D0F0();
+static void fn_8002D0F4();
+static void fn_8002D0F8();
+static void fn_8002D0FC();
+static void fn_8002D100();
+static void fn_8002D104();
+static void fn_8002D108();
+static void fn_8002D10C();
+static void fn_8002D110();
+static void fn_8002D114();
+static void fn_8002D118();
+static void fn_8002D11C();
+static void fn_8002D120();
+static void fn_8002D124();
+static void fn_8002D128();
+static void fn_8002D12C();
+static void fn_8002D130();
+static void fn_8002D134();
+static void fn_8002D138();
+static void fn_8002D13C();
+static void fn_8002D140();
+static void fn_8002D144();
+static void fn_8002D148();
+static void fn_8002D14C();
+static void fn_8002D150();
+static void fn_8002D174();
+static void fn_8002D198();
+static void fn_8002D1B8();
+static void fn_8002D1BC();
+static void fn_8002D1C0();
+static void fn_8002D1C4();
+static void fn_8002D1C8();
+static void fn_8002D1CC();
+static void fn_8002D1D0();
+static void fn_8002D1D4();
+static void fn_8002D1D8();
+static void fn_8002D1DC();
+static void fn_8002D1E0();
+static void fn_8002D1E4();
+static void fn_8002D1E8();
+static void fn_8002D1EC();
+static void fn_8002D1F0();
+static void fn_8002D1F4();
+static void fn_8002D1F8();
+static void fn_8002D1FC();
+static void fn_8002D200();
+static void fn_8002D204();
+static void fn_8002D208();
+static void fn_8002D20C();
+static void fn_8002D210();
+static void fn_8002D214();
+static void fn_8002D218();
+static void fn_8002D21C();
+static void fn_8002D220();
+static void fn_8002D224();
+static void fn_8002D228();
+static void fn_8002D22C();
+static void fn_8002D230();
+static void fn_8002D234();
+static void fn_8002D238();
+static void fn_8002D23C();
+static void fn_8002D240();
+static void fn_8002D244();
+static void fn_8002D274();
+static void fn_8002D278();
+static void fn_8002D27C();
+static void fn_8002D280();
+static void fn_8002D284();
+static void fn_8002D288();
+static void fn_8002D28C();
+static void fn_8002D290();
+static void fn_8002D294();
+static void fn_8002D298();
+static void fn_8002D29C();
+static void fn_8002D2A0();
+static void fn_8002D2C0();
+static void fn_8002D2C4();
+static void fn_8002D2C8();
+static void fn_8002D2CC();
+static void fn_8002D1D0();
+static void fn_8002D1D4();
+static void fn_8002D1D8();
+static void fn_8002D1DC();
+static void fn_8002D2E0();
+static void fn_8002D2E4();
+static void fn_8002D2E8();
+static void fn_8002D2EC();
+static void fn_8002D2F0();
+static void fn_8002D2F4();
+static void fn_8002D2F8();
+static void fn_8002D2FC();
+static void fn_8002D300();
+static void fn_8002D304();
+static void fn_8002D308();
+static void fn_8002D30C();
+static void fn_8002D310();
+static void fn_8002D344();
+static void fn_8002D348();
+static void fn_8002D34C();
+static void fn_8002D350();
+static void fn_8002D354();
+static void fn_8002D358();
+static void fn_8002D35C();
+static void fn_8002D360();
+static void fn_8002D364();
+static void fn_8002D368();
+static void fn_8002D36C();
+static void fn_8002D370();
+static void fn_8002D374();
+static void fn_8002D378();
+static void fn_8002D37C();
+static void fn_8002D380();
+static void fn_8002D384();
+static void fn_8002D388();
+static void fn_8002D38C();
+static void fn_8002D390();
+static void fn_8002D394();
+static void fn_8002D398();
+static void fn_8002D39C();
+static void fn_8002D3A0();
+static void fn_8002D3A4();
+static void fn_8002D3A8();
+static void fn_8002D3AC();
+static void fn_8002D3B0();
+static void fn_8002D3B4();
+static void fn_8002D3B8();
+static void fn_8002D3BC();
+static void fn_8002D3C0();
+static void fn_8002D3C4();
+static void fn_8002D3C8();
+static void fn_8002D3CC();
+static void fn_8002D3D0();
+static void fn_8002D3D4();
+static void fn_8002D3D8();
+static void fn_8002D3DC();
+static void fn_8002D3E0();
+static void fn_8002D3E4();
+static void fn_8002D3E8();
+static void fn_8002D3EC();
+static void fn_8002D3F0();
+static void fn_8002D3F4();
+static void fn_8002D3F8();
+static void fn_8002D3FC();
+static void fn_8002D400();
+static void fn_8002D404();
+static void fn_8002D408();
+static void fn_8002D40C();
+static void fn_8002D410();
+static void fn_8002D414();
+static void fn_8002D418();
+static void fn_8002D41C();
+static void fn_8002D420();
+static void fn_8002D424();
+static void fn_8002D428();
+static void fn_8002D42C();
+static void fn_8002D430();
+static void fn_8002D434();
+static void fn_8002D438();
+static void fn_8002D43C();
+static void fn_8002D440();
+static void fn_8002D444();
+static void fn_8002D448();
+static void fn_8002D44C();
+static void fn_8002D450();
+static void fn_8002D454();
+static void fn_8002D458();
+static void fn_8002D45C();
+static void fn_8002D460();
+static void fn_8002D464();
+static void fn_8002D468();
+static void fn_8002D46C();
+static void fn_8002D470();
+static void fn_8002D474();
+static void fn_8002D478();
+static void fn_8002D47C();
+static void fn_8002D480();
+static void fn_8002D484();
+static void fn_8002D488();
+static void fn_8002D48C();
+static void fn_8002D490();
+static void fn_8002D494();
+static void fn_8002D498();
+static void fn_8002D49C();
+static void fn_8002D4A0();
+static void fn_8002D4A4();
+static void fn_8002D4A8();
+static void fn_8002D4AC();
+static void fn_8002D4B0();
+static void fn_8002D4B4();
+static void fn_8002D4B8();
+static void fn_8002D4BC();
+static void fn_8002D4C0();
+static void fn_8002D4C4();
+static void fn_8002D4C8();
+static void fn_8002D4CC();
+
+static EventFunc sEventFuncs[3][MAX_EVENTS] = {
+    {
+        fn_8002CB84, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0, 0, 0, 0,
+        0,
+    },
+    {
+    fn_8002CB84, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0,
+    },
+    {
+    fn_8002CB84, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0,
+    }
+};
+
+
+s32 Event::getEventFlags(s16 eventNum) {
+    if (eventNum > MAX_EVENTS) {
+        return 0;
+    }
+
+    return gEventFlags[eventNum];
+}
+
+s8 Event::checkTimeRange(s32 lower, s32 upper) {
     s32 currentTimeInSeconds = sGBHClockMinutes + sGBHClockHours * 60;
 
     if (currentTimeInSeconds >= lower && currentTimeInSeconds < upper) {
@@ -13,4 +467,279 @@ s32 checkTimeRange(s32 lower, s32 upper) {
     }
 
     return 0;
+}
+
+Event::Event() {
+    mFlags = 0;
+    mArchiveBuffer = nullptr;
+}
+
+void Event::fn_8002B534(EventInfo* pEventInfo) {
+    mLoad = pEventInfo->mLoad;
+    mTriggerFlag = pEventInfo->mFlag;
+    mDisappearFlag = pEventInfo->mDisappearFlag;
+    mStartTime = pEventInfo->mStartTime;
+    mEndTime = pEventInfo->mEndTime;
+    mCharacterIdx = pEventInfo->mCharacterIdx;
+    mParameter = pEventInfo->mParameter;
+
+    if (mStartTime != 0 || mEndTime != 0) {
+        mFlags |= EVENT_REQUIRES_TIME;
+    }
+
+    if (pEventInfo->mLoad == 0) {
+        mFlags |= EVENT_LOAD_ONCE;
+    } else if (lbl_803CDEB0[pEventInfo->mNum] >= mLoad) { // Something else funky is going on here, but need lbl_803CDEB0 further decomp
+        mFlags |= 0x40;
+    }
+
+    if (getFlagValue(mDisappearFlag)) {
+        mFlags |= 0x40;
+    }
+
+    if (pEventInfo->mLock == 1) {
+        mFlags |= EVENT_NO_INTERRUPT;
+    }
+
+    if (pEventInfo->mPlayerStop == 1) {
+        mFlags |= EVENT_FREEZE_PLAYER;
+    }
+
+    if (!(mFlags & 0xC0) && mTriggerFlag == 0) {
+        gEventFlags[mNum] = 1;
+    }
+}
+
+void onEventArchiveLoad(void*, DiscFileInfo* pInfo) {
+    Event* event = static_cast<Event*>(getDiscFileCallbackArg(pInfo));
+    event->mFlags |= Event::EVENT_ARCHIVE_LOADED;
+}
+
+s8 Event::fn_8002B6D4() {
+    FORCE_DONT_INLINE;
+    if (mTriggerFlag != 0 && getFlagValue(mTriggerFlag) == 0) {
+        return 0;
+    }
+
+    if (mDisappearFlag != 0 && getFlagValue(mDisappearFlag) != 0) {
+        return 0;
+    }
+
+    if (sEventNoInterrupt != 0) {
+        return 0;
+    }
+
+    // Requires full decompilation of the return fn_800AD39C, as this checks 0x94
+    if (fn_800AD39C(0) && (mNum == 30 || mNum == 40 || mNum == 84)) {
+        return 0;
+    }
+    
+    // Requires full decompilation of the return fn_800AD39C, as this checks 0x48
+    if (fn_800AD39C(0)) {
+        return 0;
+    }
+
+    return _10(this);
+}
+
+void Event::fn_8002B7BC() {
+    if (mFlags & 0x40) {
+        return;
+    }
+
+    if (!(mFlags & 0x9) && lbl_804D837D == 0 && 
+        fn_8002B6D4() == 1 && checkEventTime(0) == 1) {
+            if (mFlags & EVENT_FREEZE_PLAYER) {
+                void* temp = fn_800AD3C0();
+                fn_800AD54C(0, 6, temp);
+            }
+
+            if (mFlags & EVENT_NO_INTERRUPT) {
+                sEventNoInterrupt++;
+            }
+
+            mFlags |= 0x1; 
+            _3C = 0;
+
+            char* eventPath;
+            sprintf(eventPath, "/Event/event%02d.szp", mNum);
+            mArchiveBuffer = openCompressedArchiveAsync(eventPath, onEventArchiveLoad, nullptr, this);
+
+            if (mArchiveBuffer == nullptr) {
+                mFlags |= EVENT_ARCHIVE_LOADED;
+            }
+    }
+
+    if (getEventFlags(mNum) == 0 && mTriggerFlag != 0 && getFlagValue(mTriggerFlag) == 1 && 
+        checkEventTime(1) == 1 ) {
+            gEventFlags[mNum] = 1;
+    }
+
+    if (mFlags & 0x8 && !(mFlags & 0x1)) {
+        if (_18(this) == 1) {
+            mFlags &= ~0x8;
+        }
+    } 
+    if (!(mFlags & EVENT_ARCHIVE_LOADED)) {
+        return;
+    }
+
+    if (_3C == 0) {
+        EventFunc temp3 = _1C;
+        fn_8002BFB0();
+        fn_80065DDC();
+        fn_800F3D2C();
+        temp3();
+    } else {
+        EventFunc temp4 = _20;
+        fn_800F3F9C();
+        if (fn_80065F7C() != 0) {
+            fn_8002BF54();
+            fn_800F3D2C();
+        }
+
+        temp4();
+        mFlags |= 0x20;
+    }
+
+    _3C++;
+
+    if (!(mFlags & 0x2) && _14(this) != 1) {
+        fn_800AD39C(0);
+    }
+
+    fn_8002BA54();
+}
+
+void Event::fn_8002BA54() {
+    EventFunc temp = _28;
+    SceneManager::sSceneChangePending = 0;
+    fn_8002456C();
+    fn_800F3D2C();
+    fn_80043E04();
+    fn_80065DA4();
+    if (fn_80066D74() == 0) {
+        Player* pPlayer = getPlayer(0);
+        pPlayer->_40 &= ~0xC00;
+    }
+
+    setFlagOff(94);
+    temp();
+
+    if (mArchiveBuffer != nullptr) {
+        _10(this);
+    }
+
+    mArchiveBuffer = 0;
+    mFlags &= ~0x3;
+    mFlags &= ~0x30;
+    gEventFlags[mNum] = 0;
+    
+    if (mFlags & EVENT_ARCHIVE_LOADED) {
+        sEventNoInterrupt--;
+    }
+
+    mFlags |= 0x8;
+
+    if (!(mFlags & EVENT_LOAD_ONCE)) {
+        // Need lbl_803CDEB0 further decomp
+        lbl_803CDEB0[mNum] += 1;
+    }
+
+    if (!(mFlags & EVENT_LOAD_ONCE)) {
+        // Need lbl_803CDEB0 further decomp
+        lbl_803CDEB0[mNum] += 1;
+    }
+
+    if (getFlagValue(mDisappearFlag)) {
+        mFlags |= 0x40;
+    }
+ }
+
+s8 Event::checkEventTime(s32 margin) {
+    if (!(mFlags & EVENT_REQUIRES_TIME)) {
+        return 1;
+    }
+
+    return checkTimeRange(mStartTime - margin, mEndTime);
+}
+
+void Event::init(s32 count) {
+    sEventCount = 0;
+    sEventNoInterrupt = 0;
+
+    for (int eventNum = 0; eventNum < MAX_EVENTS; eventNum++) {
+        gEventFlags[eventNum] = 0;
+    }
+
+    if (count != 0) {
+        gEvents = new Event[count];
+    }
+}
+
+void Event::fn_8002BD00(EventInfo* pEventInfo) {
+    EventCheckFunc pVar1;
+    EventCheckFunc pVar2;
+    EventCheckFunc pVar3;
+
+    switch (pEventInfo->mIfType) {
+        case 0:
+            pVar1 = fn_8002C9E0;
+            pVar2 = fn_8002CB20;
+            pVar3 = fn_8002C9E0;
+            break;
+        case 1:
+            pVar1 = fn_8002C364;
+            pVar2 = fn_8002C9E8;
+            pVar3 = fn_8002C9E0;
+            break;
+        case 2:
+            pVar1 = fn_8002C8B4;
+            pVar2 = fn_8002C9E8;
+            pVar3 = fn_8002C9E8;
+            break;
+        case 3:
+            pVar1 = fn_8002C590;
+            pVar2 = fn_8002C9E8;
+            pVar3 = fn_8002C9E8;
+            break;
+        case 4:
+            pVar1 = fn_8002C250;
+            pVar2 = fn_8002C9E8;
+            pVar3 = fn_8002C9E8;
+            break;
+        case 5:
+            pVar1 = fn_8002C690;
+            pVar2 = fn_8002CA34;
+            pVar3 = fn_8002CA34;
+            break;
+        case 6:
+            pVar1 = fn_8002C798;
+            pVar2 = fn_8002C9E8;
+            pVar3 = fn_8002C9E8;
+            break;
+        default:
+            pVar1 = fn_8002C250;
+            pVar2 = fn_8002C9E8;
+            pVar3 = fn_8002C9E8;
+            break;
+    }
+    f32 area = pEventInfo->mArea;
+    JGeometry::TVec3f pos = pEventInfo->mPos;
+    Event* currEvent = &gEvents[sEventCount];
+    s16 num = pEventInfo->mNum;
+    
+    currEvent->mNum = num;
+    currEvent->mPos.set(pos);
+    currEvent->_40 = fn_80017ADC(currEvent->mPos, -1);
+    currEvent->_10 = pVar1;
+    currEvent->_14 = pVar2;
+    currEvent->_18 = pVar3;
+    currEvent->mArea = area;
+    currEvent->_1C = sEventFuncs[0][num];
+    currEvent->_20 = sEventFuncs[1][num];
+    currEvent->_28 = sEventFuncs[2][num];
+
+    gEvents[sEventCount].fn_8002B534(pEventInfo);
+    sEventCount++;
 }
