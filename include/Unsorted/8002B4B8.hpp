@@ -13,12 +13,14 @@ typedef void (*EventFunc)();
 
 class DiscFileInfo;
 class EventInfo;
+class JKRMemArchive;
 
 class Event {
     public:
         enum EventFlags {
-            EVENT_LOAD_ONCE = 0x4, // Load only once then never runs again.
+            EVENT_NO_LIMIT = 0x4, // When Event can be loaded an infinite amount of times.
             EVENT_ARCHIVE_LOADED = 0x10,
+            EVENT_DISABLED = 0x40,
             EVENT_REQUIRES_TIME = 0x80, // Has some sort of in game time requirement to be met.
             EVENT_NO_INTERRUPT = 0x100, // No other events can interrupt this event.
             EVENT_FREEZE_PLAYER = 0x200, // Freezes the player in place before Event Starts
@@ -33,12 +35,23 @@ class Event {
         void fn_8002B7BC();
         void fn_8002BA54();
         s8 checkEventTime(s32);
-        static void init(s32); //fn_8002BC24
+        static void init(s32);
+        static void add(EventInfo*);
 
-        static void fn_8002BD00(EventInfo*);
+        void fn_8002BF44();
+        // Something about these gets inlined and creates a worse problem for perEvent functions later on.
+        static s32 getMem3C();
+        static void setFlag2();
+        static s16 getCurrentEventNum();
+        static u32 getCurrentEventParameter();
+        static Vec getCurrentEventPosition();
+        static JKRMemArchive* getCurrentEventArchiveBuffer();
+        static void fn_8002BFBC();
+        static void fn_8002C020();
+        static s32 fn_8002C198(s32);
+        static void fn_8002CB28();
 
-        void fn_8002BF54();
-        s32 fn_8002BFB0();
+        inline Vec getPosition() { return mPos; }
     
         /* 0x00 */ u32 mFlags;
         /* 0x04 */ JGeometry::TVec3f mPos;
@@ -49,7 +62,7 @@ class Event {
         /* 0x20 */ EventFunc _20;
         /* 0x24 */ u32 _24;
         /* 0x28 */ EventFunc _28;
-        /* 0x2C */ u8* mArchiveBuffer;
+        /* 0x2C */ JKRMemArchive* mArchiveBuffer;
         /* 0x30 */ s32 mStartTime;
         /* 0x34 */ s32 mEndTime;
         /* 0x38 */ s16 mNum;

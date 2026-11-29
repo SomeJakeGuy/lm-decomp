@@ -62,6 +62,6 @@ void EventInfo::loadEventInfo() {
         data.mStartTime = startHour * 60 + startMin;
         data.mEndTime = endHour * 60 + endMin;
 
-        Event::fn_8002BD00(&data);
+        Event::add(&data);
     }
 }
