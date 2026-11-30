@@ -1,7 +1,6 @@
 #include <JSystem/JKernel/JKRMemArchive.hpp>
 
-#include "Unsorted/8002B4B8.hpp"
-#include "Unsorted/Character.hpp"
+#include "Unsorted/Event.hpp"
 #include "Unsorted/Player.hpp"
 #include "System/Scenes/SceneManager.hpp"
 #include "Unsorted/8002D4D0.hpp"
