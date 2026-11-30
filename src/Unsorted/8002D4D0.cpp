@@ -1,6 +1,6 @@
 #include "Unsorted/8002D4D0.hpp"
 #include "Koga/EnTypesManager.hpp"
-#include "Unsorted/8002B4B8.hpp"
+#include "Unsorted/Event.hpp"
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/ToolData.hpp"
 #include "macros.h"

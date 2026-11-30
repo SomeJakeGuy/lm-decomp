@@ -1,5 +1,5 @@
-#ifndef _8002B4B8_HPP
-#define _8002B4B8_HPP
+#ifndef EVENT_HPP
+#define EVENT_HPP
 
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
