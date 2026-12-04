@@ -1,6 +1,7 @@
 #ifndef SA_GRAIN_CONTROL
 #define SA_GRAIN_CONTROL
 
+#include "types.h"
 #include <dolphin/types.h>
 
 template <typename T>
@@ -9,6 +10,37 @@ struct saGrainList {
         mHead = &mSentinel;
         mHead->mNext = mHead;
         mHead->mPrev = mHead;
+    }
+
+    void append(T* node) {
+        T* head = mHead;
+        node->mNext = head;
+        node->mPrev = head->mPrev;
+        head->mPrev->mNext = node;
+        head->mPrev = node;
+    }
+
+    void pushLast(T* node) {
+        node->mNext = mHead;
+        node->mPrev = mHead->mPrev;
+        mHead->mPrev->mNext = node;
+        mHead->mPrev = node;
+    }
+
+    T* popLast() {
+        T* node = mHead->mPrev;
+        if (node != mHead) {
+            node->mPrev->mNext = mHead;
+            mHead->mPrev = node->mPrev;
+            return node;
+        }
+
+        return nullptr;
+    }
+
+    static void unlink(T* node) {
+        node->mPrev->mNext = node->mNext;
+        node->mNext->mPrev = node->mPrev;
     }
 
     T mSentinel;
