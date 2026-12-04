@@ -193,7 +193,7 @@ Unsorted/Event.cpp:
 Unsorted/8002D4D0.cpp:
 	.text       start:0x8002D4D0 end:0x8002ECEC
 	.ctors      start:0x8020BAE0 end:0x8020BAE4
-	.data       start:0x80300818 end:0x80300AA8
+	.data       start:0x80300818 end:0x80300A70
 	.bss        start:0x803CD1D8 end:0x803CD508
 	.sdata      start:0x804D00F0 end:0x804D01A8
 

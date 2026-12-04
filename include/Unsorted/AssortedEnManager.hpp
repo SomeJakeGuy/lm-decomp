@@ -26,5 +26,8 @@ void fn_8003783C();
 void fn_80121C84();
 void fn_80122680();
 void fn_800377C4();
+void fn_800126CC(u8, u32);
+bool fn_80037700();
+u32 fn_8018D48C(u16, u16, u16, u16);
 
 #endif
