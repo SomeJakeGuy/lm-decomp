@@ -101,14 +101,6 @@ namespace Koga {
                 (entryIndex * pData->mEntrySize) + pField->mOffsData);
         }
 
-        inline const bool getBoolValue(int entryIndex, int fieldIndex) const {
-            const JMapItem* pField = &mData->mItems[fieldIndex];
-            u32 entryOffset = entryIndex * mData->mEntrySize;
-            const void* ptr = reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(mData) + mData->mDataOffset +
-                entryOffset + pField->mOffsData);
-            return *reinterpret_cast<const u32*>(ptr) & pField->mMask;
-        }
-
 public:
         inline const char* getStringValue(int entryIndex, int fieldIndex) const {
             return reinterpret_cast<const char*>(getDataPointer(mData, &mData->mItems[fieldIndex], entryIndex, fieldIndex));
@@ -122,6 +114,14 @@ public:
             const JMapItem* pField = mData->getItem(fieldIndex);
             const void* ptr = getDataPointer(mData, pField, entryIndex, fieldIndex);
             return (*reinterpret_cast<const u32*>(ptr) & pField->mMask) >> pField->mShift;
+        }
+
+        inline const bool getBoolValue(int entryIndex, int fieldIndex) const {
+            const JMapItem* pField = &mData->mItems[fieldIndex];
+            u32 entryOffset = entryIndex * mData->mEntrySize;
+            const void* ptr = reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(mData) + mData->mDataOffset +
+                entryOffset + pField->mOffsData);
+            return *reinterpret_cast<const u32*>(ptr) & pField->mMask;
         }
     };
 }
