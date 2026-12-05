@@ -860,7 +860,7 @@ config.libs = [
 
         # Unsorted
         Object(NonMatching, "System/Scenes/J2DTexture_k.cpp"),
-        Object(NonMatching, "Unsorted/InGameFlagsUtil.cpp"),
+        Object(NonMatching, "Unsorted/EventScript.cpp"),
         Object(NonMatching, "Unsorted/MoveObj.cpp"),
         Object(NonMatching, "Unsorted/Character.cpp"),
         Object(NonMatching, "Unsorted/RailInfoUtil.cpp"),
