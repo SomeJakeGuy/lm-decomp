@@ -3,11 +3,9 @@
 
 #include "Unsorted/MapInfo.hpp"
 #include "System/Scenes/MainGameScene.hpp"
-#include "System/Scenes/MapNumber.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
 #include "Koga/EnTypesManager.hpp"
 #include "Unsorted/Event.hpp"
-#include "Unsorted/Room.hpp"
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/ToolData.hpp"
 #include "macros.h"
