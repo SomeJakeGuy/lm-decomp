@@ -1,8 +1,9 @@
 #include <string.h>
 #include <JSystem/JGeometry/JGVec3.hpp>
 
-#include "Unsorted/8002D4D0.hpp"
+#include "Unsorted/MapInfo.hpp"
 #include "System/Scenes/MainGameScene.hpp"
+#include "System/Scenes/MapNumber.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
 #include "Koga/EnTypesManager.hpp"
 #include "Unsorted/Event.hpp"
@@ -11,10 +12,11 @@
 #include "Koga/ToolData.hpp"
 #include "macros.h"
 
-#define MAX_OBJS 150
-
 dummy_float_data()
 enemies_float_data()
+
+RoomInfo gRoomInfo;
+FurnitureInfo gFurnitureInfo;
 
 void RoomInfo::load() {
     for (int i = 0; i < 256; i++) {
@@ -149,7 +151,7 @@ void EventInfo::load() {
     }
 }
 
-void RoomInfo::loadChandeliers() {
+void ChandelierInfo::load() {
     Koga::ToolData* pObjInfo = Koga::GameModeUtil::getJmpResource("ObjInfo");
     if (pObjInfo == nullptr) {
         return;
@@ -183,4 +185,145 @@ void RoomInfo::loadChandeliers() {
 
     // Requires some more decomp of other functions, but looks like it 
     // loops and assigns the rooms their Chandeliers
+}
+
+FurnitureInfo::FurnitureInfo() {
+    mNumEntries = 0;
+}
+
+void FurnitureInfo::load() {
+    Koga::ToolData* pRoomInfo = Koga::GameModeUtil::getJmpResource("FurnitureInfo");
+    mData = pRoomInfo;
+    if (pRoomInfo == nullptr) {
+        mNumEntries = 0;
+        return;
+    }
+
+    mNumEntries = mData->getJMapData()->mNumEntries;
+    mPosXIdx = mData->searchItemInfo("pos_x");
+    mPosYIdx = mData->searchItemInfo("pos_y");
+    mPosZIdx = mData->searchItemInfo("pos_z");
+
+    mDirXIdx = mData->searchItemInfo("dir_x");
+    mDirYIdx = mData->searchItemInfo("dir_y");
+    mDirZIdx = mData->searchItemInfo("dir_z");
+
+    mDmdNameIdx = mData->searchItemInfo("dmd_name");
+    mRoomNoIdx = mData->searchItemInfo("room_no");
+
+    mFurnitureXIdx = mData->searchItemInfo("furniture_x");
+    mFurnitureYIdx = mData->searchItemInfo("furniture_y");
+    mFurnitureZIdx = mData->searchItemInfo("furniture_z");
+
+    mMoveIdx = mData->searchItemInfo("move");
+    mMoveLevelIdx = mData->searchItemInfo("move_level");
+    mNotTransparentIdx = mData->searchItemInfo("not_transparent");
+
+    mArg0Idx = mData->searchItemInfo("arg0");
+    mArg1Idx = mData->searchItemInfo("arg1");
+    mArg2Idx = mData->searchItemInfo("arg2");
+
+    mGenerateIdx = mData->searchItemInfo("generate");
+    mGenerateNumIdx = mData->searchItemInfo("generate_num");
+
+    mAppearFlagIdx = mData->searchItemInfo("appear_flag");
+    mDisappearFlagIdx = mData->searchItemInfo("disappear_flag");
+    mFurnitureSoundIdx = mData->searchItemInfo("furniture_sound");
+
+    mTelesaHideIdx = mData->searchItemInfo("telesa_hide");
+    mTelesaAppearIdx = mData->searchItemInfo("telesa_appear");
+
+    mItemTableIdx = mData->searchItemInfo("item_table");
+
+    mSheetIdx = mData->searchItemInfo("sheet");
+    mSheetGumIdx = mData->searchItemInfo("sheet_gum");
+    mSheetTextureIdx = mData->searchItemInfo("sheet_texture");
+
+    mCounterIdx = mData->searchItemInfo("counter");
+    mAccessNameIdx = mData->searchItemInfo("access_name");
+    mItemOffsetYIdx = mData->searchItemInfo("item_offset_y");
+}
+
+u8 FurnitureInfo::getActiveFurniture(u8 roomNo, u16* pOut) {
+    u16* pDst = pOut;
+    u32 room = roomNo;
+    s32 count = 0;
+    for (u16 i = 0; i < mNumEntries; i++) {
+        if (room != getUnsignedIntValue(i, mRoomNoIdx)) {
+            continue;
+        }
+
+        u32 appearFlag = getUnsignedIntValue(i, mAppearFlagIdx);
+        u32 disappearFlag = getUnsignedIntValue(i, mDisappearFlagIdx);
+        if (isActive(appearFlag, disappearFlag) == 1) { 
+            *pDst++ = i;
+            count++;
+        }
+    }
+
+    return count;
+}
+
+void FurnitureInfo::getDmdName(u16 entryIndex, char* out) {
+    strcpy(out, getStringValue(entryIndex, mDmdNameIdx));
+}
+
+void FurnitureInfo::loadEntry(u16 entryNum) {
+    s32 entry = entryNum;
+    mPos.x = getFloatValue(entry, mPosXIdx);
+    mPos.y = getFloatValue(entry, mPosYIdx);
+    mPos.z = getFloatValue(entry, mPosZIdx);
+
+    mDir.x = getFloatValue(entry, mDirXIdx);
+    mDir.y = getFloatValue(entry, mDirYIdx);
+    mDir.z = getFloatValue(entry, mDirZIdx);
+
+    mFurnitureX = getUnsignedIntValue(entry, mFurnitureXIdx);
+    mFurnitureY = getUnsignedIntValue(entry, mFurnitureYIdx);
+    mFurnitureZ = getUnsignedIntValue(entry, mFurnitureZIdx);
+
+    mMove = getUnsignedIntValue(entry, mMoveIdx);
+    mMoveLvl = getUnsignedIntValue(entry, mMoveLevelIdx);
+    mNotTransparent = getUnsignedIntValue(entry, mNotTransparentIdx);
+
+    mArg0 = getFloatValue(entry, mArg0Idx);
+    mArg1 = getFloatValue(entry, mArg1Idx);
+    mArg2 = getFloatValue(entry, mArg2Idx);
+
+    mGenerate = getUnsignedIntValue(entry, mGenerateIdx);
+    mGenerateNum = getUnsignedIntValue(entry, mGenerateNumIdx);
+
+    mAppearFlag = getUnsignedIntValue(entry, mAppearFlagIdx);
+    mDisappearFlag = getUnsignedIntValue(entry, mDisappearFlagIdx);
+
+    mFurnitureSound = getUnsignedIntValue(entry, mFurnitureSoundIdx);
+
+    mTelesaHide = getUnsignedIntValue(entry, mTelesaHideIdx);
+    mTelesaAppear = getUnsignedIntValue(entry, mTelesaAppearIdx);
+
+    mRoomNo = getUnsignedIntValue(entry, mRoomNoIdx);
+
+    mItemTable = getUnsignedIntValue(entry, mItemTableIdx);
+
+    mSheet = getUnsignedIntValue(entry, mSheetIdx);
+    mSheetGum = getBoolValue(entry, mSheetGumIdx);
+    mSheetTexture = getUnsignedIntValue(entry, mSheetTextureIdx);
+
+    mCounter = getUnsignedIntValue(entry, mCounterIdx);
+
+    mAccessName = getStringValue(entry, mAccessNameIdx);
+
+    mItemOffsetY = getFloatValue(entry, mItemOffsetYIdx);
+}
+
+void FurnitureInfo::init() {
+    gFurnitureInfo.load();
+}
+
+s8 RoomInfo::getDustLv(u8 idx) {
+    if (gRoomInfo.mRoomNoRowIdx[idx] == -1) {
+        return 0;
+    }
+
+    return gRoomInfo.getRoomValue(gRoomInfo.mRoomNoRowIdx[idx], gRoomInfo.mDustLvIdx);
 }

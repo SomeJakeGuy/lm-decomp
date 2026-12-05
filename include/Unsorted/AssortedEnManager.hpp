@@ -29,5 +29,9 @@ void fn_800377C4();
 void fn_800126CC(u8, u32);
 bool fn_80037700();
 u32 fn_8018D48C(u16, u16, u16, u16);
+void fn_80018E6C();
+
+extern u32 lbl_804D8178;
+extern u8 lbl_804D817C;
 
 #endif

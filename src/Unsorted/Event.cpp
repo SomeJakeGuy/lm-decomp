@@ -3,7 +3,7 @@
 #include "Unsorted/Event.hpp"
 #include "Unsorted/Player.hpp"
 #include "System/Scenes/SceneManager.hpp"
-#include "Unsorted/8002D4D0.hpp"
+#include "Unsorted/MapInfo.hpp"
 #include "Koga/800E9568.hpp"
 #include "System/DiscFile.hpp"
 #include "Unsorted/GBHClock.hpp"
