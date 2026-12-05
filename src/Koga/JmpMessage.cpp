@@ -1,9 +1,9 @@
 //Warning: very messy
-#include "Koga/JmpMessage.hpp"
+#include "Koga/JMPMessage.hpp"
 #include "Koga/ToolData.hpp"
 
 #include "System/Scenes/SceneManager.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 
 #include <JSystem/JGeometry/JGVec3.hpp>
 

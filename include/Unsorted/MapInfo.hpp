@@ -6,7 +6,7 @@
 #include <JSystem/JGeometry/JGVec3.hpp>
 
 #include "Koga/ToolData.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 
 #define MAX_OBJS 150
 

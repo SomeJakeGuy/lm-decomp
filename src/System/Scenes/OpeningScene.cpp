@@ -2,7 +2,7 @@
 #include "System/Scenes/MainGameScene.hpp"
 #include "System/Scenes/Scene.hpp"
 #include "System/Scenes/SceneFunctionCalls.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 
 namespace OpeningScene {
     static void init();

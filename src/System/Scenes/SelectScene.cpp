@@ -5,7 +5,7 @@
 #include "System/DisplayUtil.hpp"
 
 #include "Unsorted/GBHClock.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 
 namespace SelectScene {
     static void fn_8000B978();

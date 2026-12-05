@@ -8,7 +8,7 @@
 #include "System/DiscFile.hpp"
 #include "Unsorted/GBHClock.hpp"
 #include "System/Scenes/SceneFunctionCalls.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
 #include "macros.h"
 #include <stdio.h>
