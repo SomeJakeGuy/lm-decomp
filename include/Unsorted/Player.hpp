@@ -1,7 +1,7 @@
 #ifndef  PLAYER_HPP
 #define PLAYER_HPP
 
-#include "Unsorted/character.hpp"
+#include "Unsorted/Character.hpp"
 
 // stub
 class Player : public Character {
