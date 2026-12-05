@@ -860,8 +860,10 @@ config.libs = [
         Object(NonMatching, "System/Scenes/ScreenTransition.cpp"),
         Object(NonMatching, "System/Scenes/J2DTexture_k.cpp"),
         Object(NonMatching, "System/GameArchives.cpp"),
+        
         # Unsorted
         Object(NonMatching, "Unsorted/InGameFlagsUtil.cpp"),
+        Object(NonMatching, "Unsorted/EventScript.cpp"),
         Object(NonMatching, "Unsorted/MoveObj.cpp"),
         Object(NonMatching, "Unsorted/Character.cpp"),
         Object(NonMatching, "Unsorted/PlayerInteraction.cpp"),
