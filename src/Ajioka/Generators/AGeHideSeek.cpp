@@ -2,7 +2,7 @@
 #include "Koga/GeneratorEvent.hpp"
 #include "Sato/EnThought.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 #include "macros.h"
 
 dummy_float_data()

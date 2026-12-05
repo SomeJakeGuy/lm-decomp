@@ -1,4 +1,4 @@
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 
 struct unkStruct {
     u8 _0[0x9];
