@@ -16,9 +16,8 @@
 dummy_float_data()
 enemies_float_data()
 
-// Some Particle/Effect spawning function
-void fn_80164F5C(u32, const JGeometry::TVec3f&, const JGeometry::TVec3f&);
-
+// TODO: Move these
+void fn_80164F5C(u32, const JGeometry::TVec3f&, const JGeometry::TVec3f&); // Some Particle/Effect spawning function
 void fn_8018A1E0(s32, const JGeometry::TVec3f&, s32);
 
 // EnemyStrategy in EnItem ?
@@ -52,7 +51,7 @@ EnKeyParams EnKey::sParams;
 EnNegativeItemParams EnNegativeItem::sParams;
 
 // https://decomp.me/scratch/uHUIV
-EnItem::EnItem() : mAlwaysTrueCond(), mCondStrategies(), mAppearAlphaCond(), _90(false), _91(0), mFlags(ITEM_FLAG_1), _98(nullptr, -1) {}
+EnItem::EnItem() : mAlwaysTrueCond(), mCondStrategies(), mAppearAlpha(), _90(false), _91(0), mFlags(ITEM_FLAG_1), _98(nullptr, -1) {}
 
 EnItem::~EnItem() {}
 
@@ -86,7 +85,7 @@ bool EnItem::onPlayerLeftRoom(Koga::CharacterEvent* pMsg) {
 
     if (!checkItemFlag(ITEM_FLAG_10)) { return false; }
 
-    setItemFlagOff(ITEM_FLAG_1);
+    setFlagOff(ITEM_FLAG_1);
 
     getZako()->fn_800C0F08(lbl_804D33C8);
 
@@ -101,7 +100,7 @@ bool EnItem::state_0_Init() {
 // https://decomp.me/scratch/WS0iS
 bool EnItem::state_0_Behavior() {
     if (checkItemFlag(ITEM_FLAG_4)) {
-        setNextState(3);
+        setNextState(STRAT_STATE_3);
         return true;
     }
 
@@ -109,32 +108,32 @@ bool EnItem::state_0_Behavior() {
     Koga::ToolData* pData = dataRef.mToolData;
     s32 entryIdx = dataRef.mEntryIndex;
 
-    u32 cond_type = 2;
-    u32 appear_type = 3;
+    u32 cond_type = COND_TRUE_2;
+    u32 appear_type = APPEAR_3;
 
     if (dataRef.isValid()) {
         pData->getValue(entryIdx, "cond_type", &cond_type);
         pData->getValue(entryIdx, "appear_type", &appear_type);
     }
 
-    mCondStrategy = getCondStrategy(cond_type);
-    mAppearStrategy = getAppearStrategy(appear_type);
+    mCondStrategy = getCondStrategy((CondTypes)cond_type);
+    mAppearStrategy = getAppearStrategy((AppearTypes)appear_type);
 
-    setNextState(1);
+    setNextState(STRAT_STATE_1);
 
     return true;
 }
 
 bool EnItem::state_1_Init() {
-    mCondStrategy->setNextState(0);
+    mCondStrategy->setNextState(STRAT_STATE_0);
     return true;
 }
 
 bool EnItem::state_1_Behavior() {
     mCondStrategy->update();
 
-    if (mCondStrategy->getCurrentState() == 256) {
-        setNextState(2);
+    if (mCondStrategy->getCurrentState() == STRAT_STATE_100) {
+        setNextState(STRAT_STATE_2);
         return true;
     }
 
@@ -143,15 +142,15 @@ bool EnItem::state_1_Behavior() {
 }
 
 bool EnItem::state_2_Init() {
-    mAppearStrategy->setNextState(0);
+    mAppearStrategy->setNextState(STRAT_STATE_0);
     return true;
 }
 
 bool EnItem::state_2_Behavior() {
     mAppearStrategy->update();
 
-    if (mAppearStrategy->getCurrentState() == 256) {
-        setNextState(3);
+    if (mAppearStrategy->getCurrentState() == STRAT_STATE_100) {
+        setNextState(STRAT_STATE_3);
     }
 
     return true;
@@ -218,7 +217,7 @@ void EnItem::fn_800D01EC() {
     sendPlayerInteraction(0, INTERACTION_UNK15, &interactionInfo);
 }
 
-EnemyStrategy* EnItem::getCondStrategy(s32 condType) {
+EnemyStrategy* EnItem::getCondStrategy(CondTypes condType) {
     EnemyStrategy* condStrategy = mCondStrategies.setCurrentStategy(condType);
 
     if (condStrategy != nullptr) {
@@ -228,13 +227,13 @@ EnemyStrategy* EnItem::getCondStrategy(s32 condType) {
     return condStrategy;
 }
 
-EnemyStrategy* EnItem::getAppearStrategy(s32 appearType) {
+EnemyStrategy* EnItem::getAppearStrategy(AppearTypes appearType) {
     EnemyStrategy* appearStrategy;
 
-    if (appearType != 4) {
+    if (appearType != APPEAR_4) {
         appearStrategy = &mAlwaysTrueCond;
     } else {
-        appearStrategy = &mAppearAlphaCond;
+        appearStrategy = &mAppearAlpha;
     }
 
     if (appearStrategy != nullptr) {
@@ -250,14 +249,14 @@ EnemyStrategy* EnItem::getAppearStrategy(s32 appearType) {
 void EnItemThrowUp::EnItem_fn_800D00A8() {
     mThrowUp.mpZako = mpZako;
     mThrowUp.mpUserData = mpUserData;
-    mThrowUp.setNextState(0);
+    mThrowUp.setNextState(STRAT_STATE_0);
     mThrowCount = 0;
 }
 
 void EnItemThrowUp::EnItem_fn_800D00AC() {
     mThrowUp.update();
 
-    if (mThrowUp.getCurrentState() == 2) {
+    if (mThrowUp.getCurrentState() == STRAT_STATE_2) {
         onThrowUp();
         mThrowCount++;
     }
@@ -310,10 +309,10 @@ bool EnKey::onCaptureEnd(Koga::CharacterEvent* pMsg) {
 // https://decomp.me/scratch/izIKR
 void EnKey::initItemParams() {
     mThrowUp.loadParamsFromFile("/param/th/EnThrowupKey.prm");
-    setItemFlagOn(ITEM_FLAG_2);
+    setFlagOn(ITEM_FLAG_2);
 
     if (!getZako()->getToolDataRef().isValid()) {
-        setItemFlagOn(ITEM_FLAG_14);
+        setFlagOn(ITEM_FLAG_14);
     }
 
     const char* createName = "";
@@ -372,10 +371,10 @@ void EnMarioItem::initItemParams() {
     snprintf(paramFilename, 128, "/param/th/EnItem_%s.prm", name);
     mItemParams.load(paramFilename, getGameArc());
 
-    setItemFlagOn(ITEM_FLAG_6);
+    setFlagOn(ITEM_FLAG_6);
 
     if (!getZako()->getToolDataRef().isValid()) {
-        setItemFlagOn(ITEM_FLAG_10);
+        setFlagOn(ITEM_FLAG_10);
     }
 }
 
@@ -407,7 +406,7 @@ void EnMarioItem::onThrowUp() {
 void EnMarioItem::EnItem_fn_800D00B0() {
     s32 flag = mItemParams.mFlagOnId.get();
     if (flag) {
-        setFlagOn(flag);
+        EventScript::setFlagOn(flag);
     }
 
     fn_80164F5C(70, getZako()->getCharacter()->getPosition(), CONVERT_VEC_REF(gZeroVec));
@@ -418,8 +417,8 @@ bool EnMarioItem::EnFiniteItem_fn_800D1318() { return true; }
 ///////////////////////////////
 
 void EnNegativeItem::initItemParams() {
-    setItemFlagOn(ITEM_FLAG_4);
-    setItemFlagOff(ITEM_FLAG_4);
+    setFlagOn(ITEM_FLAG_4);
+    setFlagOff(ITEM_FLAG_4);
 
     sParams.load(sParams.mPrmPath, getGameArc());
     mThrowUp.loadParamsFromFile("/param/th/EnThrowUpMkinoko.prm");
@@ -453,6 +452,27 @@ void EnFiniteItem::loadFiniteItemParams(const char* pParamFilename) {
     mFiniteParams.load(pParamFilename, getGameArc());
 }
 
+void EnFiniteItem::fn_800D11AC(EnZako* pZako) {
+    if (fn_800D13D4()) {
+        fn_80143174(pZako, 0.0f, 25.0f);
+        getZako()->getCharacter()->setScale(1.0f, 1.0f, 1.0f);
+        getZako()->getCharacter()->set_84And86(0);
+        getZako()->getCharacter()->set_8CAnd8E(0);
+    }
+
+    if (EnFiniteItem_fn_800D1318() || _90) return;
+
+    mCurrentLife--;
+
+    if (mCurrentLife < mFiniteParams.mBlinkLife.get()) {
+        updateBlink();
+    }
+
+    if (mCurrentLife <= 0) {
+        disappear();
+    }
+}
+
 void EnFiniteItem::onNoBlink() {
     getZako()->getCharacter()->setVisible();
 }
@@ -473,6 +493,15 @@ void EnFiniteItem::updateBlink() {
 
 }
 
+void EnFiniteItem::disappear() {
+    static const Koga::CharacterEvent::Message lbl_804D33F0 = Koga::CharacterEvent::MESSAGE_CAPTURE_END;
+
+    setFlagOff(ITEM_FLAG_1);
+    _91 = 1;
+
+    getZako()->fn_800C0F08(lbl_804D33F0);
+}
+
 // https://decomp.me/scratch/oj9LN
 bool EnFiniteItem::fn_800D13D4() {
     bool ret = false;
@@ -488,6 +517,7 @@ bool EnFiniteItem::fn_800D13D4() {
 
     return ret;
 }
+
 ///////////////////////////////
 
 void EnHeartItem::init() {}

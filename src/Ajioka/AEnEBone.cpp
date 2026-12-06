@@ -54,10 +54,9 @@ void AEnEBone::doBehaviorInit() {
 
 bool AEnEBone::state_0_Init() {
     EnZako* zako = getZako();
-    Character* character = zako->getCharacter();
 
-    character->setVisible();
-    zako->getCharacter()->_40 &= ~0xC400;
+    zako->getCharacter()->setVisible();
+    zako->getCharacter()->setFlagOff(MoveObj::FLAG_C400);
     zako->fn_800BF384();
 
     return true;

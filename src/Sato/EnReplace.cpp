@@ -3,6 +3,7 @@
 #include "Koga/CharacterEventObserver.hpp"
 #include "Sato/EnZako.hpp"
 #include "Sato/EnemyStrategy.hpp"
+#include "Unsorted/MoveObj.hpp"
 #include "macros.h"
 #include "System/MathUtils.hpp"
 
@@ -63,7 +64,7 @@ bool EnReplace::vt_14() {
 }
 
 bool EnReplace::state_0000_Init() {
-    getZako()->getCharacter()->_40 |= 0xC400;
+    getZako()->getCharacter()->setFlagOn(MoveObj::FLAG_C400);
     getZako()->getCharacter()->setInvisible();
 
     return true;

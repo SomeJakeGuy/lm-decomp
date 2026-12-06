@@ -51,9 +51,9 @@ public:
     bool state_3_Behavior();
 
     // Gets the strategy used for checking if the item can appear.
-    EnemyStrategy* getCondStrategy(s32);
+    EnemyStrategy* getCondStrategy(CondTypes);
     // Gets the strategy used for checking if the item should appear.
-    EnemyStrategy* getAppearStrategy(s32);
+    EnemyStrategy* getAppearStrategy(AppearTypes);
 
     bool fn_800CFFDC();
     bool fn_800D0070();
@@ -62,13 +62,13 @@ public:
     void fn_800D01EC();
 
     bool checkItemFlag(u32 flag) { return !!(mFlags & flag); }
-    void setItemFlagOn(u32 flag) { mFlags |= flag; }
-    void setItemFlagOff(u32 flag) { mFlags &=~flag; }
+    void setFlagOn(u32 flag) { mFlags |= flag; }
+    void setFlagOff(u32 flag) { mFlags &=~flag; }
 
 public:
     /* 0x18 */ CondAlwaysTrue mAlwaysTrueCond;
     /* 0x2C */ EnCondStrategies mCondStrategies;
-    /* 0x74 */ EnAppearAlpha mAppearAlphaCond;
+    /* 0x74 */ EnAppearAlpha mAppearAlpha;
     /* 0x88 */ EnemyStrategy* mCondStrategy;
     /* 0x8C */ EnemyStrategy* mAppearStrategy;
     /* 0x90 */ bool _90;
@@ -127,6 +127,7 @@ public:
     void loadFiniteItemParams(const char* pParamFilename);
     void updateBlink();
     bool fn_800D13D4();
+    void disappear();
 
     /* 0x1AC */ s32 mCurrentLife;
     /* 0x1B0 */ s32 mBlinkTimer;

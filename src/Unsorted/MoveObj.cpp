@@ -63,14 +63,14 @@ void MoveObj::fn_80068238(s32 index) {
 
 // Note: seems to be called whenever a ghost is about to sucked into the poltergust
 void MoveObj::fn_80068268(s32 val, JGeometry::TVec3<f32>& rVec) {
-    if ((_40 & 0x80000) != 0) {
+    if (checkFlag(FLAG_80000)) {
         return;
     }
 
     _100 = rVec;
 
-    if (mModel != nullptr) {
-        _40 |= 0x80000;
+    if (mModel->_4 != nullptr) {
+        setFlagOn(FLAG_80000);
         fn_8013DCD8(_10C, _100, mPosition, val);
     }
 }

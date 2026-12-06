@@ -10,6 +10,11 @@ class S3DModel;
 
 class MoveObj {
 public:
+    enum Flags {
+        FLAG_C400 = 0xC400,
+        FLAG_80000 = 0x80000,
+    };
+
     MoveObj();
 
     /* 0x08 */ virtual ~MoveObj();
@@ -23,13 +28,21 @@ public:
     bool fn_800E7650();
 
 
+
     inline s32 get_38() const { return _38; }
     inline s32 get_3C() const { return _3C; }
+
+    bool checkFlag(u32 flag) { return !!(mFlags & flag); }
+    void setFlagOn(u32 flag) { mFlags |= flag; }
+    void setFlagOff(u32 flag) { mFlags &=~flag; }
+
     inline u32 get_B4() const { return _B4; }
     inline const JGeometry::TVec3f& getPosition() { return mPosition; }
     inline const JGeometry::TVec3f& getVelocity() { return mVelocity; }
     inline u8 getAlpha1() { return mAlpha1; }
     inline void set_8A(u16 angle) { _8A = angle; }
+    inline void set_84And86(u16 angle) { _86 = _84 = angle; }
+    inline void set_8CAnd8E(u16 angle) { _8E = _8C = angle; }
 
     inline void setInvisible() {
         mAlpha1 = 0;
@@ -41,11 +54,16 @@ public:
         mAlpha2 = 255;
     }
 
+    inline void setScale(f32 x, f32 y, f32 z) {
+        mScale.z = z;
+        mScale.y = y;
+        mScale.x = x;
+    }
+
     // TODO: probably a reference
     void setVelocity(const JGeometry::TVec3f& rVelocity);
 
     void fn_80067CB0(f32 var1, f32 var2, f32 var3); //This may be protected but TU 800E9568 calls it, may need to do something different.
-
 protected:
     u16 fn_80067D3C(u16);
     void fn_80067F84();
@@ -60,7 +78,7 @@ public:
     /* 0x008 */ u8 _8[0x30];
     /* 0x038 */ s32 _38;
     /* 0x03C */ s32 _3C;
-    /* 0x040 */ s32 _40;
+    /* 0x040 */ u32 mFlags;
     /* 0x044 */ JGeometry::TVec3f mPosition;
     /* 0x050 */ JGeometry::TVec3f _50;
     /* 0x05c */ JGeometry::TVec3f _5C;
