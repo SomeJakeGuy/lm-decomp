@@ -418,7 +418,7 @@ bool EnMarioItem::EnFiniteItem_fn_800D1318() { return true; }
 
 void EnNegativeItem::initItemParams() {
     setFlagOn(ITEM_FLAG_4);
-    setFlagOff(ITEM_FLAG_4);
+    setFlagOff(ITEM_FLAG_2);
 
     sParams.load(sParams.mPrmPath, getGameArc());
     mThrowUp.loadParamsFromFile("/param/th/EnThrowUpMkinoko.prm");
