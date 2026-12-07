@@ -6,12 +6,14 @@
 #define FLAG_TWIN_HIDE_SEEK_HID 65 // Activates when the twins tell you to come back inside, however it is never actually used in the final game.
 #define FLAG_TWIN_HIDE_SEEK_ENABLED 170;
 
+class JKRMemArchive;
+
 class EventScript {
     public:
         EventScript();
         s32 fn_8006385C();
         static void fn_80065DA4();
-        void fn_80065DDC();
+        static void fn_80065DDC(JKRMemArchive*);
         static s32 fn_80065F7C();
 
         static u8 checkFlag(u8 flagNum);

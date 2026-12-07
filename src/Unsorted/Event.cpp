@@ -495,7 +495,7 @@ void Event::fn_8002B534(EventInfo* pEventInfo) {
         mFlags |= EVENT_DISABLED;
     }
 
-    if (getFlagValue(mDisappearFlag)) {
+    if (EventScript::checkFlag(mDisappearFlag)) {
         mFlags |= EVENT_DISABLED;
     }
 
@@ -519,11 +519,11 @@ void onEventArchiveLoad(void*, DiscFileInfo* pInfo) {
 
 s8 Event::fn_8002B6D4() {
     FORCE_DONT_INLINE;
-    if (mTriggerFlag != 0 && getFlagValue(mTriggerFlag) == 0) {
+    if (mTriggerFlag != 0 && EventScript::checkFlag(mTriggerFlag) == 0) {
         return 0;
     }
 
-    if (mDisappearFlag != 0 && getFlagValue(mDisappearFlag) != 0) {
+    if (mDisappearFlag != 0 && EventScript::checkFlag(mDisappearFlag) != 0) {
         return 0;
     }
 
@@ -572,7 +572,8 @@ void Event::fn_8002B7BC() {
             }
     }
 
-    if (getEventFlags(mNum) == 0 && mTriggerFlag != 0 && getFlagValue(mTriggerFlag) == 1 && 
+    if (getEventFlags(mNum) == 0 && mTriggerFlag != 0 && 
+        EventScript::checkFlag(mTriggerFlag) == 1 && 
         checkEventTime(1) == 1 ) {
             gEventFlags[mNum] = 1;
     }
@@ -588,13 +589,13 @@ void Event::fn_8002B7BC() {
 
     if (_3C == 0) {
         EventFunc temp3 = _1C;
-        fn_80065DDC(getCurrentEventArchiveBuffer());
+        EventScript::fn_80065DDC(getCurrentEventArchiveBuffer());
         fn_800F3D2C();
         temp3();
     } else {
         EventFunc temp4 = _20;
         fn_800F3F9C();
-        if (fn_80065F7C() != 0) {
+        if (EventScript::fn_80065F7C() != 0) {
             setFlag2();
             fn_800F3D2C();
         }
@@ -618,13 +619,13 @@ void Event::fn_8002BA54() {
     fn_8002456C();
     fn_800F3D2C();
     fn_80043E04();
-    fn_80065DA4();
-    if (fn_80066D74() == 0) {
+    EventScript::fn_80065DA4();
+    if (EventScript::fn_80066D74() == 0) {
         Player* pPlayer = getPlayer(0);
-        pPlayer->_40 &= ~0xC00;
+        pPlayer->mFlags &= ~0xC00;
     }
 
-    setFlagOff(94);
+    EventScript::setFlagOff(94);
     temp();
 
     if (mArchiveBuffer != nullptr) {
@@ -652,7 +653,7 @@ void Event::fn_8002BA54() {
         lbl_803CDEB0[mNum] += 1;
     }
 
-    if (getFlagValue(mDisappearFlag)) {
+    if (EventScript::checkFlag(mDisappearFlag)) {
         mFlags |= EVENT_DISABLED;
     }
  }
@@ -818,7 +819,7 @@ void Event::fn_8002C020() {
             event->mFlags |= EVENT_DISABLED;
         }
 
-        if (getFlagValue(event->mDisappearFlag)) {
+        if (EventScript::checkFlag(event->mDisappearFlag)) {
             event->mFlags |= EVENT_DISABLED;
         }
     }
@@ -843,13 +844,13 @@ void Event::fn_8002CB28() {
     fn_8002456C();
     fn_800F3D2C();
     fn_80043E04();
-    fn_80065DA4();
-    if (fn_80066D74() == 0) {
+    EventScript::fn_80065DA4();
+    if (EventScript::fn_80066D74() == 0) {
         Player* pPlayer = getPlayer(0);
-        pPlayer->_40 &= ~0xC00;
+        pPlayer->mFlags &= ~0xC00;
     }
 
-    setFlagOff(94);
+    EventScript::setFlagOff(94);
 }
 
 

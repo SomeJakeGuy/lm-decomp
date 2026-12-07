@@ -61,7 +61,7 @@ namespace SelectScene {
 
     void init() {
         lbl_804D80C0 = 0;
-        EventScript::fn_80066B9C();
+        EventScript::reset();
         fn_800739A4(0);
         fn_800735FC();
         fn_800379F4(&lbl_803CDEB0);

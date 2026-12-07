@@ -7,7 +7,7 @@
 #include "Koga/EnTypesManager.hpp"
 #include "Sato/EnZako.hpp"
 #include "System/Scenes/SceneFunctionCalls.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 #include "Unsorted/PlayerInteraction.hpp"
 #include "System/MathUtils.hpp"
 #include "Koga/MathUtil.hpp"

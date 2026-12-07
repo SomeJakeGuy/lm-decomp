@@ -98,11 +98,11 @@ class FurnitureInfo {
         }
 
         inline s8 isActive(u32 appearFlag, u32 disappearFlag) {
-            if (appearFlag != 0 && !getFlagValue(appearFlag)) {
+            if (appearFlag != 0 && !EventScript::checkFlag(appearFlag)) {
                 return 0;
             }
 
-            if (disappearFlag != 0 && getFlagValue(disappearFlag)) {
+            if (disappearFlag != 0 && EventScript::checkFlag(disappearFlag)) {
                 return 0;
             }
 

@@ -1,7 +1,8 @@
+#include <JSystem/JKernel/JKRMemArchive.hpp>
+
 #include "Unsorted/EventScript.hpp"
 #include "Unsorted/Event.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
-#include "dolphin/macros.h"
 #include "macros.h"
 
 dummy_float_data()
@@ -48,7 +49,7 @@ void EventScript::fn_80065DA4() {
     fn_8003EA9C();
 }
 
-void EventScript::fn_80065DDC() {
+void EventScript::fn_80065DDC(JKRMemArchive*) {
 
 }
 
