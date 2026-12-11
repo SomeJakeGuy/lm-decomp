@@ -148,7 +148,7 @@ void unkEnManager1::fn_800E9ACC() {
     mState = CHARSTATE_1;
     _0->fn_800C17EC();
     JGeometry::TVec3f defaultPos = JGeometry::TVec3f(-32000.0f);
-    getCharacter()->fn_80067CB0(defaultPos.x, defaultPos.y, defaultPos.z);
+    getCharacter()->setPosition(defaultPos.x, defaultPos.y, defaultPos.z);
 }
 
 void unkEnManager1::fn_800E9B44() {
