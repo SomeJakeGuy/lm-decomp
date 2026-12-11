@@ -11,6 +11,7 @@ class S3DModel;
 class MoveObj {
 public:
     enum Flags {
+        FLAG_STOP_MOVEMENT = 0x10,
         FLAG_C400 = 0xC400,
         FLAG_80000 = 0x80000,
     };
@@ -62,13 +63,12 @@ public:
 
     // TODO: probably a reference
     void setVelocity(const JGeometry::TVec3f& rVelocity);
-
     void fn_80067CB0(f32 var1, f32 var2, f32 var3); //This may be protected but TU 800E9568 calls it, may need to do something different.
+    void fn_80068238(s32);
 protected:
     u16 fn_80067D3C(u16);
     void fn_80067F84();
     bool fn_800681E8(const char*);
-    void fn_80068238(s32);
     void fn_80068268(s32, JGeometry::TVec3f&);
     void fn_800682DC(s16);
     void fn_800685B0();
