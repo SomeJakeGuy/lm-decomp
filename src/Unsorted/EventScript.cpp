@@ -193,7 +193,7 @@ EventScript::EventCommand EventScript::readCommand() {
 s32 EventScript::readNumArg() {
     char buffer[8];
     s32 i = 0;
-    mScriptCursor++;
+    mScriptCursor++; // Something funky here, but maybe compares to beginning '('
     while (*mScriptCursor != ')') {
         buffer[i++] = *mScriptCursor++;
     }
@@ -201,6 +201,21 @@ s32 EventScript::readNumArg() {
     buffer[i] = '\0';
     mScriptCursor++;
     return atoi(buffer);
+}
+
+void EventScript::readStrArg(char* out) {
+    s32 i = 0;
+    if (*mScriptCursor == '"') {
+        i = 0;
+    }
+
+    mScriptCursor++;
+    while (*mScriptCursor != '"') {
+        out[i++] = *mScriptCursor++;
+    }
+
+    out[i] = '\0';
+    mScriptCursor++;
 }
 
 bool EventScript::isShiftJIS(u8 c) {
@@ -277,7 +292,7 @@ void EventScript::setSayText() {
     while ((curr = *mScriptCursor) != '\n') {
         if (curr == '<') {
             while (*mScriptCursor++ != '>') {}
-            writeTextColors(dst, fn_80062D68());
+            writeTextColors(dst, parseNumArg());
         }
 
         if (*mScriptCursor == '\\') {
@@ -313,7 +328,7 @@ void EventScript::setSpeakText(s32 line) {
             } else if (curr == '<') {
                 while (*src++ != '>') {}
                 mMessageCursor = src;
-                s32 color = fn_80062DFC();
+                s32 color = parseMessageNumArg();
                 src = mMessageCursor;
                 writeTextColors(dst, color);
             } else if (curr == '\f') {
@@ -326,6 +341,70 @@ void EventScript::setSpeakText(s32 line) {
     }
 
     *dst = '\0';
+}
+
+void EventScript::getMessageLine(s32 line, char* out) {
+    u8* src = mMessageBuffer;
+    char* dst;
+
+    for (s32 i = 0; i <= line; i++) {
+        dst = out;
+        while (true) {
+            char curr = *src;
+            if (curr == '\r') {
+                src += 2;
+                break;
+            }
+
+            if (isShiftJIS(curr)) {
+                if (i == line) {
+                    *dst++ = *src++;
+                    *dst++ = *src++;
+                } else {
+                    src += 2;
+                }
+            } else if (curr == '\n') {
+                if (i == line) {
+                    *src += 2;
+                    dst += sprintf(dst, "\n");
+                } else {
+                    src += 2;
+                }
+            } else {
+                if (i == line) {
+                    *dst++ = *src++;
+                } else {
+                    src++;
+                }
+            }
+        }
+    }
+
+    *dst = '\0';
+}
+
+s32 EventScript::parseNumArg() {
+    FORCE_DONT_INLINE
+    return readNumArg();
+}
+
+s32 EventScript::parseMessageNumArg() {
+    FORCE_DONT_INLINE
+    char buffer[8];
+    s32 i = 0;
+    if (*mMessageCursor++ == '(') {
+        while (*mMessageCursor != ')') {
+            buffer[i++] = *mMessageCursor++;
+        }
+    }
+
+    buffer[i] = '\0';
+    mMessageCursor++;
+    return atoi(buffer);
+}
+
+void EventScript::parseStrArg(char* out) {
+    return readStrArg(out);
 }
 
 EventScript::EventScript() {

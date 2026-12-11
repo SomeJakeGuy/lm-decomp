@@ -153,10 +153,10 @@ class EventScript {
         EventCommand parseNextCommand();
         void setSayText();
         void setSpeakText(s32 line);
-        void fn_80062C38();
-        s32 fn_80062D68();
-        s32 fn_80062DFC();
-        void fn_80062E84();
+        void getMessageLine(s32 line, char* out);
+        s32 parseNumArg();
+        s32 parseMessageNumArg();
+        void parseStrArg(char* out);
         void fn_80062EE8();
 
         EventScript();
@@ -184,6 +184,7 @@ class EventScript {
         
         inline EventCommand readCommand();
         inline s32 readNumArg();
+        inline void readStrArg(char* out);
         inline void writeTextColors(char*& dst, s32 color);
         inline bool isShiftJIS(u8);
 
