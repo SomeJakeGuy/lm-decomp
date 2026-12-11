@@ -30,10 +30,10 @@ void MoveObj::setVelocity(const JGeometry::TVec3f& rVelocity) {
     }
 }
 
-void MoveObj::fn_80067CB0(f32 x, f32 y, f32 z) {
+void MoveObj::setPosition(f32 x, f32 y, f32 z) {
     mPosition.set(x, y, z);
     _5C = mPosition;
-    _50 = _5C;
+    mPrevPosition = _5C;
 
     _B4 = fn_80017ADC(mPosition, 0);
 }

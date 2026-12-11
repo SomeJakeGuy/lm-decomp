@@ -63,7 +63,7 @@ public:
 
     // TODO: probably a reference
     void setVelocity(const JGeometry::TVec3f& rVelocity);
-    void fn_80067CB0(f32 var1, f32 var2, f32 var3); //This may be protected but TU 800E9568 calls it, may need to do something different.
+    void setPosition(f32 x, f32 y, f32 z); //This may be protected but TU 800E9568 calls it, may need to do something different.
     void fn_80068238(s32);
 protected:
     u16 fn_80067D3C(u16);
@@ -80,7 +80,7 @@ public:
     /* 0x03C */ s32 _3C;
     /* 0x040 */ u32 mFlags;
     /* 0x044 */ JGeometry::TVec3f mPosition;
-    /* 0x050 */ JGeometry::TVec3f _50;
+    /* 0x050 */ JGeometry::TVec3f mPrevPosition;
     /* 0x05c */ JGeometry::TVec3f _5C;
     /* 0x068 */ f32 mSpeed;
     /* 0x06C */ JGeometry::TVec3f mVelocity;
