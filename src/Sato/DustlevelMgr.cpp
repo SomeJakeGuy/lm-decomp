@@ -1,21 +1,21 @@
 #include "Sato/DustlevelMgr.hpp"
 #include "Koga/GameModeUtil.hpp"
+#include "Sato/DustBase.hpp"
 #include "Sato/saGrainControl.hpp"
 #include <dolphin/mtx.h>
 
 u16* fn_8001CEAC(u32, u32);
-void fn_80127C08();
 
 void Dust::fn_8012fc50() {
     if (_458 != 0) return;
     fn_8012E350();
 
-    DustUnk2* current = _220.mHead->mNext;
-    if (current != _220.mHead) {
+    DustEmitter* current = mActiveDustEmitter.mHead->mNext;
+    if (current != mActiveDustEmitter.mHead) {
         do {
-            DustUnk2* next = current->mNext;
+            DustEmitter* next = current->mNext;
             if ((*fn_8001CEAC(current->_30, 0) & 1) == 0) {
-                current->_3D = 0;
+                current->mIsActive = 0;
             }
 
             if (fn_8012F9C8(current) == 1) {
@@ -23,10 +23,10 @@ void Dust::fn_8012fc50() {
             } else {
                 current = next;
             }
-        } while (current != _220.mHead);
+        } while (current != mActiveDustEmitter.mHead);
     }
 
-    fn_80127C08();
+    sortActiveEmitter();
 }
 
 u32 DustlevelMgr::fn_801300B8() {

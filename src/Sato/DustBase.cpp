@@ -1,5 +1,203 @@
 #include "Sato/DustBase.hpp"
+#include <JSystem/JGeometry/JGVec3.hpp>
+#include "Koga/800E9568.hpp"
+#include "Koga/CharacterEventObserver.hpp"
+#include "Sato/EnThought.hpp"
+#include "Sato/saGrainControl.hpp"
+#include "System/MathUtils.hpp"
+#include "System/Memory.hpp"
+#include "System/Scenes/MainGameScene.hpp"
+#include "System/Scenes/MapNumber.hpp"
+#include "Unsorted/Player.hpp"
+#include "Unsorted/PlayerInteraction.hpp"
+#include "Unsorted/PlayerStatus.hpp"
+#include "dolphin/gx/GXCull.h"
+#include "dolphin/gx/GXDispList.h"
+#include "dolphin/gx/GXEnum.h"
+#include "dolphin/gx/GXGeometry.h"
+#include "dolphin/gx/GXLighting.h"
+#include "dolphin/gx/GXPixel.h"
+#include "dolphin/gx/GXTev.h"
+#include "dolphin/gx/GXTexture.h"
+#include "dolphin/gx/GXTransform.h"
+#include "dolphin/mtx.h"
+#include "dolphin/types.h"
+#include "macros.h"
 #include "types.h"
+
+// Extern stuff
+struct Unk_803767fc;
+struct Unk_800ad3c0 {
+    /* 0x00 */ u8 _00[0x60];
+    /* 0x60 */ s32 _60;
+    /* 0x60 */ s32 _64;
+    /* 0xDC */ u8 _DC[0x110 - 0x68];
+};
+
+u32 fn_80017ADC(JGeometry::TVec3f, int);
+void fn_80017EC0(u32, Vec*, Vec*);
+s32 fn_8001CE1C(u32, u32);
+u16* fn_8001CEAC(u32, u32);
+bool fn_800AC194(Unk_803767fc*, Vec*, DustGrain*, s32, Vec*);
+u32 fn_800AC2B4(Player*);
+void fn_800ad3c0(Unk_800ad3c0*);
+void fn_800AD54C(int, int, Unk_800ad3c0*);
+
+void fn_800BCEF8(void*, u32);
+void fn_800BD1EC(void*, void*, u32);
+
+void fn_8012D91C(int, Vec*, int, f32);
+Unk450* fn_8014586C();
+Unk450* fn_8014587C();
+void fn_80148144();
+bool fn_801482D4(s32);
+void fn_8015D0FC(Vec*, s32, s32);
+void fn_8016F0E4(void*, DustGrain*);
+
+
+struct Unk80128fcc_1 {
+    /* 0x00 */ u8 _00[4];
+    /* 0x04 */ void* _04;
+    /* 0x08 */ Vec* _08;
+    /* 0x0C */ u8 _0C[4];
+    /* 0x10 */ Vec _10;
+    /* 0x1C */ u8 _1C[0x30 - 0x1C];
+};
+
+struct Unk80128fcc_2 {
+    /* 0x00 */ Vec mPos;
+    /* 0x0C */ f32 _0C;
+    /* 0x10 */ Vec mVel;
+};
+
+// very start of .bss also used in MainGameScene
+struct Unk_804D8BF0_inside {
+    /* 0x00 */ u8 _00[0x44];
+    /* 0x44 */ Vec mPos;
+};
+
+struct Unk_804D8BF0 {
+    Vec* getVel() {
+        Vec* vel = nullptr;
+        if (mIsValid) {
+            vel = &mVel;
+        }
+        return vel;
+    }
+    f32 get_14() {
+        f32 tmp = 0.0f;
+        if (mIsValid) {
+            tmp = _14;
+        }
+        return tmp;
+    }
+    Vec* getPos() {
+        Vec* pos = nullptr;
+        if (mIsValid) {
+            pos = &_00->mPos;
+        }
+        return pos;
+    }
+    Vec* getDir() {
+        Vec* dir = nullptr;
+        if (mIsValid) {
+            dir = &mDir;
+        }
+        return dir;
+    }
+
+    /* 0x00 */ Unk_804D8BF0_inside* _00;
+    /* 0x04 */ u8 _04[0x14 - 0x04];
+    /* 0x14 */ f32 _14;
+    /* 0x18 */ u8 _18[0x24 - 0x18];
+    /* 0x24 */ Vec mVel;
+    /* 0x30 */ Vec mDir;
+    /* 0x3C */ bool mIsValid;
+};
+
+struct Unk_804D8BF0_wrapper {
+    /* 0x00 */ u8 _00[0x34];
+    /* 0x34 */ Unk_804D8BF0* _34;
+};
+
+// .bss (and too big so the compiler need to take the address with lis+addi)
+extern Vec lbl_80377D00[4];
+extern f32 lbl_80377D30[4][2];
+extern u8 lbl_80377D60[0x20];
+
+extern Unk_804D8BF0_wrapper* lbl_804D8BF0;
+
+extern u8 lbl_803DAAEC[0x20];
+extern u8 lbl_803DAB0C[0x20];
+extern u8 lbl_803DAB2C[0x20];
+
+//
+
+static DustBase sDust;
+
+dummy_float_data()
+enemies_float_data()
+
+
+static u8 lbl_80374BA0[0x400] = {
+#include "dust/lbl_80374BA0.inc"
+};
+
+static u8 lbl_80374FA0[0x400] = {
+#include "dust/lbl_80374FA0.inc"
+};
+
+static u8 lbl_803753A0[0x400] = {
+#include "dust/lbl_803753A0.inc"
+};
+
+static u8 lbl_803757A0[0x400] = {
+#include "dust/lbl_803757A0.inc"
+};
+
+static u8 lbl_80375BA0[0x400] = {
+#include "dust/lbl_80375BA0.inc"
+};
+
+static u8 lbl_80375FA0[0x400] = {
+#include "dust/lbl_80375FA0.inc"
+};
+
+static u8 lbl_803763A0[0x400] = {
+#include "dust/lbl_803763A0.inc"
+};
+
+static u8* lbl_803767A0[7] = {
+    lbl_80374BA0, lbl_80374FA0, lbl_803753A0, lbl_803757A0, lbl_80375BA0, lbl_80375FA0, lbl_803763A0,
+};
+
+static GXTexMapID lbl_803767BC[7] = {GX_TEXMAP0, GX_TEXMAP1, GX_TEXMAP2, GX_TEXMAP3, GX_TEXMAP4, GX_TEXMAP5, GX_TEXMAP6};
+
+Vec lbl_803767E4 = {100.0f, 100.0f, 100.0f};
+struct Unk_803767fc {
+    u32 _00;
+    u32 _04;
+    Vec* _08;
+};
+
+Unk_803767fc lbl_803767FC = {1, 0, &lbl_803767E4};
+
+static f32 lbl_804D591C = 25.0f;
+static f32 lbl_804D5920 = 1.0f;
+static f32 lbl_804D5924 = 5.0f;
+static f32 lbl_804D5928 = 3.0f;
+static f32 lbl_804D592C = 0.5f;
+static f32 lbl_804D5930 = 150.0f;
+static f32 lbl_804D5934 = 0.5f;
+static f32 lbl_804D5938 = 80.0f;
+static Koga::CharacterEvent::Message SPRAYED_WITH_ICE = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_ICE;
+static Koga::CharacterEvent::Message SPRAYED_WITH_FIRE = Koga::CharacterEvent::MESSAGE_SPRAYED_WITH_FIRE;
+static u8 lbl_804D5944 = 10;
+static GXColor lbl_804D5948 = {0xDC, 0x6E, 0x32, 0xFF};
+static GXColor lbl_804D594C = {0x32, 0x92, 0xAF, 0xFF};
+static GXColor lbl_804D5950 = {0x00, 0xFA, 0x00, 0xFF};
+static s16 lbl_804D5954 = 300;
+static f32 lbl_804D5958 = 1.25f;
 
 
 static GrainParam sGrainParamTable[17] = {
@@ -39,70 +237,1481 @@ static GrainParam sGrainParamTable[17] = {
     {{8.0f, 8.0f, 8.0f}, 0.64f, 36, 30.0f, 0.19f, -0.01f, 0.94f, 0.94f, -1, 17, 0.22f, 0, 1, {0.0f, 0.0f, 0.0f}, 4.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 500.0f, 3, 3, {0xFF, 0x81, 0x00, 0xFF}, 30.0f, 200.0f, 900.0f, 4, 0, 1, 0.35f, 0, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f},
 };
 
+struct Unk_8012A904 {
+    /* 0x00 */ f32 mSpeed;
+    /* 0x04 */ f32 mVelRangeX;
+    /* 0x08 */ f32 mVelRangeY;
+    /* 0x0C */ u8 mSpawnCount;
+    /* 0x0D */ u8 mEmitDuration;
+    /* 0x0E */ u8 mWaitDuration;
+};
 
-void DustBase::init(u16 dustUnk1Count, u16 dustUnk2Count) {
-    DustUnk1* dustUnk1 = mDustUnk1;
-    DustUnk2* dustUnk2 = mDustUnk2;
-    DustUnk1* nextUnk1 = dustUnk1 + 1;
-    DustUnk2* nextUnk2 = dustUnk2 + 1;
+static Unk_8012A904 sUnkTable[3] = {
+    {1.6f, 1.3f, 0.94f, 1, 20, 10},
+    {2.6f, 2.0f, 1.2f, 3, 16, 12},
+    {3.0f, 2.0f, 1.7f, 6, 20, 8},
+};
 
-    _220.init();
-
-    _064.mHead = &_064.mSentinel;
-    _064.mHead->mNext = dustUnk2;
-    dustUnk2->mPrev = _064.mHead;
-    for (u16 i = 0; i < dustUnk2Count; i++) {
-        dustUnk2[i].mDustUnk1List.init();
-        fn_8012B308(&dustUnk2[i]);
+// Prob inlined in 800E9568 but maybe with more parameters ?
+static inline unkEnManager1* nextAlive(unkEnManager1Wrapper* list, unkEnManager1* current) {
+    current = current != nullptr ? current : list->mBegin;
+    while (current != list->mEnd)
+    {
+        if (current->mState == CHARSTATE_2 && fn_800EA0E0(current)) break;
+        current++;
     }
-
-    dustUnk2 = mDustUnk2;
-    for (u8 i = 0; i < dustUnk2Count - 1; i++) {
-        dustUnk2->mNext = nextUnk2;
-        nextUnk2->mPrev = dustUnk2;
-        dustUnk2++;
-        nextUnk2++;
-    }
-    dustUnk2->mNext = _064.mHead;
-    _064.mHead->mPrev = dustUnk2;
-
-    _00c.mHead = &_00c.mSentinel;
-    _00c.mHead->mNext = dustUnk1;
-    dustUnk1->mPrev = _00c.mHead;
-    for (u16 i = 0; i < dustUnk1Count - 1; i++) {
-        dustUnk1->mNext = nextUnk1;
-        nextUnk1->mPrev = dustUnk1;
-        dustUnk1++;
-        nextUnk1++;
-    }
-    dustUnk1->mNext = _00c.mHead;
-    _00c.mHead->mPrev = dustUnk1;
+    return current;
 }
 
-DustUnk1* DustBase::popLast_00c() {
-    DustUnk1* unk1;
-    if ((unk1 = _00c.mHead->mPrev) != _00c.mHead) {
-        unk1->mPrev->mNext = _00c.mHead;
-        _00c.mHead->mPrev = unk1->mPrev;
+static inline unkEnManager1Wrapper getEnList() {
+    unkEnManager1Wrapper tmp;
+    fn_800E98E0(&tmp);
+    return tmp;
+}
 
-        return unk1;
+///
+
+DustBase::DustBase() : mIsPaused(false) {}
+
+void DustBase::init(u16 grainCount, u16 emitterCount) {
+    DustGrain* currentGrain = mDustGrain;
+    DustEmitter* currentEmitter = mDustEmitter;
+    DustGrain* nextGrain = currentGrain + 1;
+    DustEmitter* nextEmitter = currentEmitter + 1;
+
+    mActiveDustEmitter.init();
+
+    mFreeDustEmitter.mHead = &mFreeDustEmitter.mSentinel;
+    mFreeDustEmitter.mHead->mNext = currentEmitter;
+    currentEmitter->mPrev = mFreeDustEmitter.mHead;
+    for (u16 i = 0; i < emitterCount; i++) {
+        currentEmitter[i].mGrainList.init();
+        resetSpawnTimer(&currentEmitter[i]);
+    }
+
+    currentEmitter = mDustEmitter;
+    for (u8 i = 0; i < emitterCount - 1; i++, currentEmitter++, nextEmitter++) {
+        currentEmitter->mNext = nextEmitter;
+        nextEmitter->mPrev = currentEmitter;
+    }
+
+    currentEmitter->mNext = mFreeDustEmitter.mHead;
+    mFreeDustEmitter.mHead->mPrev = currentEmitter;
+
+    mFreeDustGrain.mHead = &mFreeDustGrain.mSentinel;
+    mFreeDustGrain.mHead->mNext = currentGrain;
+    currentGrain->mPrev = mFreeDustGrain.mHead;
+    for (u16 i = 0; i < grainCount - 1; i++, currentGrain++, nextGrain++) {
+        currentGrain->mNext = nextGrain;
+        nextGrain->mPrev = currentGrain;
+    }
+    
+    currentGrain->mNext = mFreeDustGrain.mHead;
+    mFreeDustGrain.mHead->mPrev = currentGrain;
+}
+
+DustGrain* DustBase::takeFreeGrain() {
+    DustGrain* currentGrain;
+    if ((currentGrain = mFreeDustGrain.mHead->mPrev) != mFreeDustGrain.mHead) {
+        currentGrain->mPrev->mNext = mFreeDustGrain.mHead;
+        mFreeDustGrain.mHead->mPrev = currentGrain->mPrev;
+
+        return currentGrain;
     }
 
     return nullptr;
 }
 
-DustUnk2* DustBase::popLast_064() {
-    DustUnk2* unk2;
-    if ((unk2 = _064.mHead->mPrev) != _064.mHead) {
-        unk2->mPrev->mNext = _064.mHead;
-        _064.mHead->mPrev = unk2->mPrev;
+bool DustBase::addGrainToEmitter(DustEmitter* emitter, DustGrain* grain) {
+    if (grain != nullptr) {
+        emitter->mGrainList.append(grain);
+        return true;
+    }
+    return false;
+}
 
-        return unk2;
+void DustBase::freeGrain(DustGrain* grain) {
+    saGrainList<DustGrain>::unlink(grain);
+    mFreeDustGrain.pushLast(grain);
+}
+
+DustEmitter* DustBase::takeFreeEmitter() {
+    DustEmitter* currentEmitter;
+    if ((currentEmitter = mFreeDustEmitter.mHead->mPrev) != mFreeDustEmitter.mHead) {
+        currentEmitter->mPrev->mNext = mFreeDustEmitter.mHead;
+        mFreeDustEmitter.mHead->mPrev = currentEmitter->mPrev;
+
+        return currentEmitter;
     }
 
     return nullptr;
 }
 
-void DustBase::fn_8012B308(DustUnk2* dustUnk2) {
-    dustUnk2->_2E = 0;
+DustEmitter* DustBase::addEmitterToActiveList(DustEmitter* emitter) {
+    if (emitter != nullptr) {
+        emitter->mNext = mActiveDustEmitter.mHead;
+        emitter->mPrev = mActiveDustEmitter.mHead->mPrev;
+        emitter->mPrev->mNext = emitter;
+        mActiveDustEmitter.mHead->mPrev = emitter;
+        return emitter;
+    }
+
+    return nullptr;
 }
+
+void DustBase::freeEmitter(DustEmitter* emitter) {
+    DustGrain* current = emitter->mGrainList.mHead->mNext;
+    if (current != emitter->mGrainList.mHead) {
+        do {
+            DustGrain* next = current->mNext;
+            freeGrain(current);
+            current = next;
+        } while (current != emitter->mGrainList.mHead);
+    }
+
+    emitter->mPrev->mNext = emitter->mNext;
+    emitter->mNext->mPrev = emitter->mPrev;
+    emitter->mNext = mFreeDustEmitter.mHead;
+    emitter->mPrev = mFreeDustEmitter.mHead->mPrev;
+    mFreeDustEmitter.mHead->mPrev->mNext = emitter;
+    mFreeDustEmitter.mHead->mPrev = emitter;
+}
+
+void DustBase::sortActiveEmitter() {
+    DustEmitter* node = mActiveDustEmitter.mHead->mNext;
+    if (node == mActiveDustEmitter.mHead) return;
+
+    node = node->mNext;
+    if (node == mActiveDustEmitter.mHead) return;
+
+    DustEmitter* next = node;
+    DustEmitter* current = node;
+
+    while (current != mActiveDustEmitter.mHead) {
+        while (current->mPrev->mSpawnPos.z > current->mSpawnPos.z) {
+            swapAdjacentEmitter(current->mPrev, current);
+            if (current->mPrev == mActiveDustEmitter.mHead) break;
+        }
+        next = next->mNext;
+        current = next;
+    }
+}
+
+void DustBase::swapAdjacentEmitter(DustEmitter* a, DustEmitter* b) {
+    a->mPrev->mNext = b;
+    b->mNext->mPrev = a;
+
+    DustEmitter* aPrev = a->mPrev;
+    a->mNext = b->mNext;
+    a->mPrev = b;
+    b->mNext = a;
+    b->mPrev = aPrev;
+}
+
+bool DustBase::fn_80127CDC(DustEmitter* emitter, GrainParam* param) {
+    if (addGrainToEmitter(emitter, mFreeDustGrain.popLast()) == true) {
+        DustGrain* grain = emitter->mGrainList.mHead->mPrev;
+        CollisionFunc func = emitter->mCollisionFunc;
+        (this->*func)(emitter, grain);
+
+        Vec vec = {0.0f, 0.0f, 0.0f};
+        vec.x = emitter->mInitVel.x + param->mVelRange.x * randS();
+        vec.y = emitter->mInitVel.y + param->mVelRange.y * randS();
+        vec.z = emitter->mInitVel.z + param->mVelRange.z * randS();
+
+        grain->mAccel = gZeroVec;
+        grain->mVel = vec;
+        grain->_40 = false;
+        grain->mLifeTime = param->mLifeTime;
+        grain->mSinAngle = 65535.0f * randF();
+        grain->mAngularVel = param->mAngularVelRange * randS();
+        grain->mAngle = 360.0f * randF();
+        grain->_30 = 0.0f;
+        grain->mScale = 0.0f;
+        grain->_3C = 0.0f;
+        grain->_44 = 0;
+
+        f32 sign = randS();
+        if (sign >= 0.0f) {
+            grain->_34 = 1.0f;
+        } else {
+            grain->_34 = -1.0f;
+        }
+        grain->mState = 0;
+        
+        return true;
+    }
+    return false;
+}
+
+bool DustBase::spawnGrainFromEmitter(DustEmitter* emitter, GrainParam* param) {
+    if (addGrainToEmitter(emitter, mFreeDustGrain.popLast()) == true) {
+        DustGrain* grain = emitter->mGrainList.mHead->mPrev;
+        grain->mPos = emitter->mSpawnPos;
+
+        Vec vec = {0.0f, 0.0f, 0.0f};
+        vec.x = emitter->mInitVel.x + param->mCurrentVelRange.x * randS();
+        vec.y = emitter->mInitVel.y + param->mCurrentVelRange.y * randS();
+        vec.z = emitter->mInitVel.z + param->mCurrentVelRange.z * randS();
+
+        grain->mVel = vec;
+        grain->mAccel = gZeroVec;
+        grain->_40 = false;
+        grain->mLifeTime = param->mLifeTime;
+        grain->mSinAngle = 65535.0f * randF();
+        f32 s = randS();
+        grain->mAngularVel = param->mAngularVelRange * s;
+        grain->mAngle = 360.0f * randF();
+        grain->_30 = (1.0f + param->_90) * randF();
+        grain->_34 = param->mCurrentScale;
+        grain->_3C = param->mCurrentMinScale;
+        grain->_44 = 0;
+        grain->mState = 0;
+        
+        return true;
+    }
+
+    return false;
+}
+
+void DustBase::fn_801282D8(DustEmitter* emitter) {
+    DustGrain* grain = emitter->mGrainList.mHead->mNext;
+    if (grain != emitter->mGrainList.mHead) {
+        GrainParam* param = &emitter->mParam;
+        PlayerStatus* status = fn_800AD39C(0);
+        if (status->_A8 != nullptr && emitter->mType < 9) {
+            emitter->mConeForceFunc = &DustBase::fn_8012989C;
+        } else {
+            emitter->mConeForceFunc = &DustBase::fn_80129BC0;
+        }
+
+        emitter->_24 = param->_0C * _3DC._10;
+        do {
+            DustGrain* next = grain->mNext;
+            if ((this->*emitter->mConeForceFunc)(grain, emitter, _450->mOrigin, _450->mConeDir, _450->mConeStrength, _450->mConeLength, _450->mConeCosThreshold) == TRUE) {
+                grain = next;
+            } else if ((this->*emitter->mGrainUpdateFunc)(emitter, grain) == TRUE) {
+                grain = next;
+            } else {
+                grain = grain->mNext;
+            }
+        } while (grain != emitter->mGrainList.mHead);
+    }
+}
+
+// Sort of update because of the lifetime ?
+BOOL DustBase::fn_80128424(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->mState == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->_40) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->mSinAngle += param->_48;
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mAngle += grain->mAngularVel;
+        grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
+        grain->mAccel.y -= param->mGravity;
+        grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
+
+        if (VECMag(&grain->mVel) > param->_14) {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        }
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        fn_80129374(param, grain);
+        
+        grain->mLifeTime--;
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+
+    fn_80128FCC(grain);
+    return FALSE;
+}
+
+BOOL DustBase::fn_8012867C(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->mState == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->_40) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->mSinAngle += param->_48;
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mAngle += grain->mAngularVel;
+        grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
+        grain->mAccel.y -= param->mGravity;
+        grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
+
+        if (VECMag(&grain->mVel) > param->_14) {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        }
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        fn_80129374(param, grain);
+        
+        if (grain->_40) {
+            grain->mLifeTime -= param->_72;
+        } else {
+            grain->mLifeTime--;
+        }
+
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+
+    fn_80128FCC(grain);
+    return FALSE;
+}
+
+BOOL DustBase::fn_801288F4(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->mState == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->_40) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->mSinAngle += param->_48;
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mAngle += grain->mAngularVel;
+        grain->_30 += 2.0f;
+        grain->_30 = minF(grain->_30, param->mRadius);
+        grain->mAccel.y -= param->mGravity;
+
+        PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        fn_801294D0(param, grain);
+        
+
+        grain->mLifeTime--;
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+BOOL DustBase::fn_80128AD8(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->mState == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->_40) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->mSinAngle += param->_48;
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mAngle += grain->mAngularVel;
+        grain->_30 += grain->_34 * param->_58 * (1.0f + 0.5f * randF());
+        grain->mAccel.y -= param->mGravity;
+        grain->mVel.x += param->_54 * sinTable[(u16) grain->_30 >> 4]; 
+
+        if (VECMag(&grain->mVel) > param->_14) {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        }
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        fn_80129374(param, grain);
+        
+        if (grain->_40) {
+            grain->mLifeTime -= param->_72;
+        } else {
+            grain->mLifeTime--;
+        }
+
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+
+    keepGrainPosInEmitterRange(emitter, grain);
+    return FALSE;
+}
+
+BOOL DustBase::fn_80128D58(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->mState == 0) {
+        GrainParam* param = &emitter->mParam;
+        if (grain->_3C <= param->_0C && !grain->_40) {
+            grain->_3C += param->_18; 
+        } else {
+            grain->_44 = 2;
+        }
+
+        grain->mSinAngle += param->_48;
+        grain->mScale = grain->_3C * (1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4];
+        grain->mAngle += grain->mAngularVel;
+        if (param->_72 < 3 && grain->_30 >= 0) {
+            grain->_30 -= 1.0f;
+            if (grain->_30 <= 0.0f) {
+                grain->_30 = -1.0f;
+                s32 unk = param->_72;
+                if (unk == 0) {
+                    fn_8016F0E4(&lbl_803DAAEC, grain);
+                } else if (unk == 1) {
+                    fn_8016F0E4(&lbl_803DAB0C, grain);
+                } else if (MainGameScene::sCurMapNo == MAP_BOWSER_ARENA) {
+                    fn_8016F0E4(&lbl_803DAB2C, grain);
+                }
+            }
+        }
+        grain->mAccel.y -= param->mGravity;
+
+        if (VECMag(&grain->mVel) > param->_14) {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_24);
+        } else {
+            PSVECScale(&grain->mVel, &grain->mVel, param->_20);
+        }
+        PSVECAdd(&grain->mVel, &grain->mAccel, &grain->mVel);
+        PSVECAdd(&grain->mVel, &grain->mPos, &grain->mPos);
+        grain->mLifeTime--;
+        if (grain->mLifeTime <= 0) {
+            freeGrain(grain);
+            return TRUE;
+        }
+    }
+
+    fn_80128FCC(grain);
+    return FALSE;
+}
+
+// https://decomp.me/scratch/6LHdN
+// seems to be a collision stuff
+void DustBase::fn_80128FCC(DustGrain* grain) {
+    if (grain->mScale > 0.1f) {
+        Unk80128fcc_1 unk;
+        fn_800BCEF8(&unk, 1);
+        Unk80128fcc_2 object = {{0.0f, 0.0f, 0.0f}, 0.0f, {0.0f, 0.0f, 0.0f}};
+        object.mPos = grain->mPos;
+        object._0C = 45.0f * grain->mScale;
+        object.mVel = grain->mVel;
+        fn_800BD1EC(&unk, &object, 1);
+        bool flag = unk._08 != nullptr || unk._04 != nullptr;
+        if (flag) {
+            PSVECAdd(&grain->mPos, &unk._10, &grain->mPos);
+        }
+        if (unk._04 != nullptr) {
+            grain->mVel.y = 0.0f;
+        }
+        Vec* vec = unk._08;
+        if (vec != nullptr) {
+            f32 mag = VECMag(&grain->mVel);
+            if (0.0f != mag) {
+                Vec vec1;
+                Vec vec2;
+                Vec vec3;
+                Vec vec4;
+                PSVECNormalize(&grain->mVel, &vec2);
+                PSVECScale(&vec2, &vec2, -1.0f);
+                PSVECCrossProduct(&vec2, vec, &vec1);
+                PSVECCrossProduct(&vec1, vec, &vec3);
+                PSVECScale(&vec3, &grain->mVel, mag);
+            }
+        }
+    }
+}
+
+// https://decomp.me/scratch/ouLDT - float registers swap 
+void DustBase::keepGrainPosInEmitterRange(DustEmitter* emitter, DustGrain* grain) {
+    f32 grainPos = grain->mPos.x;
+    f32 radius = 45.0f * grain->mScale;
+    f32 minPos = emitter->mMinPos.x;
+    if (grainPos - radius < minPos) {
+        grain->mPos.x = minPos + radius;
+    } else {
+        minPos = emitter->mMaxPos.x;
+        if (grainPos + radius > minPos) {
+            grain->mPos.x = minPos - radius;
+        }
+    }
+
+    grainPos = grain->mPos.y;
+    minPos = emitter->mMinPos.y;
+    if (grainPos - radius < minPos) {
+        grain->mPos.y = minPos + radius;
+    } else {
+        minPos = emitter->mMaxPos.y;
+        if  (grainPos + radius > minPos) {
+            grain->mPos.y = minPos - radius;
+        }
+    }
+
+    grainPos = grain->mPos.z;
+    minPos = emitter->mMinPos.z;
+    if (grainPos - radius < minPos) {
+        grain->mPos.z = minPos + radius;
+    } else {
+        minPos = emitter->mMaxPos.z;
+        if (grainPos + radius > minPos ) {
+            grain->mPos.z = minPos - radius;
+        }
+    }
+}
+
+bool DustBase::fn_80129228(Player* player, s32 unk) {
+    if (unk >= 0xA) {
+        s32 result = fn_800AC2B4(player);
+
+        DustEmitter* head = mActiveDustEmitter.mHead;
+        DustEmitter* next = head->mNext;
+        Vec* pos = player->mPosition;
+
+        if (next != head) {
+            do {
+                if (next->mType == unk) {
+                    if (fn_801292D8(result, pos, next)) return true;
+                    return false;
+                }
+                next = next->mNext;
+            } while (next != head);
+            
+            return false;
+        }
+    }
+
+    return false;
+}
+
+bool DustBase::fn_801292D8(s32 unk, Vec* vec, DustEmitter* emitter) {
+    DustGrain* next = emitter->mGrainList.mHead->mNext;
+    if (next != emitter->mGrainList.mHead) {
+        do {
+            if (next->mLifeTime > 10) {
+                Vec unused;
+                bool result = fn_800AC194(&lbl_803767FC, &unused, next, unk, vec);
+                
+                if (result) return true;
+            }
+            next = next->mNext;
+        } while (next != emitter->mGrainList.mHead); 
+
+        return false;
+    }
+    
+    return false;
+}
+
+// Vertical collision circle stuff (projection on XZ and testing <= which is a radius) 
+void DustBase::fn_80129374(GrainParam* param, DustGrain* grain) {
+    Vec diff;
+    PSVECSubtract(&grain->mPos, _450->mPos, &diff);
+    diff.y = 0;
+    if (VECMag(&diff) <= param->mRadius && grain->mPos.y >= _450->mPos->y && grain->mPos.y <= _450->mHeight) {
+        PSVECNormalize(&diff, &diff);
+        grain->mPos.x = _450->mPos->x + param->mRadius * diff.x;
+        grain->mPos.z = _450->mPos->z + param->mRadius * diff.z;
+        f32 speed = VECMag(&grain->mVel);
+        Vec vec;
+        PSVECSubtract(&diff, &_450->mDir, &vec);
+        grain->mAccel = gZeroVec;
+        PSVECScale(&vec, &grain->mVel, param->_4C * speed + param->_50 * _450->mSpeed);
+    }
+}
+
+void DustBase::fn_801294D0(GrainParam* param, DustGrain* grain) {
+    Vec diff;
+    PSVECSubtract(&grain->mPos, _450->mPos, &diff);
+    diff.y = 0;
+    if (VECMag(&diff) <= grain->_30 && grain->mPos.y >= _450->mPos->y && grain->mPos.y <= _450->mHeight) {
+        PSVECNormalize(&diff, &diff);
+        grain->mPos.x = _450->mPos->x + grain->_30 * diff.x;
+        grain->mPos.z = _450->mPos->z + grain->_30 * diff.z;
+        f32 speed = VECMag(&grain->mVel);
+        Vec vec;
+        PSVECSubtract(&diff, &_450->mDir, &vec);
+        grain->mAccel = gZeroVec;
+        PSVECScale(&vec, &grain->mVel, param->_4C * speed + param->_50 * _450->mSpeed);
+    }
+}
+
+void DustBase::fn_8012962C(DustEmitter* emitter, DustGrain* grain) {
+    Vec vec = {0.0f, 0.0f, 0.0f};
+    vec.x = emitter->mParam._34.x;
+    vec.y = emitter->mParam._34.y;
+    vec.z = emitter->mParam._34.z;
+    grain->mPos.x = emitter->mSpawnPos.x + vec.x * randS();
+    grain->mPos.y = emitter->mSpawnPos.y + vec.y * randS();
+    grain->mPos.z = emitter->mSpawnPos.z + vec.z * randS();
+}
+
+void DustBase::fn_80129770(DustEmitter* emitter, DustGrain* grain) {
+    Vec vec = {0.0f, 0.0f, 0.0f};
+    vec.x = emitter->mParam._34.x;
+    vec.y = emitter->mParam._34.y;
+    vec.z = emitter->mParam._34.z;
+    grain->mPos.x = emitter->mSpawnPos.x + vec.x * randS();
+    grain->mPos.y = emitter->mSpawnPos.y + vec.y;
+    grain->mPos.z = emitter->mSpawnPos.z + vec.z * randS();
+}
+
+void DustBase::fn_80129880(DustEmitter* emitter, DustGrain* grain) {
+    grain->mPos = emitter->mSpawnPos;
+}
+
+// Probably particles when sucked by the poltergust because there is a cone stuff
+BOOL DustBase::fn_8012989C(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 strength, f32 f2, f32 f3) {
+    if (grain->mLifeTime < emitter->mForceLifeThreshold) {
+        Vec lVec1;
+        Vec lVec2;
+        Vec lVec3;
+        PSVECSubtract(&grain->mPos, vec1, &lVec1);
+        f32 dist = VECMag(&lVec1);
+        if (dist > 0.0f) PSVECNormalize(&lVec1, &lVec2);
+
+        if (dist <= 30.0f) {
+            Unk_800ad3c0 unk;
+            fn_800ad3c0(&unk);
+            switch (emitter->mType) {
+                case 0x11:
+                    unk._60 = 0;
+                    break;
+                case 1:
+                    unk._60 = 1;
+                    break;
+            }
+            unk._64 = emitter->_038;
+            fn_800AD54C(0, 0x13, &unk);
+            freeGrain(grain);
+            return FALSE;
+        } 
+
+        if (dist <= f2) {
+            PSVECScale(&lVec2, &lVec3, -1.0f);
+            if (PSVECDotProduct(&lVec2, vec2) > f3) {
+                grain->mState = 1;
+                grain->_40 = true;
+                return (this->*emitter->mConeAffectFunc)(emitter, grain, &lVec3, vec1, vec2, dist, strength);
+            }
+        }
+
+        if (grain->mState == 1) {
+            grain->mState = 0;
+            grain->mAccel = gZeroVec;
+        }
+        return FALSE;
+    }
+
+    return FALSE;
+}
+
+BOOL DustBase::fn_80129A98(DustGrain* grain, DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1, f32 f2, f32 f3) {
+    GrainParam* param = &emitter->mParam;
+    Vec lvec1;
+    PSVECSubtract(&grain->mPos, vec1, &lvec1);
+    f32 mag = VECMag(&lvec1);
+    if (mag <= f2) {
+        Vec lvec2;
+        PSVECNormalize(&lvec1, &lvec2);
+        if (PSVECDotProduct(&lvec2, vec2) > f3 || mag < 50.0f) {
+            grain->mState = 1;
+            grain->_40 = true;
+            fn_8012A384(param, grain, &lvec2, vec1, vec2, mag, f1);
+            return FALSE;
+        }
+    }
+
+    if (grain->mState == 1) {
+        grain->mState = 0;
+        grain->mAccel = gZeroVec;
+    }
+
+    return FALSE;
+}
+
+BOOL DustBase::fn_80129BC0(DustGrain* grain, DustEmitter* emitter, Vec*, Vec*, f32, f32, f32) {
+    if (grain->mState == 1) {
+        grain->mState = 0;
+        grain->mAccel = gZeroVec;
+    }
+
+    if (grain->_40 == 1) {
+        if (emitter->mType == 0x11) {
+            grain->mLifeTime = minS16(grain->mLifeTime, 200);
+        } else if (emitter->mType == 1) {
+            grain->mLifeTime = minS16(emitter->mParam.mFadeOut, grain->mLifeTime);
+        }
+    }
+
+    return FALSE;
+}
+
+// https://decomp.me/scratch/mphss
+BOOL DustBase::fn_80129C50(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
+    GrainParam* param = &emitter->mParam;
+    if (dist <= 200.0f && grain->mScale > 0.36f) {
+        grain->_3C = 0.9f * grain->_3C;
+    } else {
+        f32 lF1 = 0.98f * grain->_3C;
+        grain->_3C = lF1 < 0.36f ? 0.36f : lF1;
+    }
+
+    f32 k = strength / dist;
+    f32 lF1 = k * param->mOrbitAccel;
+    f32 lF2 = k * param->mSuckSpeed;
+    Vec lVec1;
+    PSVECScale(fn_8012A7FC(grain, vec1, vec2, vec3), &lVec1, lF1);
+    PSVECAdd(&lVec1, &grain->mAccel, &grain->mAccel);
+    PSVECScale(vec1, &grain->mVel, lF2);
+    PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
+    capGrainSpeed(grain);
+    PSVECAdd(&grain->mPos, &grain->mVel, &grain->mPos);
+
+    grain->mSinAngle += param->_48;
+    grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
+    grain->mAngle += grain->mAngularVel * (2.0f + strength);
+
+    return FALSE;
+}
+
+// https://decomp.me/scratch/66W1h
+BOOL DustBase::fn_80129E24(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
+    GrainParam* param = &emitter->mParam;
+    if (dist <= 200.0f && grain->mScale > param->mMinScale) {
+        grain->_3C = 0.9f * grain->_3C;
+    } else {
+        f32 lF1 = 0.98f * grain->_3C;
+        grain->_3C = lF1 < param->mMinScale ? param->mMinScale : lF1;
+    }
+
+    f32 k = strength / dist;
+    f32 lF1 = k * param->mOrbitAccel;
+    f32 lF2 = k * param->mSuckSpeed;
+    Vec lVec1;
+    PSVECScale(fn_8012A7FC(grain, vec1, vec2, vec3), &lVec1, lF1);
+    PSVECAdd(&lVec1, &grain->mAccel, &grain->mAccel);
+    PSVECScale(vec1, &grain->mVel, lF2);
+    PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
+    capGrainSpeed(grain);
+    PSVECAdd(&grain->mPos, &grain->mVel, &grain->mPos);
+
+    grain->mSinAngle += param->_48;
+    grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
+    if (grain->mScale <= 0.0f) {
+        freeGrain(grain);
+        return TRUE;
+    }
+
+    grain->mAngle += grain->mAngularVel * (2.0f + strength);
+    if (grain->_40) {
+        grain->mLifeTime -= param->_72;
+    } else {
+        grain->mLifeTime = param->mFadeOut;
+    }
+
+    if (grain->mLifeTime <= 0) {
+        freeGrain(grain);
+        return TRUE;
+    }
+
+    fn_80128FCC(grain);
+    return FALSE;
+}
+
+BOOL DustBase::fn_8012A0DC(DustEmitter* emitter, DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3, f32 dist, f32 strength) {
+    GrainParam* param = &emitter->mParam;
+    if (dist <= 200.0f && grain->mScale > param->mMinScale) {
+        grain->_3C = 0.9f * grain->_3C;
+    } else {
+        f32 lF1 = 0.98f * grain->_3C;
+        grain->_3C = lF1 < param->mMinScale ? param->mMinScale : lF1;
+    }
+
+    f32 k = strength / dist;
+    f32 lF1 = k * param->mOrbitAccel;
+    f32 lF2 = k * param->mSuckSpeed;
+    Vec lVec1;
+    PSVECScale(fn_8012A7FC(grain, vec1, vec2, vec3), &lVec1, lF1);
+    PSVECAdd(&lVec1, &grain->mAccel, &grain->mAccel);
+    PSVECScale(vec1, &grain->mVel, lF2);
+    PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
+    capGrainSpeed(grain);
+    PSVECAdd(&grain->mPos, &grain->mVel, &grain->mPos);
+
+    grain->mSinAngle += param->_48;
+    grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
+    if (grain->mScale <= 0.0f) {
+        freeGrain(grain);
+        return TRUE;
+    }
+
+    grain->mAngle += grain->mAngularVel * (2.0f + strength);
+    if (grain->_40) {
+        grain->mLifeTime -= param->_72;
+    } else {
+        grain->mLifeTime = param->mFadeOut;
+    }
+
+    if (grain->mLifeTime <= 0) {
+        freeGrain(grain);
+        return TRUE;
+    }
+
+    keepGrainPosInEmitterRange(emitter, grain);
+    return FALSE;
+}
+
+// prob when the poltergust blows stuff
+void DustBase::fn_8012A384(GrainParam* param, DustGrain* grain, Vec* vec1, Vec*, Vec*, f32 dist, f32 strength) {
+    if (dist <= 200.0f && grain->mScale > 0.36f) {
+        grain->_3C = 0.9f * grain->_3C;
+    } else {
+        f32 lF1 = 0.98f * grain->_3C;
+        grain->_3C = lF1 < 0.36f ? 0.36f : lF1;
+    }
+
+    f32 k = dist > 1.0f ? strength / dist : strength;
+    f32 lF1 = k * param->mOrbitAccel;
+    f32 lF2 = maxF(5.0f * (k * param->mSuckSpeed), 3.0f);
+    Vec rand;
+    Vec lVec2;
+    Vec accel;
+    fn_8015D0FC(&rand, 0x1000, 0x1000); // prob a rand vector from a BAM amplitude
+    PSVECCrossProduct(&rand, vec1, &lVec2);
+    PSVECScale(&lVec2, &accel, lF1 * lbl_804D5920); // idk why this label exists
+    PSVECAdd(&accel, &grain->mAccel, &grain->mAccel);
+    PSVECScale(vec1, &grain->mVel, lF2);
+    PSVECAdd(&grain->mAccel, &grain->mVel, &grain->mVel);
+    capGrainSpeed(grain);
+    PSVECAdd(&grain->mPos,&grain->mVel,&grain->mPos);
+
+    grain->mSinAngle += param->_48;
+    grain->mScale = grain->_3C * ((1.0f - param->_44) + param->_44 * sinTable[grain->mSinAngle >> 4]);
+    grain->mAngle += grain->mAngularVel * (2.0f + strength);
+}
+
+void DustBase::fn_8012A598(u16 grainCount, u16 emitterCount) {
+    mDustEmitter = (DustEmitter*)allocMem( ALIGN_NEXT(emitterCount * sizeof(DustEmitter), 32), 32);
+    mDustGrain = (DustGrain*)allocMem(ALIGN_NEXT(grainCount * sizeof(DustGrain), 32), 32);
+    init(grainCount, emitterCount);
+    MTXTrans(_3DC.mTextureCenterToOriginMtx, -0.5f, -0.5f, 0.0f);
+    MTXTrans(_3DC.mTextureOriginToCenterMtx, 0.5f, 0.5f, 0.0f);
+    _450 = fn_8014586C();
+    _454 = fn_8014587C();
+}
+
+void DustBase::fn_8012A658() {
+    if (!mIsPaused) {
+        _3DC.fn_8012C210(_450);
+        DustEmitter* emitter = mActiveDustEmitter.mHead->mNext;
+        if (emitter != mActiveDustEmitter.mHead) {
+            do {
+                EmitterUpdateFunc ptmf = emitter->mEmitterUpdateFunc;
+                (this->*ptmf)(emitter);
+                if (emitter->mIsActive == 1) {
+                    fn_801282D8(emitter);
+                }
+                
+                if (emitter->isVisible) {
+                    if (!fn_8012A7DC(emitter)) {
+                        DustEmitter* next = emitter->mNext;
+                        freeEmitter(emitter);
+                        emitter = next;
+                    } else {
+                        emitter = emitter->mNext;
+                    }
+                } else {
+                    emitter = emitter->mNext;
+                }
+            } while (emitter != mActiveDustEmitter.mHead);
+        }
+    }
+}
+
+
+bool DustBase::fn_8012A7DC(DustEmitter* emitter) {
+    if (emitter->mGrainList.mHead->mNext != emitter->mGrainList.mHead) {
+        return true;
+    }
+
+    return false;
+}
+
+// i tried to match this without JGeometry::TVec3f but it's impossible or i don't understand. So, it seems it's TVec3f here
+// https://decomp.me/scratch/49IJ1
+JGeometry::TVec3f DustBase::fn_8012A7FC(DustGrain* grain, Vec* vec1, Vec* vec2, Vec* vec3) {
+    Vec diff;
+    JGeometry::TVec3f lVec1;
+    PSVECSubtract(&grain->mPos, vec2, &diff);
+    PSVECScale(vec3, &lVec1, PSVECDotProduct(&diff, vec3));
+    PSVECSubtract(&lVec1, &diff, &lVec1);
+    
+    if (VECMag(&lVec1) <= 20.0f * (1.0f +  randF())) {
+        return *(JGeometry::TVec3f*)vec1;
+    } 
+    
+    PSVECNormalize(&lVec1, &lVec1);
+    return lVec1;
+}
+
+void DustBase::emitType0(DustEmitter* emitter) {
+    emitter->mParam = sGrainParamTable[emitter->mType];
+    emitter->_038 = 0;
+    if (MainGameScene::sCurMapNo != MAP_PORTRIFICATION) {
+        emitter->mIsActive = true;
+    } else {
+        emitter->mIsActive = false;
+        return;
+    }
+
+    GrainParam* param = &emitter->mParam;
+    PlayerStatus* status;
+    s32 index;
+    u8 count;
+    f32 unk_f32;
+
+    emitter->mSpawnPos = *_450->mEmitPos;
+    status = fn_800AD39C(0);
+    index = status->_40;
+    if ((s32)status->_40 > 0) {
+        index = index > 3 ? 2 : index - 1;
+        count = param->mSpawnCount;
+        unk_f32 = param->_14;
+        if (_450->_5C) {
+            count *= 0.5f; 
+            unk_f32 *= 0.5f;
+            param->mRadius *= 0.3f;
+        }
+
+        param->_14 = sUnkTable[index].mSpeed;
+        param->mVelRange.x = sUnkTable[index].mVelRangeX;
+        param->mVelRange.z = param->mVelRange.x;
+        param->mVelRange.y = sUnkTable[index].mVelRangeY;
+        param->mSpawnCount = sUnkTable[index].mSpawnCount;
+        PSVECScale(_450->mEmitDir, &emitter->mInitVel, unk_f32);
+        if (status->_3C > 0.0f) {
+            fn_80127CDC(emitter, param);
+        } else if (status->_3C < 0.0f) {
+            if (emitter->mSpawnTimer <= sUnkTable[index].mEmitDuration) {
+                for (u8 i = 0; i < count; i++) fn_80127CDC(emitter, param);
+            }
+            emitter->mSpawnTimer++;
+            if (emitter->mSpawnTimer > sUnkTable[index].mWaitDuration + sUnkTable[index].mEmitDuration) {
+                emitter->mSpawnTimer = 0;
+            }
+        }
+    }
+}
+
+void DustBase::emitDefault(DustEmitter* emitter) {
+    if (MainGameScene::sCurMapNo == MAP_MANSION || emitter->mType == 5) {
+        emitter->_038 = 1;
+        GrainParam* param = &emitter->mParam;
+        if ((*fn_8001CEAC(emitter->_30, 0) & 1) == 0) {
+            emitter->mIsActive = false;
+            return;
+        }
+
+        emitter->mIsActive = true;
+        PSVECScale(&emitter->mBaseDir, &emitter->mInitVel, param->_14);
+        if (emitter->mSpawnTimer > param->mSpawnInterval) {
+            emitter->mSpawnTimer = 0;
+            for (u8 i = 0; i < param->mSpawnCount; i++) {
+                fn_80127CDC(emitter, param);
+            }
+        }
+        emitter->mSpawnTimer++;
+    }
+}
+
+void DustBase::emitIce(DustEmitter* emitter) {
+    PlayerStatus* status = fn_800AD39C(0);
+    if (status->_709 == 0 || status->_30->getCharacter()->mFlags & 0x10) {
+        return;
+    }
+
+    Vec diff = *_450->get1C();
+    Vec vel = *status->getVel();
+    PSVECSubtract(&diff, &vel, &diff);
+    if (fn_801482D4(10) && status->_94 == 4) {
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->mConeDir, status->_44->_2C);
+        if (status->_44->_2C) {
+            fn_8012AFDC(0, 2,  status->_44->_2C);
+        }
+        fn_8012D91C(0, _450->mOrigin, 0, status->_44->_2C);
+    }
+}
+
+void DustBase::emitFire(DustEmitter* emitter) {
+    PlayerStatus* status = fn_800AD39C(0);
+    if (status->_709 != 0 || status->_30->getCharacter()->mFlags & 0x10) {
+        return;
+    }
+
+    Vec diff = *_450->mOrigin;
+    Vec vel = *status->getVel();
+    PSVECSubtract(&diff, &vel, &diff);
+    if (fn_801482D4(11) && status->_94 == 2) {
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->mConeDir, status->_44->_2C);
+        if (status->_44->_2C) {
+            fn_8012AFDC(0, 0, status->_44->_2C);
+        }
+        fn_8012D91C(1, _450->mOrigin, 0, status->_44->_2C);
+    }
+}
+
+void DustBase::emitType12and13(DustEmitter* emitter) {
+    if (emitter->_28 != 0.0f) {
+        spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mBaseDir, emitter->_28);
+    }
+}
+
+void DustBase::emitType9(DustEmitter* emitter) {
+    PlayerStatus* status = fn_800AD39C(0);
+    if (status->_709 != 0 || status->_30->getCharacter()->mFlags & 0x10) {
+        return;
+    }
+
+    if (status->_94 == 6) {
+        Vec diff = *_450->mOrigin;
+        Vec vel = *status->getVel();
+        PSVECSubtract(&diff, &vel, &diff);
+        spawnEmitterGrainsWithVel(emitter, status, &diff, _450->mConeDir, status->_44->_2C);
+    }
+}
+
+void DustBase::fn_8012AFA4(DustEmitter* emitter) {
+    if (emitter->_28 > 0.0f) {
+        spawnEmitterGrains(emitter, &emitter->mSpawnPos, &emitter->mInitVel, emitter->_28);
+    }
+}
+
+void DustBase::fn_8012AFDC(s32 playerID, s32 int2, f32 float1) {
+    PlayerInteractionInfo info;
+    info._D4 = int2;
+    info._D8 = float1;
+    sendPlayerInteraction(playerID, INTERACTION_UNK_DUST_2E, &info);
+}
+
+void DustBase::spawnEmitterGrainsWithVel(DustEmitter* emitter, PlayerStatus* status, Vec* vec1, Vec* vec2, f32 f1) {
+    GrainParam* param = &emitter->mParam;
+    if (_450->mCanEmit == 0) {
+        emitter->mIsActive = false;
+        return;
+    }
+
+    emitter->mIsActive = true;
+    if (f1 > 0.0f) {
+        PSVECScale(vec2, &emitter->mInitVel, f1 * param->_14);
+        Vec v = *status->mVel;
+        PSVECAdd(&emitter->mInitVel, &v, &emitter->mInitVel);
+        PSVECScale(&param->mVelRange, &param->mCurrentVelRange, f1);
+        param->mCurrentScale = f1 * param->_0C;
+        param->mCurrentMinScale = f1 < 0.5f ? 0.0f : param->mMinScale * f1;
+        emitter->mSpawnPos = *vec1;
+        param->_90 = 150.0f * (4.0f - 3.0f * f1);
+        for (u8 i = 0; i < param->mSpawnCount; i++) {
+            spawnGrainFromEmitter(emitter, param);
+        }
+    }
+}
+
+void DustBase::spawnEmitterGrains(DustEmitter* emitter, Vec* vec1, Vec* vec2, f32 f1) {
+    if (_450->mCanEmit == 0) {
+        emitter->mIsActive = false;
+        return;
+    }
+
+    GrainParam* param = &emitter->mParam;
+    emitter->mIsActive = true;
+    PSVECScale(vec2, &emitter->mInitVel, f1 * param->_14);
+    PSVECScale(&param->mVelRange, &param->mCurrentVelRange, f1);
+    param->mCurrentScale = f1 * param->_0C;
+    param->mCurrentMinScale = f1 < 0.5f ? 0.0f : param->mMinScale * f1;
+    emitter->mSpawnPos = *vec1;
+    param->_90 = 150.0f * (4.0f - 3.0f * f1) * 0.5f;
+    for (u8 i = 0; i < param->mSpawnCount; i++) {
+        spawnGrainFromEmitter(emitter, param);
+    }
+}
+
+void DustBase::clampMinY(DustEmitter* emitter, DustGrain* grain) {
+    if (grain->mPos.y <= emitter->mMinPos.y) {
+        grain->mPos.y = emitter->mMinPos.y;
+        grain->mVel.y = 0.0f;
+        grain->mAccel.y = 0.0f;
+    }
+}
+
+void DustBase::free() {
+    freeMem(mDustEmitter);
+    freeMem(mDustGrain);
+}
+
+void DustBase::resetSpawnTimer(DustEmitter* emitter) {
+    emitter->mSpawnTimer = 0;
+}
+
+void DustBase::setupRender() {
+    GXTexObj textObjs[7];
+
+    GXSetDstAlpha(GX_FALSE, 0xFF);
+    for (u8 i = 0; i < 7; i++) {
+        GXInitTexObj(&textObjs[i], lbl_803767A0[i], 32, 32, GX_TF_I8, GX_CLAMP, GX_CLAMP, GX_FALSE);
+        GXInitTexObjLOD(&textObjs[i], GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+        GXLoadTexObj(&textObjs[i], lbl_803767BC[i]);
+    }
+
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetArray(GX_VA_POS, lbl_80377D00, sizeof(Vec));
+    GXSetVtxDesc(GX_VA_TEX0, GX_INDEX8);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXSetArray(GX_VA_TEX0, lbl_80377D30, 2 * sizeof(f32));
+
+    GXSetNumTexGens(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT0, GX_DF_CLAMP, GX_AF_SPOT);
+    GXSetNumTevStages(1);
+    GXSetNumChans(1);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_OR, GX_GREATER, 0);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetDither(GX_TRUE);
+}
+
+void DustBase::setRenderState(DustEmitter* emitter) {
+    GXTexMapID map = lbl_803767BC[0];
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
+    switch (emitter->mType) {
+    case 9:
+        map = lbl_803767BC[3];
+        break;
+    case 10:
+        map = lbl_803767BC[2];
+        break;
+    case 11:
+        map = lbl_803767BC[1];
+        break;
+    case 6:
+        map = lbl_803767BC[6];
+        break;
+    case 7:
+        map = lbl_803767BC[6];
+        break;
+    case 8:
+        map = lbl_803767BC[6];
+        break;
+    case 16:
+        map = lbl_803767BC[4];
+        break;
+    case 15:
+        map = lbl_803767BC[5];
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        break;
+    case 14:
+        map = lbl_803767BC[1];
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        break;
+    case 12:
+        map = lbl_803767BC[1];
+        break;
+    case 13:
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        break;
+    case 5:
+        map = lbl_803767BC[0];
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        break;
+    }
+
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, map, GX_COLOR0A0);
+    GXSetTevColor(GX_TEVREG1, emitter->mParam.mColor);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_C1, GX_CC_TEXC, GX_CC_ZERO);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_A0, GX_CA_TEXA, GX_CA_ZERO);
+}
+
+// Register swap: https://decomp.me/scratch/OsmtH
+void DustBase::renderEmitter(Mtx matrix, DustEmitter* emitter) {
+    GXSetCurrentMtx(GX_PNMTX0);
+    setRenderState(emitter);
+    GrainParam* param = &emitter->mParam;
+    DustGrain* grain = emitter->mGrainList.mHead->mNext;
+    if (grain != emitter->mGrainList.mHead) {
+        do {
+            Mtx trans;
+            Mtx posMtx;
+            Mtx temp;
+            Mtx rotMtx;
+            GXColor color;
+
+            if (param->mFadeIn != 0 && grain->mLifeTime > param->mLifeTime - param->mFadeIn) {
+                color.a = (255.0f * param->mAlpha) * (param->mLifeTime - grain->mLifeTime) / param->mFadeIn;
+            } else if (grain->mLifeTime > param->mFadeOut) {
+                color.a = 255.0f * param->mAlpha;
+            } else {
+                color.a = 255.0f * (param->mAlpha * grain->mLifeTime / param->mFadeIn);
+            }
+
+            GXSetTevColor(GX_TEVREG0, color);
+            MTXTrans(trans, grain->mPos.x, grain->mPos.y, grain->mPos.z);
+            PSMTXConcat(matrix, trans, posMtx);
+            MTXRotRad(rotMtx, 'Z', PI_OVER_180 * grain->mAngle);
+            PSMTXConcat(rotMtx, _3DC.mTextureCenterToOriginMtx, temp);
+            PSMTXConcat(_3DC.mTextureOriginToCenterMtx, temp, rotMtx);
+            GXLoadTexMtxImm(rotMtx, GX_TEXMTX0, GX_MTX2x4);
+
+            posMtx[0][0] = grain->mScale;
+            posMtx[0][1] = 0.0f;
+            posMtx[0][2] = 0.0f;
+            posMtx[1][0] = 0.0f;
+            posMtx[1][1] = grain->mScale;
+            posMtx[1][2] = 0.0f;
+            posMtx[2][0] = 0.0f;
+            posMtx[2][1] = 0.0f;
+            posMtx[2][2] = grain->mScale;
+            
+            GXLoadPosMtxImm(posMtx, GX_PNMTX0);
+            GXCallDisplayList(lbl_80377D60, 0x20);
+
+            grain = grain->mNext;
+        } while (grain != emitter->mGrainList.mHead);
+    }
+}
+
+// https://decomp.me/scratch/zFMOx
+// checking collision ?
+void DustBase::fn_8012B918() {
+    unkEnManager1Wrapper list = getEnList();
+    unkEnManager1Wrapper* pList = &list;
+    unkEnManager1* current = pList->mBegin;
+
+    while (true) {
+        current = nextAlive(pList, current);
+        if (current == pList->mEnd) return;
+
+        Character* enemy = current->getCharacter();
+        if (fn_8001CE1C(enemy->_B4 >> 24, 0) != 0 || fn_8001CE1C(enemy->_B4 >> 24, 1) != 0) {
+            for (s32 i = 10; i < 17; i++) {
+                if (fn_80129228((Player*)enemy, i)) {
+                    Koga::CharacterEvent event(Koga::CharacterEvent::MESSAGE_TRUE);
+                    s32 type = i;
+                    switch (type) {
+                        case 10:
+                            event.mMessage = SPRAYED_WITH_ICE;
+                            break;
+                        case 11:
+                            event.mMessage = SPRAYED_WITH_FIRE;
+                            break;
+                    }
+                    current->_0->fn_800C0F08(event);
+                    break;
+                }
+            }
+        }
+
+        current++;
+    }
+}
+
+void DustBase::initEmitter(Vec* pos, Vec* baseDir, DustEmitter* emitter) {
+    emitter->_30 = fn_80017ADC(*(JGeometry::TVec3f*)pos, -1);
+    fn_80017EC0(emitter->_30, &emitter->mMinPos, &emitter->mMaxPos);
+    emitter->_28 = 0.0f;
+    emitter->isVisible = false;
+    emitter->_1B4 = emitter->mParam.mSpawnCount;
+
+
+    if (emitter->mType >= 9 && emitter->mType <= 12) {
+        emitter->mCollisionFunc = &DustBase::fn_80129880;
+        emitter->mGrainUpdateFunc = &DustBase::fn_80128D58;
+    } else {
+        emitter->mCollisionFunc = &DustBase::fn_80129880;
+        if (emitter->mParam.mFlags & 1) {
+            emitter->mCollisionFunc = &DustBase::fn_8012962C;
+        } else if (emitter->mParam.mFlags & 0x10) {
+            emitter->mCollisionFunc = &DustBase::fn_80129770;
+        }
+
+        if (emitter->mParam.mFlags & 4) {
+            emitter->mGrainUpdateFunc = &DustBase::fn_80128424;
+        } else if (emitter->mParam.mFlags & 2) {
+            emitter->mGrainUpdateFunc = &DustBase::fn_801288F4;
+        } else if (emitter->mParam.mFlags & 8) {
+            emitter->mGrainUpdateFunc = &DustBase::fn_8012867C;
+        } else if (emitter->mParam.mFlags & 0x20) {
+            emitter->mGrainUpdateFunc = &DustBase::fn_80128AD8;
+        } else {
+            emitter->mGrainUpdateFunc = &DustBase::fn_80128424;
+        }
+    }
+
+    if (emitter->mType == 2 || emitter->mType == 8) {
+        emitter->mConeAffectFunc = &DustBase::fn_8012A0DC;
+    } else {
+        emitter->mConeAffectFunc = &DustBase::fn_80129E24;
+    }
+
+    emitter->mEmitterUpdateFunc = &DustBase::emitDefault;
+    switch (emitter->mType) {
+    case 0:
+        emitter->mEmitterUpdateFunc = &DustBase::emitType0;
+        break;
+    case 9:
+        emitter->mEmitterUpdateFunc = &DustBase::emitType9;
+        break;
+    case 10:
+        emitter->mEmitterUpdateFunc = &DustBase::emitIce;
+        break;
+    case 11:
+        emitter->mEmitterUpdateFunc = &DustBase::emitFire;
+        break;
+    case 12:
+        emitter->mEmitterUpdateFunc = &DustBase::emitType12and13;
+        break;
+    case 13:
+        emitter->mEmitterUpdateFunc = &DustBase::emitType12and13;
+        break;
+    case 14:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        break;
+    case 15:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        break;
+    case 16:
+        emitter->mEmitterUpdateFunc = &DustBase::fn_8012AFA4;
+        break;
+    }
+
+    emitter->mSpawnPos = *pos;
+    emitter->mBaseDir = *baseDir;
+}
+
+void DustBase::capGrainSpeed(DustGrain* grain) {
+    if (VECMag(&grain->mVel) > 25.0f) {
+        Vec tmp;
+        PSVECNormalize(&grain->mVel, &tmp);
+        PSVECScale(&tmp, &grain->mVel, 25.0f);
+    }
+}
+
+void DustBase::calcForceThreshold(DustEmitter* emitter) {
+    emitter->mForceLifeThreshold = emitter->mParam.mLifeTime - emitter->mParam.mForceDelay;
+}
+
+// For DustEmitter->_ptmf1B0 used in fn_8012E350 which is in DustlvlMgr
+f32 fn_8012BEC8(f32 a, f32 b, f32 c) {
+    f32 x = b * a;
+    return c + x;
+}
+
+f32 fn_8012BED4(f32 a, f32 b, f32 c) {
+    return c + 2.0f * b * a * randF();
+}
+
+void Unk450::initFromPlayerStatus(f32 height) {
+    PlayerStatus* status = fn_800AD39C(0);
+    mPos = status->mPos;
+    mAngleY = status->_14;
+    mDir.x = sinTable[(u16)mAngleY >> 4];
+    mDir.y = 0.0f;
+    mDir.z = cosTable[(u16)mAngleY >> 4];
+    mSpeed = status->mSpeed;
+    mConeStrength = status->_A4;
+    _28 = status->_44->_2C;
+    mOrigin = status->_98;
+    mConeDir = status->_9C;
+    mHeight = mPos->y + height;
+    mEmitPos = status->_34;
+    mEmitDir = status->_38;
+    _48 = status->_718;
+    _4C = status->_40;
+    _50 = fn_800E9594(0);
+    PSVECScale(mConeDir, &mConeEnd, mConeLength);
+    PSVECAdd(mOrigin, &mConeEnd, &mConeEnd);
+    mConeCosThreshold = 0.25f + 0.2f * mConeStrength;
+    u16* flags = fn_8001CEAC(_50, 0);
+    _5C = status->_70B;
+    mCanEmit = (*flags & 1) == 0 ? false : true;
+    _59 = status->_BD;
+}
+
+
+void Unk450::initFrom804D8BF0(f32 height) {
+    Unk_804D8BF0* obj = lbl_804D8BF0->_34;
+    if (obj != nullptr) {
+        Vec* vel = obj->getVel();
+        if (vel == nullptr) {
+            _48 = 0.0f;
+            return;
+        }
+        _48 = obj->get_14();
+        mPos = obj->getPos();
+        Vec tmp = *vel;
+        mSpeed = VECMag(&tmp);
+        mDir = *obj->getDir();
+        mHeight = mPos->y + height;
+    } else {
+        _48 = 0.0f;
+    }
+}
+
+Unk3DC::Unk3DC(): _0C(480.0), _10(40.0) {}
+
+void Unk3DC::fn_8012C210(Unk450* _450) {
+    _450->mConeLength = _450->mConeStrength * _0C;
+    _450->_44 = _450->_28 * _0C;
+}
+
+inline DustEmitter* DustBase::createEmitter(s32 type, Vec* pos, Vec* vel) {
+    DustEmitter* grain = addEmitterToActiveList(takeFreeEmitter());
+    if (grain != nullptr) {
+        grain->mType = type;
+        grain->mParam = sGrainParamTable[grain->mType];
+        calcForceThreshold(grain);
+        initEmitter(pos, vel, grain);
+    }
+    return grain;
+}
+
+void initDustSystem() {
+    fn_80148144();
+    lbl_803767FC._00 = 2;
+    lbl_803767FC._08 = &lbl_803767E4;
+    lbl_803767FC._04 = 0;
+    sDust.fn_8012A598(1500, 15);
+
+    Vec pos9 = {1327.0f, 0.0f, -358.0f};
+    pos9.y = -550.0f + lbl_804D5938;
+    Vec vel9 = {0.0f, 0.0f, 0.0f};
+    Vec up = {0.0f, 1.0f, 0.0f};
+    Vec pos8a = {2164.0f, -433.0f, -6776.0f};
+    Vec pos8b = {2448.0f, -433.0f, -6778.0f};
+    Vec pos8c = {2847.0f, -363.0f, -6151.0f};
+    Vec pos8d = {2847.0f, -363.0f, -5781.0f};
+
+    sDust.createEmitter(0, &gZeroVec, &gZeroVec);
+    sDust.createEmitter(10, &gZeroVec, &gZeroVec);
+    sDust.createEmitter(9, &pos9, &vel9);
+    sDust.createEmitter(11, &gZeroVec, &gZeroVec);
+    sDust.createEmitter(2, &pos9, &vel9);
+    sDust.createEmitter(8, &pos8a, &up);
+    sDust.createEmitter(8, &pos8b, &up);
+    sDust.createEmitter(8, &pos8c, &up);
+    sDust.createEmitter(8, &pos8d, &up);
+}
+
+void fn_8012D91C(s32, Vec*, u8, f32);
