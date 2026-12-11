@@ -27,6 +27,15 @@ bool fn_80037700();
 u32 fn_8018D48C(u16, u16, u16, u16);
 void fn_80018E6C();
 void fn_8003EA9C();
+s32 fn_800441C4();
+s32 fn_800439E4();
+void fn_80043B98();
+s32 fn_800245CC();
+void fn_80043F88();
+s32 fn_80044058();
+void fn_80043BD4(u8, char*);
+void fn_8003EAA8();
+void fn_80043EAC(u8, s32);
 
 extern u32 lbl_804D8178;
 extern u8 lbl_804D817C;
