@@ -513,7 +513,7 @@ void EventScript::loadScript(JKRMemArchive* pArch) {
 }
 
 s32 EventScript::update() {
-    gEventScript.execute();
+    return gEventScript.execute();
 }
 
 u8 EventScript::checkFlag(u8 flagNum) {

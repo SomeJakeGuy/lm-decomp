@@ -589,13 +589,13 @@ void Event::fn_8002B7BC() {
 
     if (_3C == 0) {
         EventFunc temp3 = _1C;
-        EventScript::fn_80065DDC(getCurrentEventArchiveBuffer());
+        EventScript::loadScript(getCurrentEventArchiveBuffer());
         fn_800F3D2C();
         temp3();
     } else {
         EventFunc temp4 = _20;
         fn_800F3F9C();
-        if (EventScript::fn_80065F7C() != 0) {
+        if (EventScript::update() != 0) {
             setFlag2();
             fn_800F3D2C();
         }
