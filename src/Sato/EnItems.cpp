@@ -214,7 +214,7 @@ bool EnItem::EnItem_fn_800D00B4() { return false; }
 void EnItem::fn_800D01EC() {
     PlayerInteractionInfo interactionInfo;
     interactionInfo._78 = getZako()->getCharacter()->get_3C();
-    sendPlayerInteraction(0, INTERACTION_UNK15, &interactionInfo);
+    sendPlayerInteraction(0, INTERACTION_ITEM_GET, &interactionInfo);
 }
 
 EnemyStrategy* EnItem::getCondStrategy(CondTypes condType) {

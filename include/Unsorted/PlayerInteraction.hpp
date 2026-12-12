@@ -5,9 +5,33 @@
 
 enum PlayerInteractionType {
     /* 0x03 */ INTERACTION_ATTACK = 0x3,
+    /* 0x04 */ INTERACTION_STOP = 0x4,
+    /* 0x05 */ INTERACTION_FREE = 0x5,
     /* 0x06 */ INTERACTION_EVENT_PLAYER_STOP = 0x6,
-    /* 0x15 */ INTERACTION_UNK15 = 0x15, // Item related
+
+    /* 0x0B */ INTERACTION_SET_FORCE_MOVE = 0x0B,
+
+    /* 0x0E */ INTERACTION_SET_HP = 0x0E,
+    /* 0x0F */ INTERACTION_SET_HPMAX = 0x0F,
+
+    /* 0x14 */ INTERACTION_SET_GHOST_RESET = 0x14,
+    /* 0x15 */ INTERACTION_ITEM_GET = 0x15,
+
+    /* 0x19 */ INTERACTION_SET_LUIGELT_ON = 0x19,
+    /* 0x1A */ INTERACTION_SET_LUIGELT_OFF = 0x1A,
+    /* 0x1B */ INTERACTION_SET_LLIGHT_ON = 0x1B,
+    /* 0x1C */ INTERACTION_SET_LLIGHT_OFF = 0x1C,
+    /* 0x1D */ INTERACTION_SET_HLIGHT_ON = 0x1D,
+    /* 0x1E */ INTERACTION_SET_HLIGHT_OFF = 0x1E,
+    /* 0x1F */ INTERACTION_SET_WEAPON_ON = 0x1F,
+    /* 0x20 */ INTERACTION_SET_WEAPON_OFF = 0x20,
     /* 0x21 */ INTERACTION_KEY_GET = 0x21,
+
+    /* 0x36 */ INTERACTION_SET_NECK_OFF = 0x36,
+    /* 0x37 */ INTERACTION_SET_NECK_ON = 0x37,
+
+    /* 0x3F */ INTERACTION_SET_GAMEBOY_OFF = 0x3F,
+    /* 0x40 */ INTERACTION_SET_GAMEBOY_ON = 040,
 };
 
 class PlayerInteractionInfo {
@@ -24,16 +48,16 @@ public:
     /* 0x01C */ bool _1C;
     /* 0x020 */ s32 _20;
     /* 0x024 */ s32 _24;
-    /* 0x028 */ s32 _28;
+    /* 0x028 */ s32 mStopFrames;
     /* 0x02C */ s32 _2C;
     /* 0x030 */ s32 _30;
     /* 0x034 */ s32 _34;
     /* 0x038 */ s32 _38;
-    /* 0x03C */ s32 _3C;
-    /* 0x040 */ s32 _40;
+    /* 0x03C */ JGeometry::TVec3f* mForceMoveDest;
+    /* 0x040 */ s32 mForceMoveFrames;
     /* 0x044 */ s32 _44;
-    /* 0x048 */ s32 _48;
-    /* 0x04C */ s32 _4C;
+    /* 0x048 */ s32 mHealth;
+    /* 0x04C */ s32 mMaxHealth;
     /* 0x050 */ s32 _50;
     /* 0x054 */ f32 _54;
     /* 0x058 */ s32 _58;

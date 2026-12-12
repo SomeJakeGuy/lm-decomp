@@ -4,18 +4,32 @@
 #include <stdio.h>
 
 #include "Unsorted/EventScript.hpp"
+#include "JSystem/JGeometry/JGVec3.hpp"
 #include "JSystem/JKernel/JKRFileFinder.hpp"
 #include "JSystem/JUtility/JUTGamePad.hpp"
+#include "Koga/GameModeUtil.hpp"
 #include "System/80009584.hpp"
+#include "System/MathUtils.hpp"
+#include "System/Scenes/MainGameScene.hpp"
+#include "System/Scenes/MapNumber.hpp"
+#include "System/Scenes/Scene.hpp"
+#include "System/Scenes/SceneManager.hpp"
+#include "System/Scenes/SelectScene.hpp"
 #include "System/ScreenTransitionCtrl.hpp"
+#include "Unsorted/800627D0.hpp"
+#include "Unsorted/Character.hpp"
 #include "Unsorted/Event.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
 #include "Koga/800E9568.hpp"
+#include "Unsorted/GBHClock.hpp"
+#include "Unsorted/MoveObj.hpp"
 #include "Unsorted/Player.hpp"
 #include "Unsorted/PlayerInteraction.hpp"
 #include "dolphin/gx/GXStruct.h"
 #include "dolphin/macros.h"
+#include "dolphin/types.h"
 #include "macros.h"
+#include "types.h"
 
 #define MAX_COMMANDS 131
 
@@ -25,6 +39,9 @@ enemies_float_data()
 static u8 sUnusedScriptBuffer[0x1000];
 EventScript gEventScript;
 PlayerInteractionInfo sPlayerReaction;
+
+static const GXColor sThunder1 = {0xBF, 0xFF, 0xFF, 0xFF};
+static const GXColor sThunder2 = {0x1F, 0x3F, 0xFF, 0x3F};
 
 // <COLOR> tag colors
 static GXColor sTextColors[9] = {
@@ -228,6 +245,14 @@ bool EventScript::isShiftJIS(u8 c) {
     return false;
 }
 
+void EventScript::jumpToLabel() {
+    char label[16];
+    do {
+        while (parseNextCommand() != EVENT_CMD_CASE) {}
+        parseStrArg(label);
+    } while (strcmp(label, mJumpLabel) != 0);
+}
+
 u8 EventScript::checkFlagValue(u8* flags, u8 flagNum) {
     return (flags[flagNum / 8] >> (flagNum % 8)) & 1;
 }
@@ -409,10 +434,10 @@ void EventScript::parseStrArg(char* out) {
 
 EventScript::EventScript() {
     mCurrentWindow = 0;
-    _1C = 0;
+    mState = EVENT_STATE_IDLE;
     mScriptCursor = nullptr;
     _18 = 0;
-    _20 = 0;
+    mWaitFrames = 0;
     _24 = 0;
 
     // Calling clearFlags here doesnt match and cause the compiler to unroll weirdly.
@@ -434,55 +459,56 @@ s32 EventScript::execute() {
     }
 
     s32 temp = fn_800441C4();
-    switch (_1C) {
-        case 10: {
+    switch (mState) {
+        case EVENT_STATE_ENDLESS: {
             return 0;
         }
-        case 3: {
+        case EVENT_STATE_WAIT_KEY: {
             if (sGamePad->testTrigger(JUTGamePad::A | JUTGamePad::B) == 0) {
                 return 0;
             }
 
             if (fn_800439E4() != 0) {
-                _1C = 1;
+                mState = EVENT_STATE_RUNNING;
                 return 0;
             }
 
             fn_80043B98();
             return 0;
         }
-        case 4: {
-            _20--;
-            if (_20 == 0) {
+        case EVENT_STATE_WAIT_FRAMES: {
+            mWaitFrames--;
+            if (mWaitFrames == 0) {
                 break;
             }
 
             return 0;
         }
-        case 5: {
+        case EVENT_STATE_WAIT_CAMERA: {
             if (fn_800245CC() != 0) {
                 break;
             }
 
             return 0;
         }
-        case 6: {
-            if (checkFlagValue(mEventFlags, _648)) {
+        case EVENT_STATE_WAIT_FLAG: {
+            if (checkFlagValue(mEventFlags, mWaitFlag)) {
                 return 0;
             }
 
             break;
         }
-        case 7: {
+        case EVENT_STATE_WAIT_CHOICE: {
             if (temp == -1) {
                 return 0;
             }
 
             fn_80043F88();
-            // Some strcpy and then sort of double do while loop?
+            strcpy(mJumpLabel, mOptionLabels[temp]);
+            jumpToLabel();
             break;
         }
-        case 9: {
+        case EVENT_STATE_ENDING: {
             if (fn_80044058() != 0) {
                 return 0;
             }
@@ -491,51 +517,578 @@ s32 EventScript::execute() {
                 return 0;
             }
 
-            _1C = 0;
+            mState = 0;
             return 0;
         }
-        case 8: {
+        case EVENT_STATE_WARP: {
             sScreenTransitionCtrl.startTransitionIn();
-            _1C = 1;
+            mState = EVENT_STATE_RUNNING;
             break;
         }
-        case 0: {
+        case EVENT_STATE_IDLE: {
             Player* player = getPlayer(0);
             player->mFlags &= ~0x10;
             fn_8003EA9C();
             mScriptCursor = nullptr;
-            _1C = 0;
-            _20 = 0;
+            mState = EVENT_STATE_IDLE;
+            mWaitFrames = 0;
             return 1;
         }
     }
 
-    _1C = 1;
+    mState = EVENT_STATE_RUNNING;
     BOOL keepRunning = FALSE;
+    JGeometry::TVec3f pos;
+    char genName[16];
+    u16 temp2;
+    char effectName[32];
+    char effectArg[32];
 
     do {
         mCurrentCommand = readCommand();
 
         // Switch case for every EventCommand
         switch (mCurrentCommand) {
-            case EVENT_CMD_WINDOW:
+            case EVENT_CMD_WINDOW: {
                 mCurrentWindow = readNumArg();
                 break;
-            case EVENT_CMD_SAY:
+            }
+            case EVENT_CMD_SAY: {
                 setSayText();
                 fn_80043BD4(mCurrentWindow, mWindows[mCurrentWindow].mText);
-                _1C = 1;
+                mState = EVENT_STATE_RUNNING;
                 break;
-            case EVENT_CMD_SPEAK:
+            }
+            case EVENT_CMD_SPEAK: {
                 setSpeakText(readNumArg());
                 fn_80043BD4(mCurrentWindow, mWindows[mCurrentWindow].mText);
-                _1C = 2;
+                mState = EVENT_STATE_SPEAK;
                 break;
-            case EVENT_CMD_COLOR:
+            }
+            case EVENT_CMD_COLOR: {
                 s32 color = readNumArg();
                 mWindows[mCurrentWindow].mColor = color;
                 fn_80043EAC(mCurrentWindow, color);
                 break;
+            }
+            case EVENT_CMD_CLOSEWINDOW: {
+                fn_80043DBC(readNumArg());
+                break;
+            }
+            case EVENT_CMD_WAIT: {
+                mWaitFrames = readNumArg();
+                mState = EVENT_STATE_WAIT_FRAMES;
+                break;
+            }
+            case EVENT_CMD_LUIGISTOP: {
+                getPlayer(0)->mFlags |= MoveObj::FLAG_STOP_MOVEMENT;
+                getPlayer(0)->setVelocity(CONVERT_VEC_REF(gZeroVec));
+                getPlayer(0)->fn_80068238(0);
+            }
+            case EVENT_CMD_LUIGIFREE: {
+                getPlayer(0)->mFlags &= ~ MoveObj::FLAG_STOP_MOVEMENT;
+                break;
+            }
+            case EVENT_CMD_LUIGISTOP2: {
+                sendPlayerInteraction(0, INTERACTION_STOP, nullptr);
+                getPlayer(0)->setVelocity(CONVERT_VEC_REF(gZeroVec));
+                getPlayer(0)->fn_80068238(0);
+                break;
+            }
+            case EVENT_CMD_LUIGISTOP3: {
+                sendPlayerInteraction(0, INTERACTION_STOP, nullptr);
+                getPlayer(0)->setVelocity(CONVERT_VEC_REF(gZeroVec));
+                break;
+            }
+            case EVENT_CMD_LUIGIFREE2: {
+                sendPlayerInteraction(0, INTERACTION_FREE, nullptr);
+                break;
+            }
+            case EVENT_CMD_HP: {
+                sPlayerReaction.mHealth = readNumArg();
+                sendPlayerInteraction(0, INTERACTION_SET_HP, &sPlayerReaction);
+                break;
+            }
+            case EVENT_CMD_HPMAX: {
+                sPlayerReaction.mMaxHealth = readNumArg();
+                sendPlayerInteraction(0, INTERACTION_SET_HPMAX, &sPlayerReaction);
+                break;
+            }
+            case EVENT_CMD_CAMERA: {
+                readStrArg(mJumpLabel);
+                fn_80024474(mJumpLabel);
+                break;
+            }
+            case EVENT_CMD_GCAMERA: {
+                readStrArg(mJumpLabel);
+                fn_800244EC(mJumpLabel);
+                break;
+            }
+            case EVENT_CMD_CAMERAWAIT: {
+                mState = EVENT_STATE_WAIT_CAMERA;
+                break;
+            }
+            case EVENT_CMD_FLAGON: {
+                turnFlagOn(parseNumArg());
+                break;
+            }
+            case EVENT_CMD_FLAGOFF: {
+                turnFlagOff(parseNumArg());
+                break;
+            }
+            case EVENT_CMD_CHECKFLAG: {
+                s32 flag = parseNumArg();
+                parseStrArg(mJumpLabel);
+
+                if (!checkFlagValue(mEventFlags, flag)) {
+                    parseStrArg(mJumpLabel);
+                    jumpToLabel();
+                } else {
+                    jumpToLabel();
+                }
+                break;
+            }
+            case EVENT_CMD_ACTOR: {
+                fn_80062EE8();
+                break;
+            }
+            case EVENT_CMD_SE: {
+                fn_8018A350(nullptr, readNumArg());
+                break;
+            }
+            case EVENT_CMD_LEVSE: {
+                fn_8018A350(nullptr, readNumArg());
+                break;
+            }
+            case EVENT_CMD_LEVSTOP: {
+                fn_8018A410(nullptr, readNumArg());
+                break;
+            }
+            case EVENT_CMD_BGM: {
+                fn_8018A470(readNumArg(), 0);
+                break;
+            }
+            case EVENT_CMD_BGM_STOP: {
+                fn_8018A570(0);
+                break;
+            }
+            case EVENT_CMD_KEYLOCK: {
+                fn_8001B3D4(readNumArg(), 1);
+                break;
+            }
+            case EVENT_CMD_KEYUNLOCK: {
+                fn_8001B3D4(readNumArg(), 0);
+                break;
+            }
+            case EVENT_CMD_LIGHT: {
+                lbl_804D07C8 = readNumArg();
+                break;
+            }
+            case EVENT_CMD_PATHLIGHT: {
+                readStrArg(mJumpLabel);
+                fn_800F3D38(mJumpLabel);
+                break;
+            }
+            case EVENT_CMD_GPATHLIGHT: {
+                readStrArg(mJumpLabel);
+                fn_800F3E60(mJumpLabel);
+                break;
+            }
+            case EVENT_CMD_PATHLIGHTEND: {
+                void fn_800F3D2C();
+                break;
+            }
+            case EVENT_CMD_WARP: {
+                MapNumber map = static_cast<MapNumber>(readNumArg());
+                SceneManager::sCurrSceneId = SCENE_BOOT;
+                SceneManager::sNextMapNo = map;
+            }
+            case EVENT_CMD_WARPMOVE: {
+                ScreenTransitionCtrl::requestTransition();
+                fn_800E95C0(readNumArg(), &pos, &temp2);
+                getPlayer(0)->fn_80068238(0);
+                getPlayer(0)->setPosition(pos.x, pos.y, pos.z);
+                Player* player = getPlayer(0);
+                player->_88 = temp2;
+                player->_8A = temp2;
+                mState = EVENT_STATE_WARP;
+                break;
+            }
+            case EVENT_CMD_TITLE: {
+                lbl_804D8728 = 1;
+                break;
+            }
+            case EVENT_CMD_ENDING: {
+                lbl_804D8728 = 5;
+                break;
+            }
+            case EVENT_CMD_OPENING: {
+                lbl_804D8728 = 4;
+                break;
+            }
+            case EVENT_CMD_EVENTWAIT: {
+                mWaitFlag = readNumArg();
+                turnFlagOn(mWaitFlag);
+                mState = EVENT_STATE_WAIT_FLAG;
+                break;
+            }
+            case EVENT_CMD_ANYKEY: {
+                mState = EVENT_STATE_WAIT_KEY;
+            }
+            case EVENT_CMD_CHOICE: {
+                s32 n = 0;
+                while (true) {
+                    if (*mScriptCursor == '<') { 
+                        break;
+                    }
+
+                    parseStrArg(mOptionLabels[n]);
+                    getMessageLine(parseNumArg(), mOptionLabels[n]);
+                    fn_80043F14(n, mOptionLabels[n]);
+                    n++;
+                }
+
+                mState = EVENT_STATE_WAIT_CHOICE;
+                break;
+            }
+            case EVENT_CMD_CAMERAEND: {
+                fn_8002456C();
+                break;
+            }
+            case EVENT_CMD_RAMDOMJMP: {
+                u32 n = 0;
+                while (true) {
+                    if (*mScriptCursor != '"') {
+                        break;
+                    }
+                    parseStrArg(mOptionLabels[n]);
+                    n++;
+                }
+
+                strcpy(mJumpLabel, mOptionLabels[randomInt() % n]);
+                jumpToLabel();
+                break;
+            }
+            case EVENT_CMD_CLEARCOUNT: {
+                mCounters[0] = 0;
+                break;
+            }
+            case EVENT_CMD_COUNTUP: {
+                mCounters[0]++;
+                break;
+            }
+            case EVENT_CMD_COUNTJMP: {
+                s32 n = 0;
+                while (n != mCounters[0]) {
+                    if (*mScriptCursor != '"') {
+                        break;
+                    }
+
+                    parseStrArg(mOptionLabels[n]);
+                    n++;
+                }
+
+                parseStrArg(mOptionLabels[n]);
+                strcpy(mJumpLabel, mOptionLabels[n]);
+                jumpToLabel();
+                break;
+            }
+            case EVENT_CMD_COUNTJMP2: {
+                u8 counter = parseNumArg();
+                s32 n = 0;
+                while (n != mCounters[counter]) {
+                    if (*mScriptCursor != '"') {
+                        break;
+                    }
+
+                    parseStrArg(mJumpLabel);
+                    n++;
+                }
+
+                parseStrArg(mJumpLabel);
+                jumpToLabel();
+                break;
+            }
+            case EVENT_CMD_FRAMESTART: {
+                keepRunning = TRUE;
+                break;
+            }
+            case EVENT_CMD_FRAMEEND: {
+                keepRunning = FALSE;
+                break;
+            }
+            case EVENT_CMD_REPLACE: {
+                Koga::GameModeUtil::fn_800B9E5C();
+                break;
+            }
+            case EVENT_CMD_EFFECT: {
+                readStrArg(effectName);
+                readStrArg(effectArg);
+                fn_800E9914(effectName, effectArg);
+                break;
+            }
+            case EVENT_CMD_FULLSCREEN: {
+                fn_8003CDC0();
+                break;
+            }
+            case EVENT_CMD_NORMALSCREEN: {
+                fn_8003CDCC();
+                break;
+            }
+            case EVENT_CMD_WEAPON: {
+                sendPlayerInteraction(0, INTERACTION_SET_WEAPON_ON, nullptr);
+                break;
+            }
+            case EVENT_CMD_NOWEAPON: {
+                sendPlayerInteraction(0, INTERACTION_SET_WEAPON_OFF, nullptr);
+                break;
+            }
+            case EVENT_CMD_HLIGHTON: {
+                sendPlayerInteraction(0, INTERACTION_SET_HLIGHT_ON, nullptr);
+                break;
+            }
+            case EVENT_CMD_HLIGHTOFF: {
+                sendPlayerInteraction(0, INTERACTION_SET_HLIGHT_OFF, nullptr);
+                break;
+            }
+            case EVENT_CMD_LUIGELTON: {
+                sendPlayerInteraction(0, INTERACTION_SET_LUIGELT_ON, nullptr);
+                break;
+            }
+            case EVENT_CMD_LUIGELTOFF: {
+                sendPlayerInteraction(0, INTERACTION_SET_LUIGELT_OFF, nullptr);
+                break;
+            }
+            case EVENT_CMD_GHOSTTOTAL: {
+                void* temp3 = fn_800AD39C(0); // Needs Further decompilation.
+            }
+            case EVENT_CMD_PDEMO: {
+                char name[36];
+                readStrArg(name);
+                fn_801149B8(name);
+                break;
+            }
+            case EVENT_CMD_CAMTARGET: {
+                JGeometry::TVec3f targetPos;
+                char name[20];
+                readStrArg(name);
+                Character* target = fn_800E97DC(name);
+                targetPos = target->getPosition();
+                // Needs Further decompilation fn_800AD39C(0);
+                fn_80024774(targetPos, 0);
+                break;
+            }
+            case EVENT_CMD_CAMTARGET2: {
+                JGeometry::TVec3f targetPos;
+                char name[20];
+                readStrArg(name);
+                Character* target = fn_800E97DC(name);
+                targetPos = target->getPosition();
+                // Needs Further decompilation fn_800AD39C(0);
+                fn_80024774(targetPos, 0);
+                break;
+            }
+            case EVENT_CMD_GHOSTRESET: {
+                sendPlayerInteraction(0, INTERACTION_SET_GHOST_RESET, nullptr);
+                break;
+            }
+            case EVENT_CMD_GENON: {
+                readStrArg(genName);
+                fn_800E9914(genName, "start");
+                break;
+            }
+            case EVENT_CMD_GENOFF: {
+                readStrArg(genName);
+                fn_800E9914(genName, "stop");
+                break;
+            }
+            case EVENT_CMD_ALLSTOP: {
+                fn_800618C4();
+                break;
+            }
+            case EVENT_CMD_ALLSTART: {
+                fn_8006191C();
+                break;
+            }
+            case EVENT_CMD_ALLNOCONTROL: {
+                fn_80061814();
+                break;
+            }
+            case EVENT_CMD_ALLCONTROL: {
+                fn_8006188C();
+                break;
+            }
+            case EVENT_CMD_TIMESTOP: {
+                sGBHClockEnabled = FALSE;
+                break;
+            }
+            case EVENT_CMD_TIMEACTIVE: {
+                sGBHClockEnabled = TRUE;
+                break;
+            }
+            case EVENT_CMD_ACCOUNT: {
+                fn_8000F094();
+                break;
+            }
+            case EVENT_CMD_SETLUIGI: {
+                sGlobalLuigiAppearPoint = readNumArg();
+                break;
+            }
+            case EVENT_CMD_THUNDERN: {
+                pos.x = readNumArg();
+                pos.y = readNumArg();
+                pos.z = readNumArg();
+                // Needs some other lbl decompiled for the first arg
+                fn_800874EC(nullptr, &pos, 1, sThunder1, sThunder2, 0.12f, 4.0f);
+                break;
+            }
+            case EVENT_CMD_THUNDERN2: {
+                pos.x = readNumArg();
+                pos.y = readNumArg();
+                pos.z = readNumArg();
+                // Needs some other lbl decompiled for the first arg
+                fn_800874EC(nullptr, &pos, 1, sThunder1, sThunder2, 0.12f, readNumArg());
+                fn_80016474();
+                break;
+            }
+            case EVENT_CMD_MENUOFF: {
+                SceneManager::sSceneChangePending = TRUE;
+                break;
+            }
+            case EVENT_CMD_MENUON: {
+                SceneManager::sSceneChangePending = FALSE;
+                break;
+            }
+            case EVENT_CMD_WIPEKIND: {
+                ScreenTransitionCtrl::setTransitionType(ScreenTransitionType(readNumArg()));
+                break;
+            }
+            case EVENT_CMD_WIPETIME: {
+                ScreenTransitionCtrl::setTransitionLength(readNumArg());
+                break;
+            }
+            case EVENT_CMD_CAMENDFAST: {
+                fn_8002459C();
+                break;
+            }
+            case EVENT_CMD_LLIGHTON: {
+                sendPlayerInteraction(0, INTERACTION_SET_LLIGHT_ON, nullptr);
+                break;
+            }
+            case EVENT_CMD_LLIGHTOFF: {
+                sendPlayerInteraction(0, INTERACTION_SET_LLIGHT_OFF, nullptr);
+                break;
+            }
+            case EVENT_CMD_SAVE: {
+                MainGameScene::lbl_804D80C4 = 5;
+                MainGameScene::lbl_804D80E8 = 0;
+                break;
+            }
+            case EVENT_CMD_HSAVE: {
+                MainGameScene::lbl_804D80C4 = 5;
+                MainGameScene::lbl_804D80E8 = 1;
+                break;
+            }
+            case EVENT_CMD_NECKOFF: {
+                sendPlayerInteraction(0, INTERACTION_SET_NECK_OFF, nullptr);
+                break;
+            }
+            case EVENT_CMD_NECKON: {
+                sendPlayerInteraction(0, INTERACTION_SET_NECK_ON, nullptr);
+                break;
+            }
+            case EVENT_CMD_CHECKTELESA: {
+                mCounters[0] = 5;
+                for (s32 n = 0; n < 5; n++) {
+                    u32 threshold = readNumArg();
+                    // Needs Further decompilation fn_800AD39C(0);
+                }
+                break;
+            }
+            case EVENT_CMD_GALLERY: {
+                MainGameScene::lbl_804D80C4 = 6;
+                fn_8018712C(Event::getCurrentEventParameter());
+                break;
+            }
+            case EVENT_CMD_CONTEXP: {
+                MainGameScene::lbl_804D80C4 = 7;
+                fn_80051774();
+                break;
+            }
+            case EVENT_CMD_OVERLAP: {
+                lbl_804D86D8 = 1;
+                break;
+            }
+            case EVENT_CMD_CAMMODEON: {
+                fn_8002097C(readNumArg());
+                break;
+            }
+            case EVENT_CMD_CAMEMODEOFF: {
+                fn_800209EC(readNumArg());
+                break;
+            }
+            case EVENT_CMD_ENDLESS: {
+                mState = EVENT_STATE_ENDLESS;
+                break;
+            }
+            case EVENT_CMD_CAMSHAKE: {
+                // Requires some lbl to be further decompiled.
+                fn_800203D4(0, 10.0f);
+                break;
+            }
+            case EVENT_CMD_FORCEMOVE: {
+                JGeometry::TVec3f dest;
+                dest.x = readNumArg();
+                dest.y = readNumArg();
+                dest.z = readNumArg();
+                sPlayerReaction.mForceMoveDest = &dest;
+                sPlayerReaction.mForceMoveFrames = readNumArg();
+                sendPlayerInteraction(0, INTERACTION_SET_FORCE_MOVE, &sPlayerReaction);
+                break;
+            }
+            case EVENT_CMD_TURNOFF: {
+                fn_800378D0(1);
+                break;
+            }
+            case EVENT_CMD_TURNON: {
+                fn_800378D0(0);
+                break;
+            }
+            case EVENT_CMD_TIMERSTOP: {
+                sPlayerReaction.mStopFrames = readNumArg();
+                sendPlayerInteraction(0, INTERACTION_EVENT_PLAYER_STOP, &sPlayerReaction);
+                break;
+            }
+            case EVENT_CMD_MANLIGHT: {
+                // Requires some lbl to be further decompiled.
+                fn_800AB3A8(0, 7);
+                break;
+            }
+            case EVENT_CMD_GAMEBOYOFF: {
+                sendPlayerInteraction(0, INTERACTION_SET_GAMEBOY_OFF, nullptr);
+                break;
+            }
+            case EVENT_CMD_GAMEBOYON: {
+                sendPlayerInteraction(0, INTERACTION_SET_GAMEBOY_ON, nullptr);
+                break;
+            }
+            case EVENT_CMD_CANCEL: {
+                _24 = 1;
+                break;
+            }
+            case EVENT_CMD_URALUIGI: {
+                SelectScene::lbl_804D80C0 = TRUE;
+                break;
+            }
+            case EVENT_CMD_OMOTELUIGI: {
+                SelectScene::lbl_804D80C0 = FALSE;
+                break;
+            }
+            case EVENT_CMD_END: {
+                fn_80043E04();
+                mState = EVENT_STATE_ENDING;
+                break;
+            }
         }
     } while (keepRunning);
     return 0;
@@ -543,8 +1096,8 @@ s32 EventScript::execute() {
 
 void EventScript::fn_80065DA4() {
     gEventScript.mScriptCursor = nullptr;
-    gEventScript._1C = 0;
-    gEventScript._20 = 0;
+    gEventScript.mState = EVENT_STATE_IDLE;
+    gEventScript.mWaitFrames = 0;
     fn_8003EA9C();
 }
 
@@ -567,8 +1120,8 @@ void EventScript::loadScript(JKRMemArchive* pArch) {
         gEventScript.mEventNum = Event::getCurrentEventNum();
         gEventScript.mScriptCursor = script;
         gEventScript._24 = 0;
-        if (gEventScript._1C == 0) {
-            gEventScript._1C = 1;
+        if (gEventScript.mState == EVENT_STATE_IDLE) {
+            gEventScript.mState = EVENT_STATE_RUNNING;
         }
     }
     delete pFind;
@@ -607,12 +1160,12 @@ void EventScript::setFlagOff(u8 flagNum) {
     gEventScript.turnFlagOff(flagNum);
 }
 
-u32 EventScript::fn_8006605C() {
-    return gEventScript._1C;
+u32 EventScript::getState() {
+    return gEventScript.mState;
 }
 
-void EventScript::fn_8006606C() {
-    gEventScript._9[0]++;
+void EventScript::countUp() {
+    gEventScript.mCounters[0]++;
 }
 
 void EventScript::clearRoomFlags() {
@@ -623,8 +1176,8 @@ void EventScript::clearMapFlags() {
     gEventScript.clearFlags(170, 256);
 }
 
-void EventScript::fn_80066494(u8 param_1, u8 param_2) {
-    gEventScript._9[param_1] = param_2;
+void EventScript::setCounter(u8 param_1, u8 param_2) {
+    gEventScript.mCounters[param_1] = param_2;
 }
 
 void EventScript::loadSaveFlags(u8* savedFlags) {
@@ -637,10 +1190,10 @@ void EventScript::saveSaveFlags(u8* savedFlags) {
 
 void EventScript::reset() {
     gEventScript.mCurrentWindow = 0;
-    gEventScript._1C = 0;
+    gEventScript.mState = EVENT_STATE_IDLE;
     gEventScript.mScriptCursor = 0;
     gEventScript._18 = 0;
-    gEventScript._20 = 0;
+    gEventScript.mWaitFrames = 0;
     gEventScript._24 = 0;
 
     gEventScript.clearFlags(0, 256);

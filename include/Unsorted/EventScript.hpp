@@ -125,7 +125,7 @@ class EventScript {
         EVENT_CMD_LUIGIFREE2 = 110,
         EVENT_CMD_OVERLAP = 111,
         EVENT_CMD_CAMMODEON = 112,
-        EVENT_CMD_CAMEMODEoFF = 113,
+        EVENT_CMD_CAMEMODEOFF = 113,
         EVENT_CMD_ENDLESS = 114,
         EVENT_CMD_CAMSHAKE = 115,
         EVENT_CMD_FORCEMOVE = 116,
@@ -143,6 +143,20 @@ class EventScript {
         EVENT_CMD_URALUIGI = 128,
         EVENT_CMD_OMOTELUIGI = 129,
         EVENT_CMD_END = 130,
+    };
+
+    enum EventState {
+        EVENT_STATE_IDLE = 0,
+        EVENT_STATE_RUNNING = 1,
+        EVENT_STATE_SPEAK = 2,
+        EVENT_STATE_WAIT_KEY = 3,
+        EVENT_STATE_WAIT_FRAMES = 4,
+        EVENT_STATE_WAIT_CAMERA = 5,
+        EVENT_STATE_WAIT_FLAG = 6,
+        EVENT_STATE_WAIT_CHOICE = 7,
+        EVENT_STATE_WARP = 8,
+        EVENT_STATE_ENDING = 9,
+        EVENT_STATE_ENDLESS = 10,
     };
 
     struct Window {
@@ -170,12 +184,12 @@ class EventScript {
         static void setFlagOn(u8 flagNum);
         static void setFlagOff(u8 flagNum);
 
-        static u32 fn_8006605C();
-        static void fn_8006606C();
+        static u32 getState();
+        static void countUp();
         static void clearRoomFlags();
         static void clearMapFlags();
 
-        static void fn_80066494(u8, u8);
+        static void setCounter(u8, u8);
         static void loadSaveFlags(u8* savedFlags);
         static void saveSaveFlags(u8* savedFlags);
         static void reset();
@@ -187,6 +201,7 @@ class EventScript {
         inline void readStrArg(char* out);
         inline void writeTextColors(char*& dst, s32 color);
         inline bool isShiftJIS(u8);
+        inline void jumpToLabel();
 
         inline u8 checkFlagValue(u8* flags, u8 flagNum);
         inline void turnFlagOff(u8 flagNum);
@@ -198,19 +213,20 @@ class EventScript {
         /* 0x000 */ s16 mEventNum;
         /* 0x004 */ EventCommand mCurrentCommand;
         /* 0x008 */ u8 mCurrentWindow;
-        /* 0x008 */ u8 _9[3];
+        /* 0x008 */ u8 mCounters[3];
         /* 0x00C */ u8* mScriptCursor;  // script event.txt file cursor
         /* 0x010 */ u8* mMessageBuffer; 
         /* 0x014 */ u8* mMessageCursor; // script message.txt file cursor 
         /* 0x018 */ u32 _18;
-        /* 0x01C */ u32 _1C;
-        /* 0x020 */ u32 _20;
+        /* 0x01C */ u32 mState;
+        /* 0x020 */ u32 mWaitFrames;
         /* 0x024 */ u32 _24;
-        /* 0x028 */ u8 _28[0x10];
+        /* 0x028 */ char mJumpLabel[16];
         /* 0x038 */ Window mWindows[4];
-        /* 0x448 */ u8 _448[0x648 - 0x448];
-        /* 0x648 */ u8 _648;
-        /* 0x649 */ u8 _649[0x10];
+        /* 0x448 */ char mOptionLabels[8][32];
+        /* 0x548 */ char mOptionTexts[8][32]; // Temp buffers; Only 4 can be shown
+        /* 0x648 */ u8 mWaitFlag;
+        /* 0x649 */ u8 _649[16];
         /* 0x659 */ u8 mEventFlags[32];
 };
 
