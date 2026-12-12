@@ -8,7 +8,6 @@ void* fn_800AD3C0();
 void* fn_800AD39C(long); //Probably a player object, unsure
 void fn_800AD54C(s32, int, void*);
 void fn_800AB3A8(void*, s32);
-void fn_80068EF8();
 void fn_8002456C();
 void fn_80043E04();
 void fn_8000F094();
