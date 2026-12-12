@@ -12,6 +12,7 @@
 #include "Unsorted/Character.hpp"
 #include "Koga/ToolData.hpp"
 
+// TODO This is probably Player.cpp
 
 Vec* fn_800E9568(s32 appearSlotIndex) {
     return Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5564(appearSlotIndex);

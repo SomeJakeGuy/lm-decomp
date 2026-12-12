@@ -6,6 +6,8 @@
 
 #include "Sato/EnThought.hpp"
 
+// TODO This is probably Player.hpp
+
 namespace Koga {
     class CharacterEvent;
 }
