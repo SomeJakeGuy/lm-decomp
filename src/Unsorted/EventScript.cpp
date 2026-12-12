@@ -41,8 +41,8 @@ static u8 sUnusedScriptBuffer[0x1000];
 EventScript gEventScript;
 PlayerInteractionInfo sPlayerReaction;
 
-Character* sVacuumHead;
-Character* sVacuumBody;
+static Character* sVacuumHead;
+static Character* sVacuumBody;
 
 static const GXColor sThunder1 = {0xBF, 0xFF, 0xFF, 0xFF};
 static const GXColor sThunder2 = {0x1F, 0x3F, 0xFF, 0x3F};
