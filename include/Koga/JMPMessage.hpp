@@ -30,7 +30,7 @@ public:
     BOOL remove(Koga::ToolData* pData);
 
     void fn_800EB634(Koga::ToolData*, s32, bool);
-    BOOL fn_800EAA00(const char*, s32);
+    bool sendMessage(const char* pCodeName, char* pMessage);
     void fn_800EAB1C();
 
     // Something with checking events, specifically pos, appear/disappear flags, and event set no;
