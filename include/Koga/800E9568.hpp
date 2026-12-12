@@ -62,7 +62,8 @@ s32 fn_800E977C(s32, s32);
 void fn_800E97B0(s32);
 Character* fn_800E97DC(char*); // Gets something from ToolData by CodeName
 void fn_800E98E0(unkEnManager1Wrapper*);
-BOOL fn_800E9914(const char*, s32); //Probably some sort of static function
+// Could be named like sendJMPMessage
+bool fn_800E9914(const char* pCodeName, char* pMessage); //Probably some sort of static function
 s32 fn_800E9948(const char*);
 s32 fn_800E9974(const char*);
 void fn_800E99A0();

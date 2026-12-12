@@ -99,8 +99,8 @@ void fn_800E98E0(unkEnManager1Wrapper* pDest) {
     pMgr->fn_800E5A00(pDest, pMgr);
 }
 
-BOOL fn_800E9914(const char* param_1, s32 param_2) {
-    return Koga::MissionMode::sMissionMode->mJmpMsgSender->fn_800EAA00(param_1, param_2);
+bool fn_800E9914(const char* pCodeName, char* pMessage) {
+    return Koga::MissionMode::getMissionMode()->getJmpMsgSender()->sendMessage(pCodeName, pMessage);
 }
 
 s32 fn_800E9948(const char* param_1) {
