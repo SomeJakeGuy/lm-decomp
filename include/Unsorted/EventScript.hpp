@@ -171,7 +171,7 @@ class EventScript {
         s32 parseNumArg();
         s32 parseMessageNumArg();
         void parseStrArg(char* out);
-        void fn_80062EE8();
+        void executeActorCmd();
 
         EventScript();
         

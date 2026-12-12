@@ -8,6 +8,7 @@ enum PlayerInteractionType {
     /* 0x04 */ INTERACTION_STOP = 0x4,
     /* 0x05 */ INTERACTION_FREE = 0x5,
     /* 0x06 */ INTERACTION_EVENT_PLAYER_STOP = 0x6,
+    /* 0x07 */ INTERACTION_LOOK_AT = 0x7,
 
     /* 0x0B */ INTERACTION_SET_FORCE_MOVE = 0x0B,
 
@@ -49,7 +50,7 @@ public:
     /* 0x020 */ s32 _20;
     /* 0x024 */ s32 _24;
     /* 0x028 */ s32 mStopFrames;
-    /* 0x02C */ s32 _2C;
+    /* 0x02C */ JGeometry::TVec3f* mLookAtTarget;
     /* 0x030 */ s32 _30;
     /* 0x034 */ s32 _34;
     /* 0x038 */ s32 _38;

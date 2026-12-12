@@ -12,6 +12,13 @@ class MoveObj {
 public:
     enum Flags {
         FLAG_STOP_MOVEMENT = 0x10,
+        FLAG_INACTIVE = 0x40,
+        FLAG_NO_COLLISION = 0x80,
+        FLAG_NO_MASK_SHADOW = 0x400,
+        FLAG_NO_SHADOW = 0x800,
+
+        FLAG_NO_BODY = 0x4000,
+
         FLAG_C400 = 0xC400,
         FLAG_80000 = 0x80000,
     };
@@ -21,7 +28,10 @@ public:
     /* 0x08 */ virtual ~MoveObj();
     /* 0x0C */ virtual void setRotation(u16 x, u16 y, u16 z);
 
+    void fn_80067ACC(s32, s32);
+
     // Defined in the EnManager TU, but exist in this class based on the split, I think.
+    // TODO These definitely dont belong here, maybe some helper UTIL somewhere else for MoveObj?
     MoveObj* fn_800E7414(u32 id);
     MoveObj* fn_800E7510(MoveObj*);
     void fn_800E760C();
@@ -29,9 +39,8 @@ public:
     bool fn_800E7650();
 
 
-
     inline s32 get_38() const { return _38; }
-    inline s32 get_3C() const { return _3C; }
+    inline s32 getActorType() const { return mActorType; }
 
     bool checkFlag(u32 flag) { return !!(mFlags & flag); }
     void setFlagOn(u32 flag) { mFlags |= flag; }
@@ -39,6 +48,7 @@ public:
 
     inline u32 get_B4() const { return _B4; }
     inline const JGeometry::TVec3f& getPosition() { return mPosition; }
+    inline void setPos(JGeometry::TVec3f pos) { setPosition(pos.x, pos.y, pos.z); }
     inline const JGeometry::TVec3f& getVelocity() { return mVelocity; }
     inline u8 getAlpha1() { return mAlpha1; }
     inline void setTargetRotY(u16 angle) { mTargetRotY = angle; }
@@ -68,7 +78,7 @@ public:
     void fn_80068238(s32);
     bool fn_800681E8(const char*); // ACT out the provided animation
 protected:
-    u16 fn_80067D3C(u16);
+    u16 checkFlags(u16 flags);
     void fn_80067F84();
     void fn_80068268(s32, JGeometry::TVec3f&);
     void fn_800682DC(s16);
@@ -77,12 +87,12 @@ protected:
 public:
     /* 0x004 */ S3DModel* mModel;
     /* 0x008 */ u8 _8[0x30];
-    /* 0x038 */ s32 _38;
-    /* 0x03C */ s32 _3C;
+    /* 0x038 */ s32 _38; // Some sort of IDX
+    /* 0x03C */ s32 mActorType; // TODO look at ActorData again after updating this class
     /* 0x040 */ u32 mFlags;
     /* 0x044 */ JGeometry::TVec3f mPosition;
     /* 0x050 */ JGeometry::TVec3f mPrevPosition;
-    /* 0x05c */ JGeometry::TVec3f _5C;
+    /* 0x05C */ JGeometry::TVec3f mBasePathPosition;
     /* 0x068 */ f32 mSpeed;
     /* 0x06C */ JGeometry::TVec3f mVelocity;
     /* 0x078 */ JGeometry::TVec3f mNormalizedVelocity;
@@ -118,10 +128,10 @@ public:
     /* 0x0E8 */ u8 _E8;
     /* 0x0EC */ u32 _EC;
     /* 0x0F0 */ u32 _F0;
-    /* 0x0F4 */ u32 _F4;
+    /* 0x0F4 */ void* mPath;
     /* 0x0F8 */ s16 _F8;
     /* 0x0FA */ s16 _FA;
-    /* 0x0FC */ u8 _FC;
+    /* 0x0FC */ s16 mHP;
     /* 0x100 */ JGeometry::TVec3f _100;
     /* 0x10C */ JGeometry::TVec3f _10C;
     /* 0x118 */ u8 _118[0x53C - 0x118];

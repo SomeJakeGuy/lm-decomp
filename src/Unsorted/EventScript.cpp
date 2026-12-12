@@ -17,6 +17,7 @@
 #include "System/Scenes/SelectScene.hpp"
 #include "System/ScreenTransitionCtrl.hpp"
 #include "Unsorted/800627D0.hpp"
+#include "Unsorted/ActorData.hpp"
 #include "Unsorted/Character.hpp"
 #include "Unsorted/Event.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
@@ -39,6 +40,9 @@ enemies_float_data()
 static u8 sUnusedScriptBuffer[0x1000];
 EventScript gEventScript;
 PlayerInteractionInfo sPlayerReaction;
+
+Character* sVacuumHead;
+Character* sVacuumBody;
 
 static const GXColor sThunder1 = {0xBF, 0xFF, 0xFF, 0xFF};
 static const GXColor sThunder2 = {0x1F, 0x3F, 0xFF, 0x3F};
@@ -432,6 +436,145 @@ void EventScript::parseStrArg(char* out) {
     return readStrArg(out);
 }
 
+void EventScript::executeActorCmd() {
+    char name[20];
+    readStrArg(name);
+    Character* chr = getCharacterByCodeName(name);
+    EventScript::EventCommand cmd = readCommand();
+    if (chr == nullptr) {
+        return;
+    }
+
+    switch (cmd) {
+        case EVENT_CMD_ACT: {
+            readStrArg(mJumpLabel);
+             chr->fn_800681E8(mJumpLabel);
+             break;
+        }
+        case EVENT_CMD_LOOK: {
+            readStrArg(name);
+            JGeometry::TVec3f* targetPos = &getCharacterByCodeName(name)->mPosition;
+            JGeometry::TVec3f diff;
+            diff.sub(*targetPos, chr->mPosition);
+            chr->mTargetRotY = atan2BAM(diff.z, diff.x);
+            if (chr->mActorType == 0) {
+                sPlayerReaction.mLookAtTarget = targetPos;
+                sendPlayerInteraction(0, INTERACTION_LOOK_AT, &sPlayerReaction);
+            }
+            break;
+        }
+        case EVENT_CMD_PATH: {
+            readStrArg(name);
+            void* path = fn_801879EC(ActorData::getGroupID(chr->mActorType), name);
+            chr->_F0 = 0.0f;
+            chr->mPath = path;
+            chr->mBasePathPosition = chr->mPosition;
+            break;
+        }
+        case EVENT_CMD_DISPOFF: {
+            chr->mFlags |= 0xC000;
+            break;
+        }
+        case EVENT_CMD_DISPON: {
+            chr->mFlags &= ~0xC000;
+            break;
+        }
+        case EVENT_CMD_STOP: {
+            chr->mFlags |= MoveObj::FLAG_STOP_MOVEMENT;
+            break;
+        }
+        case EVENT_CMD_FREE: {
+            chr->mFlags &= ~MoveObj::FLAG_STOP_MOVEMENT;
+            break;
+        }
+        case EVENT_CMD_ACTIVE: {
+            chr->mFlags &= ~MoveObj::FLAG_INACTIVE;
+            fn_80097F00(chr);
+            fn_800BF66C();
+            break;
+        }
+        case EVENT_CMD_COLON: {
+            chr->mFlags &= ~MoveObj::FLAG_NO_COLLISION;
+            break;
+        }
+        case EVENT_CMD_COLOFF: {
+            chr->mFlags |= MoveObj::FLAG_NO_COLLISION;
+            break;
+        }
+        case EVENT_CMD_ALPHA: {
+            chr->mAlpha2 = parseNumArg();
+            break;
+        }
+        case EVENT_CMD_ALPHAF: {
+            chr->mAlpha2 = chr->mAlpha1 = parseNumArg();
+            break;
+        }
+        case EVENT_CMD_SHADOWON: {
+            chr->mFlags &= ~MoveObj::FLAG_NO_SHADOW;
+            break;
+        }
+        case EVENT_CMD_SHADOWOFF: {
+            chr->mFlags |= MoveObj::FLAG_NO_SHADOW;
+            break;
+        }
+        case EVENT_CMD_MASKON: {
+            chr->mFlags &= ~MoveObj::FLAG_NO_MASK_SHADOW;
+            break;
+        }
+        case EVENT_CMD_MASKOFF: {
+            chr->mFlags |= MoveObj::FLAG_NO_MASK_SHADOW;
+            break;
+        }
+        case EVENT_CMD_BODYON: {
+            chr->mFlags &= ~MoveObj::FLAG_NO_BODY;
+            break;
+        }
+        case EVENT_CMD_BODYOFF: {
+            chr->mFlags |= MoveObj::FLAG_NO_BODY;
+            break;
+        }
+        case EVENT_CMD_POS: {
+            JGeometry::TVec3f pos;
+            pos.x = readNumArg();
+            pos.y = readNumArg();
+            pos.z = readNumArg();
+            chr->setPos(pos);
+            break;
+        }
+        case EVENT_CMD_SETCLEANER: {
+            readStrArg(name);
+            sVacuumHead = getCharacterByCodeName(name);
+            readStrArg(name);
+            sVacuumBody = getCharacterByCodeName(name);
+            // nullptr here is actually some 804D8BF0 value, but needs more decomp
+            fn_800AB250(nullptr, chr, sVacuumHead, sVacuumBody);
+            chr->fn_80067ACC(0, 2);
+            break;
+        }
+        case EVENT_CMD_BEAM: {
+            // Needs more decomp for some 804D8BF0 value
+            break;
+        }
+        case EVENT_CMD_BEAMCUT: {
+            // Needs more decomp for some 804D8BF0 value
+            break;
+        }
+        case EVENT_CMD_SE: {
+            u16 se = readNumArg();
+            fn_8018A358(&chr->mPosition, se);
+            break;
+        }
+        case EVENT_CMD_HP: {
+            chr->mHP = parseNumArg();
+            break;
+        }
+        case EVENT_CMD_KILL: {
+            fn_800E97B0(chr->_38);
+            break;
+        }
+    }
+}
+
 EventScript::EventScript() {
     mCurrentWindow = 0;
     mState = EVENT_STATE_IDLE;
@@ -540,7 +683,7 @@ s32 EventScript::execute() {
     BOOL keepRunning = FALSE;
     JGeometry::TVec3f pos;
     char genName[16];
-    u16 temp2;
+    u16 angle;
     char effectName[32];
     char effectArg[32];
 
@@ -649,7 +792,7 @@ s32 EventScript::execute() {
                 break;
             }
             case EVENT_CMD_ACTOR: {
-                fn_80062EE8();
+                executeActorCmd();
                 break;
             }
             case EVENT_CMD_SE: {
@@ -705,12 +848,10 @@ s32 EventScript::execute() {
             }
             case EVENT_CMD_WARPMOVE: {
                 ScreenTransitionCtrl::requestTransition();
-                fn_800E95C0(readNumArg(), &pos, &temp2);
+                fn_800E95C0(readNumArg(), &pos, &angle);
                 getPlayer(0)->fn_80068238(0);
-                getPlayer(0)->setPosition(pos.x, pos.y, pos.z);
-                Player* player = getPlayer(0);
-                player->_88 = temp2;
-                player->_8A = temp2;
+                getPlayer(0)->setPos(pos);
+                getPlayer(0)->setTargetRotY(angle);
                 mState = EVENT_STATE_WARP;
                 break;
             }
@@ -872,7 +1013,7 @@ s32 EventScript::execute() {
                 JGeometry::TVec3f targetPos;
                 char name[20];
                 readStrArg(name);
-                Character* target = fn_800E97DC(name);
+                Character* target = getCharacterByCodeName(name);
                 targetPos = target->getPosition();
                 // Needs Further decompilation fn_800AD39C(0);
                 fn_80024774(targetPos, 0);
@@ -882,7 +1023,7 @@ s32 EventScript::execute() {
                 JGeometry::TVec3f targetPos;
                 char name[20];
                 readStrArg(name);
-                Character* target = fn_800E97DC(name);
+                Character* target = getCharacterByCodeName(name);
                 targetPos = target->getPosition();
                 // Needs Further decompilation fn_800AD39C(0);
                 fn_80024774(targetPos, 0);

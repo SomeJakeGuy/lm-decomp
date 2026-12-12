@@ -61,8 +61,8 @@ s32 fn_800E96E8(JGeometry::TVec3f*, JGeometry::TVec3f*);
 s32 fn_800E971C(JGeometry::TVec3f*, JGeometry::TVec3f*);
 Player* getPlayer(s32);
 s32 fn_800E977C(s32, s32);
-void fn_800E97B0(s32);
-Character* fn_800E97DC(char*); // Gets something from ToolData by CodeName
+void fn_800E97B0(s32); // Kill some character or something like that
+Character* getCharacterByCodeName(char*); // Gets something from ToolData by CodeName
 void fn_800E98E0(unkEnManager1Wrapper*);
 // Could be named like sendJMPMessage
 bool fn_800E9914(const char* pCodeName, char* pMessage); //Probably some sort of static function

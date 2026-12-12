@@ -32,18 +32,18 @@ void MoveObj::setVelocity(const JGeometry::TVec3f& rVelocity) {
 
 void MoveObj::setPosition(f32 x, f32 y, f32 z) {
     mPosition.set(x, y, z);
-    _5C = mPosition;
-    mPrevPosition = _5C;
+    mBasePathPosition = mPosition;
+    mPrevPosition = mBasePathPosition;
 
     _B4 = fn_80017ADC(mPosition, 0);
 }
 
-u16 MoveObj::fn_80067D3C(u16 val) {
-    return ActorData::checkFlags(get_3C(), val);
+u16 MoveObj::checkFlags(u16 flags) {
+    return ActorData::checkFlags(getActorType(), flags);
 }
 
 bool MoveObj::fn_800681E8(const char* pName) {
-    s32 index = fn_8006A4E8(get_3C(), pName);
+    s32 index = fn_8006A4E8(getActorType(), pName);
 
     if (index == -1) {
         return false;

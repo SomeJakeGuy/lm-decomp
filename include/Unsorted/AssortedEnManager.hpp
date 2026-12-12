@@ -1,8 +1,10 @@
 #ifndef ASSORTED_EN_MANAGER_HPP
 #define ASSORTED_EN_MANAGER_HPP
 
-#include "JSystem/JUtility/JUTColor.hpp"
+#include <JSystem/JUtility/JUTColor.hpp>
 #include <JSystem/JGeometry/JGVec3.hpp>
+
+class Character;
 
 void* fn_800AD3C0();
 void* fn_800AD39C(long); //Probably a player object, unsure
@@ -16,6 +18,7 @@ void fn_800F3F9C();
 void fn_800F3D2C();
 u32 fn_80017ADC(JGeometry::TVec3f, int);
 u32 fn_80187920(u32); // Probably not a u32 return, much more complex, but probably some JAudio stuff
+void* fn_801879EC(u32, char*);
 void fn_80121C38();
 void fn_80122654();
 void fn_80121CD0();
@@ -68,6 +71,10 @@ void fn_8002097C(s32);
 void fn_800209EC(s32);
 void fn_800203D4(void*, f32);
 void fn_800378D0(s32);
+void fn_80097F00(Character*);
+void fn_800BF66C();
+void fn_800AB250(void*, Character*, Character*, Character*); // Attaches the Poltergust to the arg1/actor
+void fn_8018A358(JGeometry::TVec3f*, u16); // Maybe play sound effect at position?
 
 extern s32 lbl_804D07C8;
 extern u32 lbl_804D8178;

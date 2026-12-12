@@ -1,4 +1,5 @@
 #include "Unsorted/PlayerInteraction.hpp"
+#include "Unsorted/Character.hpp"
 #include "Unsorted/Player.hpp"
 #include "System/MathUtils.hpp"
 #include "types.h"
@@ -7,7 +8,7 @@ Player* fn_800AC164(s32 playerID);
 
 PlayerInteractionInfo::PlayerInteractionInfo()
     : _0(10), _4(0), _8(-1), _C(0), _10(0), mSenderID(-1), _18(10), _1C(false), _20(3), _24(0), 
-      mStopFrames(5), _2C(0), _30(-1), _34(0), _38(-1), mForceMoveDest(nullptr), mForceMoveFrames(0),
+      mStopFrames(5), mLookAtTarget(nullptr), _30(-1), _34(0), _38(-1), mForceMoveDest(nullptr), mForceMoveFrames(0),
       _44(0), mHealth(100), mMaxHealth(100), _50(0), _54(1.0f), _58(1), _5C(0), _60(0), _64(0), 
       _68(0), _6C(-1), _70(0), _74(10), _78(0), _7C(0), _80(0), _84(0), _8C(0), _90(0), _94(0), 
       _98(0), _9C(10), _A0(5), _A4(0), _A8(0), _AC(0), _B0(10), _B4(CONVERT_VEC_REF(gZeroVec)),
@@ -20,7 +21,7 @@ JGeometry::TVec3f* getInteractionTargetPos(JGeometry::TVec3f* pDefaultTargetPos,
     JGeometry::TVec3f* ret = nullptr;
 
     if (senderID >= 0) {
-        ret = &fn_80069130(senderID)->mPosition;
+        ret = &Character::getCharacter(senderID)->mPosition;
     } else if (pDefaultTargetPos != nullptr) {
         ret = pDefaultTargetPos;
     }
