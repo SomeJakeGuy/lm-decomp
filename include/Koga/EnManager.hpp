@@ -62,9 +62,9 @@ namespace Koga {
         void fn_800E4800(char*); // Could also be some buffer/array
         static BOOL fn_800E4A04(u32);
 
-        /* 0x0C */ virtual BOOL vt_0C(ToolDataRef*); // Something with ItemInfo/OpenDoorNo, could be spawning an enemy?
-        /* 0x10 */ virtual BOOL vt_10(ToolDataRef*); // My guess is the opposite, despawning?
-        /* 0x14 */ virtual BOOL vt_14(ToolDataRef*, char*); // Something with Luigi name and setting enemy strategy state?
+        /* 0x0C */ virtual bool vt_0C(ToolDataRef* pRef); // Something with ItemInfo/OpenDoorNo, could be spawning an enemy?
+        /* 0x10 */ virtual bool vt_10(ToolDataRef* pRef); // My guess is the opposite, despawning?
+        /* 0x14 */ virtual bool vt_14(ToolDataRef* pRef, char* pMessage); // Something with Luigi name and setting enemy strategy state?
 
         void fn_800E52BC(ToolData*);
         u32 findLuigiAppearIndex(ToolData*, u32);

@@ -185,7 +185,8 @@ class ToolDataRef {
             return pRef->isValid() && strcmp(strToCmp, "nothing") != 0;
         }
 
-    public:
+        inline ToolDataRef* getPtr() { return this; }
+
         /* 0x0 */ Koga::ToolData* mToolData;
         /* 0x4 */ s32 mEntryIndex;
 };
