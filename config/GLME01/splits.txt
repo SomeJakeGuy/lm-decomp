@@ -238,13 +238,18 @@ System/GameArchives.cpp:
 	.sbss       start:0x804D8738 end:0x804D8740
 
 Unsorted/MoveObj.cpp:
-	.text       start:0x800677D0 end:0x80068DC8
+	.text       start:0x800677D0 end:0x80068EF8
+	.rodata		start:0x8020C1D8 end:0x8020C1E8
 	.data       start:0x8033B118 end:0x8033B178
 	.sdata      start:0x804D0868 end:0x804D0880
+	.sdata2		start:0x804DA6C8 end:0x804DA6E8
 
 Unsorted/Character.cpp:
-	.text       start:0x80069628 end:0x8006A354
+	.text       start:0x80068EF8 end:0x8006A354
 	.data       start:0x8033B178 end:0x8033B218
+	.sdata		start:0x804D0880 end:0x804D08A8
+	.sbss		start:0x804D8750 end:0x804D8758
+	.sdata2		start:0x804DA6E8 end:0x804DA720
 
 Unsorted/ActorData.cpp:
 	.text       start:0x8006A354 end:0x8006A3EC
