@@ -1077,11 +1077,11 @@ s32 EventScript::execute() {
                 break;
             }
             case EVENT_CMD_URALUIGI: {
-                SelectScene::lbl_804D80C0 = TRUE;
+                SelectScene::gIsHiddenMansion = TRUE;
                 break;
             }
             case EVENT_CMD_OMOTELUIGI: {
-                SelectScene::lbl_804D80C0 = FALSE;
+                SelectScene::gIsHiddenMansion = FALSE;
                 break;
             }
             case EVENT_CMD_END: {

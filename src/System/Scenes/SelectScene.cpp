@@ -6,6 +6,7 @@
 
 #include "Unsorted/GBHClock.hpp"
 #include "Unsorted/EventScript.hpp"
+#include "dolphin/types.h"
 
 namespace SelectScene {
     static void fn_8000B978();
@@ -22,6 +23,8 @@ namespace SelectScene {
         draw, 
         destroy
     };
+
+    BOOL gIsHiddenMansion;
 
     void fn_8000B8D8(MainGameSceneHelper* param_1) {
         param_1->mRequestPending = FALSE;
@@ -60,7 +63,7 @@ namespace SelectScene {
     }
 
     void init() {
-        lbl_804D80C0 = 0;
+        gIsHiddenMansion = FALSE;
         EventScript::reset();
         fn_800739A4(0);
         fn_800735FC();
