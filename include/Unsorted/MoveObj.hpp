@@ -19,7 +19,7 @@ public:
     MoveObj();
 
     /* 0x08 */ virtual ~MoveObj();
-    /* 0x0C */ virtual void vt_0C(u16, u16, u16);
+    /* 0x0C */ virtual void setRotation(u16 x, u16 y, u16 z);
 
     // Defined in the EnManager TU, but exist in this class based on the split, I think.
     MoveObj* fn_800E7414(u32 id);
@@ -41,9 +41,10 @@ public:
     inline const JGeometry::TVec3f& getPosition() { return mPosition; }
     inline const JGeometry::TVec3f& getVelocity() { return mVelocity; }
     inline u8 getAlpha1() { return mAlpha1; }
-    inline void set_8A(u16 angle) { _8A = angle; }
-    inline void set_84And86(u16 angle) { _86 = _84 = angle; }
-    inline void set_8CAnd8E(u16 angle) { _8E = _8C = angle; }
+    inline void setTargetRotY(u16 angle) { mTargetRotY = angle; }
+    inline void setRotY(u16 angle) { mTargetRotY = mRotY = angle; }
+    inline void setRotX(u16 angle) { mTargetRotX = mRotX = angle; }
+    inline void setRotZ(u16 angle) { mTargetRotZ = mRotZ = angle; }
 
     inline void setInvisible() {
         mAlpha1 = 0;
@@ -65,10 +66,10 @@ public:
     void setVelocity(const JGeometry::TVec3f& rVelocity);
     void setPosition(f32 x, f32 y, f32 z); //This may be protected but TU 800E9568 calls it, may need to do something different.
     void fn_80068238(s32);
+    bool fn_800681E8(const char*); // ACT out the provided animation
 protected:
     u16 fn_80067D3C(u16);
     void fn_80067F84();
-    bool fn_800681E8(const char*);
     void fn_80068268(s32, JGeometry::TVec3f&);
     void fn_800682DC(s16);
     void fn_800685B0();
@@ -85,12 +86,12 @@ public:
     /* 0x068 */ f32 mSpeed;
     /* 0x06C */ JGeometry::TVec3f mVelocity;
     /* 0x078 */ JGeometry::TVec3f mNormalizedVelocity;
-    /* 0x084 */ u16 _84;
-    /* 0x086 */ u16 _86;
-    /* 0x088 */ u16 _88;
-    /* 0x08A */ u16 _8A;
-    /* 0x08C */ u16 _8C;
-    /* 0x08E */ u16 _8E;
+    /* 0x084 */ u16 mRotX;
+    /* 0x086 */ u16 mTargetRotX;
+    /* 0x088 */ u16 mRotY;
+    /* 0x08A */ u16 mTargetRotY;
+    /* 0x08C */ u16 mRotZ;
+    /* 0x08E */ u16 mTargetRotZ;
 
     /* 0x090 */ JGeometry::TVec3f mScale;
     /* 0x09C */ u8 _9C[0xB0 - 0x9C];
