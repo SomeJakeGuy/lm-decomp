@@ -60,7 +60,7 @@ EnemyParam::EnemyParam() :
 namespace Koga {
     EnTypesManager::EnTypesManager() {
         mEnParams = nullptr;
-        mEnParams = new EnemyParam[ACTOR_DATA_COUNT];
+        mEnParams = new EnemyParam[ACTOR_COUNT];
     }
 
     EnTypesManager::~EnTypesManager() {
@@ -93,7 +93,7 @@ namespace Koga {
     s32 EnTypesManager::getActorIndex(const char* pName) {
         u32 nameHash = hashStringSeperate(pName);
 
-        for (u32 i = 0; i < ACTOR_DATA_COUNT; i++) {
+        for (u32 i = 0; i < ACTOR_COUNT; i++) {
             if (nameHash == hashStringSeperate(ActorData::getActorName(i))) {
                 if (strcmp(pName, ActorData::getActorName(i)) == 0) {
                     return i;

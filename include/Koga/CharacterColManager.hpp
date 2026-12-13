@@ -48,7 +48,7 @@ struct unkCharactColStruct5 {
     /* 0x10 */ unkCharactColStruct4* _10;
 
     // TODO These definitely don't belong here, but for now can stay.
-    static unkCharactColStruct5* lbl_8038E118[ACTOR_DATA_COUNT+1];
+    static unkCharactColStruct5* lbl_8038E118[ACTOR_COUNT+1];
     static unkCharactColStruct5* lbl_8038DD00[]; // Indexed by Group IDs from ActorData
 };
 
@@ -74,8 +74,8 @@ public:
     CharacterColManager();
     /* 0x08 */ virtual ~CharacterColManager();
     inline CharacterColElement* begin() { return &_4[0]; }
-    inline CharacterColElement* last() { return &_4[ACTOR_DATA_COUNT - 1]; }
-    inline CharacterColElement* end() { return &_4[ACTOR_DATA_COUNT]; }
+    inline CharacterColElement* last() { return &_4[ACTOR_COUNT - 1]; }
+    inline CharacterColElement* end() { return &_4[ACTOR_COUNT]; }
 
 public:
     /* 0x04 */ CharacterColElement* _4;

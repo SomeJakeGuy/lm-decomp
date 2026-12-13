@@ -4,7 +4,7 @@
 #include <types.h>
 #include <JSystem/JUtility/JUTColor.hpp>
 
-#define ACTOR_DATA_COUNT 381
+#define ACTOR_COUNT 381
 
 // This could actually be just CharacterData instead and actually be apart of Character.cpp? Unsure.
 class ActorData {
