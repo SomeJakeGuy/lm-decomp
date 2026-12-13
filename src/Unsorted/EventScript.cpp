@@ -510,11 +510,11 @@ void EventScript::executeActorCmd() {
             break;
         }
         case EVENT_CMD_SHADOWON: {
-            chr->mFlags &= ~MoveObj::FLAG_NO_SHADOW;
+            chr->mFlags &= ~MoveObj::FLAG_NO_BODY_SHADOW;
             break;
         }
         case EVENT_CMD_SHADOWOFF: {
-            chr->mFlags |= MoveObj::FLAG_NO_SHADOW;
+            chr->mFlags |= MoveObj::FLAG_NO_BODY_SHADOW;
             break;
         }
         case EVENT_CMD_MASKON: {

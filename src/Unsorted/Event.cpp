@@ -1,6 +1,7 @@
 #include <JSystem/JKernel/JKRMemArchive.hpp>
 
 #include "Unsorted/Event.hpp"
+#include "Unsorted/MoveObj.hpp"
 #include "Unsorted/Player.hpp"
 #include "System/Scenes/SceneManager.hpp"
 #include "Unsorted/MapInfo.hpp"
@@ -847,7 +848,7 @@ void Event::fn_8002CB28() {
     EventScript::fn_80065DA4();
     if (EventScript::fn_80066D74() == 0) {
         Player* pPlayer = getPlayer(0);
-        pPlayer->mFlags &= ~0xC00;
+        pPlayer->mFlags &= ~MoveObj::FLAG_NO_SHADOW;
     }
 
     EventScript::setFlagOff(94);

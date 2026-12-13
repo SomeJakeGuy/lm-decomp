@@ -15,12 +15,14 @@ public:
         FLAG_INACTIVE = 0x40,
         FLAG_NO_COLLISION = 0x80,
         FLAG_NO_MASK_SHADOW = 0x400,
-        FLAG_NO_SHADOW = 0x800,
+        FLAG_NO_BODY_SHADOW = 0x800,
 
         FLAG_NO_BODY = 0x4000,
 
         FLAG_C400 = 0xC400,
         FLAG_80000 = 0x80000,
+
+        FLAG_NO_SHADOW = FLAG_NO_MASK_SHADOW | FLAG_NO_BODY_SHADOW,
     };
 
     MoveObj();
