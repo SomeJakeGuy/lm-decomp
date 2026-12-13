@@ -76,10 +76,10 @@ void MoveObj::fn_80068268(s32 val, JGeometry::TVec3<f32>& rVec) {
 }
 
 void MoveObj::setRotation(u16 x, u16 y, u16 z) {
-    mRotX = x;
     mTargetRotX = x;
-    mRotY = y;
+    mRotX = x;
     mTargetRotY = y;
-    mRotZ = z;
+    mRotY = y;
     mTargetRotZ = z;
+    mRotZ = z;
 }
