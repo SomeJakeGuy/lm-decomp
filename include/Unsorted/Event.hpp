@@ -58,22 +58,6 @@ class Event {
         static void updateAll();
         static void destroy();
 
-        // Requires more decompiled from unkEnManager1Wrapper
-        static s32 fn_8002C198(s32);
-        // Some math functions? Didnt check return type/args
-        // Assuming its static because its sitting between other static funcs
-        static void fn_8002C250();
-        static void fn_8002C364();
-        static void fn_8002C590();
-        static void fn_8002C690();
-        static void fn_8002C798();
-        static void fn_8002C8B4();
-        static s32 fn_8002C9E0();
-        static void fn_8002C9E8();
-        static void fn_8002CA34();
-        static s32 fn_8002CB20();
-        static void fn_8002CB28();
-
         inline Vec getPosition() { return mPos; }
     
         /* 0x00 */ u32 mFlags;
@@ -100,6 +84,11 @@ class Event {
     
     private:
         static void onEventArchiveLoad(void*, DiscFileInfo*);
+
+        // Requires more decompiled from unkEnManager1Wrapper
+        static s32 fn_8002C198(s32);
+        // Some math functions? Didnt check return type/args
+        // Assuming its static because its sitting between other static funcs
         static s8 fn_8002C250(Event*);
         static s8 fn_8002C364(Event*);
         static s8 fn_8002C590(Event*);
@@ -110,6 +99,7 @@ class Event {
         static s8 fn_8002C9E8(Event*);
         static s8 fn_8002CA34(Event*);
         static s8 fn_8002CB20(Event*);
+        static s8 fn_8002CB28(Event*);
 };
 
 extern Event* gEvents; // Array of all events
