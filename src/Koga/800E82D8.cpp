@@ -58,7 +58,7 @@ s32 fn_800E8438(EnThought* param_1) {
         return itemNum;
     }
 
-    return Koga::EnTypesManager::getEnemyNormalItemTblId(param_1->getCharacter()->_3C);
+    return Koga::EnTypesManager::getEnemyNormalItemTblId(param_1->getCharacter()->getActorType());
 }
 
 

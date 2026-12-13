@@ -84,7 +84,7 @@ Character* fn_800E97DC(char* param_1) {
 
         if (mRef.isValid() && !mRef.getToolData()->getValue(mRef.getEntryIndex(), "CodeName", &codeName)) {
                 Character* pChar = currElm->getCharacter();
-                temp2 = Koga::EnTypesManager::fn_800DAAF8(pChar->get_3C());
+                temp2 = Koga::EnTypesManager::fn_800DAAF8(pChar->getActorType());
         }
 
         if (strcmp(temp2, param_1) == 0) {
@@ -123,7 +123,7 @@ s32 fn_800E9974(const char* param_1) {
 // https://decomp.me/scratch/EmrGG
 void unkEnManager1::fn_800E9A0C(EnThought* pParam_1) {
     _0 = pParam_1;
-    _8 = Koga::EnTypesManager::fn_800DAC84(pParam_1->getCharacter()->get_3C());
+    _8 = Koga::EnTypesManager::fn_800DAC84(pParam_1->getCharacter()->getActorType());
     mState = CHARSTATE_2;
     _C = 0;
 }

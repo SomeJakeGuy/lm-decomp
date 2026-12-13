@@ -43,7 +43,7 @@ namespace Koga {
         for (int i = 0; i < maxPoint; i++) {
             _E08[i].fn_800E616C(&_E08[i].mPosition);
         }
-        fn_80068EF8();
+        Character::fn_80068EF8();
 
         unkEnManager1* currElm = &_4[0];
         for (int j = 0; j < maxPoint; currElm++, j++) {

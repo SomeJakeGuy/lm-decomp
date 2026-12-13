@@ -23,7 +23,7 @@ public:
     static s32 characterInit(void*, void*);
     static Character* getCharacter(s32 idx);
 
-    void fn_80068EF8();
+    static void fn_80068EF8();
     void fn_80069058();
     void fn_80069A70();
     void fn_8006A084();

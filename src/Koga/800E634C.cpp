@@ -36,7 +36,7 @@ bool fn_800E6ED0(EnThought* pThought) {
     JGeometry::TVec3f vec(temp._C);
 
     pThought->getCharacter()->setPosition(vec.x, vec.y, vec.z);
-    pThought->getCharacter()->vt_0C(temp._0, temp._2, temp._4);
+    pThought->getCharacter()->setRotation(temp._0, temp._2, temp._4);
 
     return true;
 }

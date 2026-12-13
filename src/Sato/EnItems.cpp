@@ -213,7 +213,7 @@ bool EnItem::EnItem_fn_800D00B4() { return false; }
 
 void EnItem::fn_800D01EC() {
     PlayerInteractionInfo interactionInfo;
-    interactionInfo._78 = getZako()->getCharacter()->get_3C();
+    interactionInfo._78 = getZako()->getCharacter()->getActorType();
     sendPlayerInteraction(0, INTERACTION_ITEM_GET, &interactionInfo);
 }
 
@@ -366,7 +366,7 @@ void EnKey::EnItem_fn_800D00B0() {
 bool EnKey::EnFiniteItem_fn_800D1318() { return true; }
 
 void EnMarioItem::initItemParams() {
-    const char* name = Koga::EnTypesManager::fn_800DAAF8(getZako()->getCharacter()->get_3C());
+    const char* name = Koga::EnTypesManager::fn_800DAAF8(getZako()->getCharacter()->getActorType());
     char paramFilename[128];
     snprintf(paramFilename, 128, "/param/th/EnItem_%s.prm", name);
     mItemParams.load(paramFilename, getGameArc());
@@ -456,8 +456,8 @@ void EnFiniteItem::fn_800D11AC(EnZako* pZako) {
     if (fn_800D13D4()) {
         fn_80143174(pZako, 0.0f, 25.0f);
         getZako()->getCharacter()->setScale(1.0f, 1.0f, 1.0f);
-        getZako()->getCharacter()->set_84And86(0);
-        getZako()->getCharacter()->set_8CAnd8E(0);
+        getZako()->getCharacter()->setRotX(0);
+        getZako()->getCharacter()->setRotZ(0);
     }
 
     if (EnFiniteItem_fn_800D1318() || _90) return;
