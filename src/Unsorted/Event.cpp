@@ -1,4 +1,5 @@
 #include <JSystem/JKernel/JKRMemArchive.hpp>
+#include <stdio.h>
 
 #include "Unsorted/Event.hpp"
 #include "Unsorted/MoveObj.hpp"
@@ -11,8 +12,8 @@
 #include "System/Scenes/SceneFunctionCalls.hpp"
 #include "Unsorted/EventScript.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
+#include "Unsorted/PlayerInteraction.hpp"
 #include "macros.h"
-#include <stdio.h>
 
 dummy_float_data()
 enemies_float_data()
@@ -25,7 +26,7 @@ static Event* sCurrentEvent;
 s8 gEventFlags[MAX_EVENTS];
 
 static u8 sEventNoInterrupt;
-static u8 lbl_804D837D;
+static u8 sEventDebugStop;
 
 // Per-Event Functions Declarations
 static void fn_8002CB84();
@@ -477,12 +478,12 @@ Event::Event() {
     mArchiveBuffer = nullptr;
 }
 
-void Event::fn_8002B534(EventInfo* pEventInfo) {
+void Event::updateData(EventInfo* pEventInfo) {
     mLoad = pEventInfo->mLoad;
     mTriggerFlag = pEventInfo->mFlag;
     mDisappearFlag = pEventInfo->mDisappearFlag;
-    mStartTime = pEventInfo->mStartTime;
-    mEndTime = pEventInfo->mEndTime;
+    mStartTime = static_cast<s16>(pEventInfo->mStartTime);
+    mEndTime = static_cast<s16>(pEventInfo->mEndTime);
     mCharacterIdx = pEventInfo->mCharacterIdx;
     mParameter = pEventInfo->mParameter;
 
@@ -508,17 +509,17 @@ void Event::fn_8002B534(EventInfo* pEventInfo) {
         mFlags |= EVENT_FREEZE_PLAYER;
     }
 
-    if (!(mFlags & 0xC0) && mTriggerFlag == 0) {
+    if (!(mFlags & EVENT_NOT_ENABLED) && mTriggerFlag == 0) {
         gEventFlags[mNum] = 1;
     }
 }
 
-void onEventArchiveLoad(void*, DiscFileInfo* pInfo) {
+void Event::onEventArchiveLoad(void*, DiscFileInfo* pInfo) {
     Event* event = static_cast<Event*>(getDiscFileCallbackArg(pInfo));
     event->mFlags |= Event::EVENT_ARCHIVE_LOADED;
 }
 
-s8 Event::fn_8002B6D4() {
+s8 Event::canStart() {
     FORCE_DONT_INLINE;
     if (mTriggerFlag != 0 && EventScript::checkFlag(mTriggerFlag) == 0) {
         return 0;
@@ -542,29 +543,30 @@ s8 Event::fn_8002B6D4() {
         return 0;
     }
 
-    return _10(this);
+    return mStartCheck(this);
 }
 
-void Event::fn_8002B7BC() {
+void Event::update() {
     if (mFlags & EVENT_DISABLED) {
         return;
     }
 
-    if (!(mFlags & 0x9) && lbl_804D837D == 0 && 
-        fn_8002B6D4() == 1 && checkEventTime(0) == 1) {
+    if (!(mFlags & EVENT_START_BLOCKED) && sEventDebugStop == 0 && 
+        canStart() == 1 && checkEventTime(0) == 1) {
             if (mFlags & EVENT_FREEZE_PLAYER) {
-                void* temp = fn_800AD3C0();
-                fn_800AD54C(0, 6, temp);
+                PlayerInteractionInfo sPlayer;
+                sPlayer.mStopFrames = 30;
+                sendPlayerInteraction(0, INTERACTION_EVENT_PLAYER_STOP, &sPlayer);
             }
 
             if (mFlags & EVENT_NO_INTERRUPT) {
                 sEventNoInterrupt++;
             }
 
-            mFlags |= 0x1; 
-            _3C = 0;
+            mFlags |= EVENT_RUNNING; 
+            mFrameCount = 0;
 
-            char* eventPath;
+            char eventPath[128];
             sprintf(eventPath, "/Event/event%02d.szp", mNum);
             mArchiveBuffer = openCompressedArchiveAsync(eventPath, onEventArchiveLoad, nullptr, this);
 
@@ -579,43 +581,44 @@ void Event::fn_8002B7BC() {
             gEventFlags[mNum] = 1;
     }
 
-    if (mFlags & 0x8 && !(mFlags & 0x1)) {
-        if (_18(this) == 1) {
-            mFlags &= ~0x8;
+    if (mFlags & EVENT_NEEDS_RESET && !(mFlags & EVENT_RUNNING)) {
+        if (mResetCheck(this) == 1) {
+            mFlags &= ~EVENT_NEEDS_RESET;
         }
-    } 
+    }
+
     if (!(mFlags & EVENT_ARCHIVE_LOADED)) {
         return;
     }
 
-    if (_3C == 0) {
-        EventFunc temp3 = _1C;
+    if (mFrameCount == 0) {
+        EventFunc startFunc = mOnStart;
         EventScript::loadScript(getCurrentEventArchiveBuffer());
         fn_800F3D2C();
-        temp3();
+        startFunc();
     } else {
-        EventFunc temp4 = _20;
+        EventFunc updateFunc = mOnUpdate;
         fn_800F3F9C();
         if (EventScript::update() != 0) {
-            setFlag2();
+            setScriptDone();
             fn_800F3D2C();
         }
 
-        temp4();
+        updateFunc();
         mFlags |= 0x20;
     }
 
-    _3C++;
+    mFrameCount++;
 
-    if (!(mFlags & 0x2) && _14(this) != 1) {
+    if (!(mFlags & 0x2) && mEndCheck(this) != 1) {
         fn_800AD39C(0);
     }
 
-    fn_8002BA54();
+    end();
 }
 
-void Event::fn_8002BA54() {
-    EventFunc temp = _28;
+void Event::end() {
+    EventFunc endFunc = mOnEnd;
     SceneManager::sSceneChangePending = 0;
     fn_8002456C();
     fn_800F3D2C();
@@ -623,26 +626,26 @@ void Event::fn_8002BA54() {
     EventScript::fn_80065DA4();
     if (EventScript::fn_80066D74() == 0) {
         Player* pPlayer = getPlayer(0);
-        pPlayer->mFlags &= ~0xC00;
+        pPlayer->mFlags &= ~MoveObj::FLAG_NO_SHADOW;
     }
 
     EventScript::setFlagOff(94);
-    temp();
+    endFunc();
 
     if (mArchiveBuffer != nullptr) {
-        _10(this);
+        mArchiveBuffer->unmount();
     }
 
     mArchiveBuffer = 0;
-    mFlags &= ~0x3;
-    mFlags &= ~0x30;
+    mFlags &= ~EVENT_RUN_STATE;
+    mFlags &= ~EVENT_LOAD_STATE;
     gEventFlags[mNum] = 0;
     
-    if (mFlags & EVENT_ARCHIVE_LOADED) {
+    if (mFlags & EVENT_NO_INTERRUPT) {
         sEventNoInterrupt--;
     }
 
-    mFlags |= 0x8;
+    mFlags |= EVENT_NEEDS_RESET;
 
     if (!(mFlags & EVENT_NO_LIMIT)) {
         // Need lbl_803CDEB0 further decomp
@@ -681,50 +684,50 @@ void Event::init(s32 count) {
 }
 
 void Event::add(EventInfo* pEventInfo) {
-    EventCheckFunc pVar1;
-    EventCheckFunc pVar2;
-    EventCheckFunc pVar3;
+    EventCheckFunc startCheck;
+    EventCheckFunc endCheck;
+    EventCheckFunc resetCheck;
 
     switch (pEventInfo->mIfType) {
         case 0:
-            pVar1 = fn_8002C9E0;
-            pVar2 = fn_8002CB20;
-            pVar3 = fn_8002C9E0;
+            startCheck = fn_8002C9E0;
+            endCheck = fn_8002CB20;
+            resetCheck = fn_8002C9E0;
             break;
         case 1:
-            pVar1 = fn_8002C364;
-            pVar2 = fn_8002C9E8;
-            pVar3 = fn_8002C9E0;
+            startCheck = fn_8002C364;
+            endCheck = fn_8002C9E8;
+            resetCheck = fn_8002C9E0;
             break;
         case 2:
-            pVar1 = fn_8002C8B4;
-            pVar2 = fn_8002C9E8;
-            pVar3 = fn_8002C9E8;
+            startCheck = fn_8002C8B4;
+            endCheck = fn_8002C9E8;
+            resetCheck = fn_8002C9E8;
             break;
         case 3:
-            pVar1 = fn_8002C590;
-            pVar2 = fn_8002C9E8;
-            pVar3 = fn_8002C9E8;
+            startCheck = fn_8002C590;
+            endCheck = fn_8002C9E8;
+            resetCheck = fn_8002C9E8;
             break;
         case 4:
-            pVar1 = fn_8002C250;
-            pVar2 = fn_8002C9E8;
-            pVar3 = fn_8002C9E8;
+            startCheck = fn_8002C250;
+            endCheck = fn_8002C9E8;
+            resetCheck = fn_8002C9E8;
             break;
         case 5:
-            pVar1 = fn_8002C690;
-            pVar2 = fn_8002CA34;
-            pVar3 = fn_8002CA34;
+            startCheck = fn_8002C690;
+            endCheck = fn_8002CA34;
+            resetCheck = fn_8002CA34;
             break;
         case 6:
-            pVar1 = fn_8002C798;
-            pVar2 = fn_8002C9E8;
-            pVar3 = fn_8002C9E8;
+            startCheck = fn_8002C798;
+            endCheck = fn_8002C9E8;
+            resetCheck = fn_8002C9E8;
             break;
         default:
-            pVar1 = fn_8002C250;
-            pVar2 = fn_8002C9E8;
-            pVar3 = fn_8002C9E8;
+            startCheck = fn_8002C250;
+            endCheck = fn_8002C9E8;
+            resetCheck = fn_8002C9E8;
             break;
     }
     f32 area = pEventInfo->mArea;
@@ -734,27 +737,27 @@ void Event::add(EventInfo* pEventInfo) {
     
     currEvent->mNum = num;
     currEvent->mPos.set(pos);
-    currEvent->_40 = fn_80017ADC(currEvent->mPos, -1);
-    currEvent->_10 = pVar1;
-    currEvent->_14 = pVar2;
-    currEvent->_18 = pVar3;
+    currEvent->mRoomInfo = fn_80017ADC(currEvent->mPos, -1);
+    currEvent->mStartCheck = startCheck;
+    currEvent->mEndCheck = endCheck;
+    currEvent->mResetCheck = resetCheck;
     currEvent->mArea = area;
-    currEvent->_1C = sEventFuncs[0][num];
-    currEvent->_20 = sEventFuncs[1][num];
-    currEvent->_28 = sEventFuncs[2][num];
+    currEvent->mOnStart = sEventFuncs[0][num];
+    currEvent->mOnUpdate = sEventFuncs[1][num];
+    currEvent->mOnEnd = sEventFuncs[2][num];
 
-    gEvents[sEventCount].fn_8002B534(pEventInfo);
+    gEvents[sEventCount].updateData(pEventInfo);
     sEventCount++;
 }
 
-void Event::fn_8002BF44() {}
+void Event::reset() {}
 
-s32 Event::getMem3C() {
-    return sCurrentEvent->_3C;
+s32 Event::getFrameCount() {
+    return sCurrentEvent->mFrameCount;
 }
 
-void Event::setFlag2() {
-    sCurrentEvent->mFlags |= 0x2;
+void Event::setScriptDone() {
+    sCurrentEvent->mFlags |= EVENT_SCRIPT_DONE;
 }
 
 s16 Event::getCurrentEventNum() {
@@ -773,14 +776,14 @@ JKRMemArchive* Event::getCurrentEventArchiveBuffer() {
     return sCurrentEvent->mArchiveBuffer;
 }
 
-void Event::fn_8002BFBC() {
+void Event::updateAll() {
     for (s16 i = 0; i < sEventCount; i++) {
         sCurrentEvent = &gEvents[i];
-        sCurrentEvent->fn_8002B7BC();
+        sCurrentEvent->update();
     }
 }
 
-void Event::fn_8002C020() {
+void Event::destroy() {
     if (sEventCount == 0) {
         return;
     }
@@ -792,24 +795,24 @@ void Event::fn_8002C020() {
             continue;
         }
 
-        EventFunc temp = event->_28;
+        EventFunc endFunc = event->mOnEnd;
         fn_8002CB28();
-        temp();
+        endFunc();
 
         if (event->mArchiveBuffer != nullptr) {
             event->mArchiveBuffer->unmount();
         }
 
         event->mArchiveBuffer = nullptr;
-        event->mFlags &= ~0x3;
-        event->mFlags &= ~0x30;
+        event->mFlags &= ~EVENT_RUN_STATE;
+        event->mFlags &= ~EVENT_LOAD_STATE;
         gEventFlags[event->mNum] += 0x30;
         
         if (event->mFlags & EVENT_NO_INTERRUPT) {
             sEventNoInterrupt--;
         }
 
-        event->mFlags |= 0x8;
+        event->mFlags |= EVENT_NEEDS_RESET;
         if (!(event->mFlags & EVENT_NO_LIMIT)) { 
             // Need lbl_803CDEB0 further decomp
             event->mFlags |= 0x40; // Fake line just for path to be shown
@@ -828,15 +831,11 @@ void Event::fn_8002C020() {
     delete [] gEvents;
 }
 
-s32 Event::fn_8002C198(s32 param_1) {
-    if (param_1 == -1) {
-        return 1;
-    }
+s32 Event::fn_8002C9E0() {
+    return 1;
+}
 
-    unkEnManager1Wrapper range;
-    fn_800E98E0(&range);
-
-    // Requires more decompiled from unkEnManager1Wrapper
+s32 Event::fn_8002CB20() {
     return 0;
 }
 
@@ -862,14 +861,14 @@ void fn_8002CB84() {
 }
 
 void fn_8002CBA4() {
-    Event::getMem3C();
+    Event::getFrameCount();
 }
 
 void fn_8002CBC4() {}
 void fn_8002CBC8() {}
 
 void fn_8002CBCC() {
-    Event::getMem3C();
+    Event::getFrameCount();
 }
 
 void fn_8002CBEC() {}
@@ -880,7 +879,7 @@ void fn_8002CBF0() {
 }
 
 void fn_8002CC14() {
-    Event::getMem3C();
+    Event::getFrameCount();
     fn_80122654();
 }
 
@@ -891,7 +890,7 @@ void fn_8002CC38() {
 void fn_8002CC58() {}
 
 void fn_8002CC5C() {
-    Event::getMem3C();
+    Event::getFrameCount();
 }
 
 void fn_8002CC7C() {}
@@ -1058,7 +1057,7 @@ void fn_8002D150() {
 }
 
 void fn_8002D174() {
-    Event::getMem3C();
+    Event::getFrameCount();
     fn_80122680();
 }
 
