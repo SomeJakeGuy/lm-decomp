@@ -99,7 +99,7 @@ class Event {
         static s8 fn_8002C9E8(Event*);
         static s8 fn_8002CA34(Event*);
         static s8 fn_8002CB20(Event*);
-        static s8 fn_8002CB28(Event*);
+        static s8 fn_8002CB28();
 };
 
 extern Event* gEvents; // Array of all events

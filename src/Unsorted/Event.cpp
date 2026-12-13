@@ -831,15 +831,15 @@ void Event::destroy() {
     delete [] gEvents;
 }
 
-s32 Event::fn_8002C9E0() {
+s8 Event::fn_8002C9E0(Event*) {
     return 1;
 }
 
-s32 Event::fn_8002CB20() {
+s8 Event::fn_8002CB20(Event*) {
     return 0;
 }
 
-void Event::fn_8002CB28() {
+s8 Event::fn_8002CB28() {
     SceneManager::sSceneChangePending = 0;
     fn_8002456C();
     fn_800F3D2C();
