@@ -1,5 +1,5 @@
-#ifndef TOOL_DATA_H_
-#define TOOL_DATA_H_
+#ifndef TOOL_DATA_HPP
+#define TOOL_DATA_HPP
 
 #include "dolphin/macros.h"
 #include <types.h>
