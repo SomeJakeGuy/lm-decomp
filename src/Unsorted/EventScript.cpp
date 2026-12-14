@@ -44,16 +44,16 @@ PlayerInteractionInfo sPlayerReaction;
 static Character* sVacuumHead;
 static Character* sVacuumBody;
 
-static const GXColor sThunder1 = {0xBF, 0xFF, 0xFF, 0xFF};
-static const GXColor sThunder2 = {0x1F, 0x3F, 0xFF, 0x3F};
+static const GXColor sThunder1 = {191, 255, 255, 255};
+static const GXColor sThunder2 = {31, 63, 255, 63};
 
 // <COLOR> tag colors
 static GXColor sTextColors[9] = {
-    {0xFF, 0xFF, 0xFF, 0xFF}, {0x32, 0xFF, 0x32, 0xFF},
-    {0xFF, 0x32, 0x32, 0xFF}, {0xFF, 0xB4, 0x5A, 0xFF},
-    {0x00, 0x00, 0x00, 0xFF}, {0xB4, 0xB4, 0xFF, 0xFF},
-    {0x32, 0xFF, 0xFF, 0xFF}, {0xFF, 0xFF, 0x00, 0xFF},
-    {0xFF, 0x00, 0x00, 0xFF}
+    {255, 255, 255, 255}, {50, 255, 50, 255},
+    {255, 50, 50, 255}, {255, 180, 90, 255},
+    {0, 0, 0, 255}, {180, 180, 255, 255},
+    {50, 255, 255, 255}, {255, 255, 0, 255},
+    {255, 0, 0, 255}
 };
 
 static char sCommands[MAX_COMMANDS][32] = {
@@ -472,11 +472,11 @@ void EventScript::executeActorCmd() {
             break;
         }
         case EVENT_CMD_DISPOFF: {
-            chr->mFlags |= 0xC000;
+            chr->mFlags |= MoveObj::FLAG_NO_DISPLAY;
             break;
         }
         case EVENT_CMD_DISPON: {
-            chr->mFlags &= ~0xC000;
+            chr->mFlags &= ~MoveObj::FLAG_NO_DISPLAY;
             break;
         }
         case EVENT_CMD_STOP: {
@@ -670,7 +670,7 @@ s32 EventScript::execute() {
         }
         case EVENT_STATE_IDLE: {
             Player* player = getPlayer(0);
-            player->mFlags &= ~0x10;
+            player->mFlags &= ~MoveObj::FLAG_STOP_MOVEMENT;
             fn_8003EA9C();
             mScriptCursor = nullptr;
             mState = EVENT_STATE_IDLE;
