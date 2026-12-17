@@ -1,8 +1,8 @@
 #ifndef  PLAYER_HPP
 #define PLAYER_HPP
 
-#include "Unsorted/character.hpp"
 #include "Unsorted/PlayerInteraction.hpp"
+#include "Unsorted/Character.hpp"
 
 class Player : public Character {
 public:

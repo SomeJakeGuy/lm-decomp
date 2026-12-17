@@ -2,7 +2,7 @@
 #include "System/Scenes/MainGameScene.hpp"
 #include "System/Scenes/Scene.hpp"
 #include "System/Scenes/SceneFunctionCalls.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 
 namespace OpeningScene {
     static void init();
@@ -26,7 +26,7 @@ namespace OpeningScene {
         if (sNextSceneID == SCENE_MAIN_GAME) {
             // Flag 7 is turned on in event08 after E. Gadd's initial speech, so maybe
             //      this is knowing what opening movie to use as luigi loads in?
-            if (EventScript::getFlagValue(7)) {
+            if (EventScript::checkFlag(7)) {
                 sDemoID = 0;
             } else {
                 sDemoID = 76;

@@ -181,6 +181,22 @@ System/Scenes/MovieScene.cpp:
 	.text       start:0x8000EF58 end:0x8000F094
 	.data       start:0x802FF0D0 end:0x802FF108
 
+Unsorted/Event.cpp:
+	.text       start:0x8002B4B8 end:0x8002D4D0
+	.rodata     start:0x8020C008 end:0x8020C048
+	.data       start:0x80300280 end:0x80300818
+	.bss        start:0x803CD168 end:0x803CD1D8
+	.sdata      start:0x804D00E8 end:0x804D00F0
+	.sbss       start:0x804D8370 end:0x804D8380
+	.sdata2     start:0x804DA0E8 end:0x804DA100
+
+Unsorted/MapInfo.cpp:
+	.text       start:0x8002D4D0 end:0x8002ECE0
+	.ctors      start:0x8020BAE0 end:0x8020BAE4
+	.data       start:0x80300818 end:0x80300A70
+	.bss        start:0x803CD1D8 end:0x803CD588
+	.sdata      start:0x804D00F0 end:0x804D01A8
+
 System/Scenes/ScreenTransition.cpp:
 	.text       start:0x80039464 end:0x8003A430
 	.ctors      start:0x8020BAE8 end:0x8020BAEC
@@ -198,15 +214,23 @@ System/Scenes/J2DTexture_k.cpp:
 Unsorted/s3dmodel.cpp:
 	.text       start:0x80058368 end:0x80058850
 
-Unsorted/800627D8.cpp:
+Unsorted/GBHClock.cpp:
+	.text       start:0x800626B0 end:0x800627D0
+	.sdata      start:0x804D0840 end:0x804D0848
+	.sbss       start:0x804D8710 end:0x804D8728
+
+Unsorted/800627D0.cpp:
 	.text       start:0x800627D0 end:0x800627E8
-	.sbss       start:0x804D872C end:0x804D8730
+	.sbss       start:0x804D8728 end:0x804D8730
 
-Unsorted/8006385C.cpp:
-	.text       start:0x8006385C end:0x80065DA4
-
-Unsorted/InGameFlagsUtil.cpp:
-	.text       start:0x80065FA4 end:0x80066D74
+Unsorted/EventScript.cpp:
+	.text       start:0x800627E8 end:0x80066DB8
+	.ctors      start:0x8020BB40 end:0x8020BB44
+	.data       start:0x80339C10 end:0x8033B118
+	.bss        start:0x803D1D40 end:0x803D34C8
+	.sdata      start:0x804D0848 end:0x804D0868
+	.sbss       start:0x804D8730 end:0x804D8738
+	.sdata2     start:0x804DA698 end:0x804DA6C0
 
 System/GameArchives.cpp:
 	.text       start:0x80066DB8 end:0x80066FBC
@@ -214,13 +238,18 @@ System/GameArchives.cpp:
 	.sbss       start:0x804D8738 end:0x804D8740
 
 Unsorted/MoveObj.cpp:
-	.text       start:0x800677D0 end:0x80068DC8
+	.text       start:0x800677D0 end:0x80068EF8
+	.rodata     start:0x8020C1D8 end:0x8020C1E8
 	.data       start:0x8033B118 end:0x8033B178
 	.sdata      start:0x804D0868 end:0x804D0880
+	.sdata2     start:0x804DA6C8 end:0x804DA6E8
 
 Unsorted/Character.cpp:
-	.text       start:0x80069628 end:0x8006A354
+	.text       start:0x80068EF8 end:0x8006A354
 	.data       start:0x8033B178 end:0x8033B218
+	.sdata      start:0x804D0880 end:0x804D08A8
+	.sbss       start:0x804D8750 end:0x804D8758
+	.sdata2     start:0x804DA6E8 end:0x804DA720
 
 Unsorted/ActorData.cpp:
 	.text       start:0x8006A354 end:0x8006A3EC

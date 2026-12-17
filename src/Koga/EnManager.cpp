@@ -9,7 +9,7 @@
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/ToolData.hpp"
 #include "Koga/MissionMode.hpp"
-#include "Unsorted/800627D8.hpp"
+#include "Unsorted/800627D0.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
 #include "Koga/800E634C.hpp"
 #include "Unsorted/Character.hpp"
@@ -43,7 +43,7 @@ namespace Koga {
         for (int i = 0; i < maxPoint; i++) {
             _E08[i].fn_800E616C(&_E08[i].mPosition);
         }
-        fn_80068EF8();
+        Character::fn_80068EF8();
 
         unkEnManager1* currElm = &_4[0];
         for (int j = 0; j < maxPoint; currElm++, j++) {

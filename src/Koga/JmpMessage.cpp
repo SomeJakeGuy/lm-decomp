@@ -1,9 +1,10 @@
 //Warning: very messy
-#include "Koga/JmpMessage.hpp"
+#include "Koga/JMPMessage.hpp"
+#include "Koga/Message.hpp"
 #include "Koga/ToolData.hpp"
 
 #include "System/Scenes/SceneManager.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 
 #include <JSystem/JGeometry/JGVec3.hpp>
 
@@ -51,19 +52,15 @@ BOOL JmpMessageSender::remove(Koga::ToolData* pData) {
     return true;
 }
 
-BOOL JmpMessageSender::fn_800EAA00(const char* param_1, s32 param_2) {
-
+bool JmpMessageSender::sendMessage(const char* pCodeName, char* pMessage) {
     for (Koga::ToolData** pIter = _CBC.getArray(); pIter != _CBC.getLastMember(); pIter++) {
-        Koga::ToolData* curr = *pIter;
-        s32 numEntries = curr->getDataEntryNum();
-        int codeNameCount = curr->searchItemInfo("CodeName");
-
-        if (codeNameCount >= 0) {
-            for (int i = 0; i < numEntries; i++) {
-                if (strcmp(curr->getStringValue(i, codeNameCount), param_1) == 0) {
-                    const Koga::ToolData::JMapData* data = curr->getJMapData();
-
-                    return vt_18(nullptr, (int)data, param_2);
+        s32 numEntries = (*pIter)->getDataEntryNum();
+        s32 codeNameIdx = (*pIter)->searchItemInfo("CodeName");
+        
+        if (codeNameIdx >= 0) {
+            for (s32 i = 0; i < numEntries; i++) {
+                if (strcmp((*pIter)->getStringValue(i, codeNameIdx), pCodeName) == 0) {
+                    return vt_18(&MessageReceiver::vt_14, ToolDataRef(*pIter, i).getPtr(), pMessage);
                 }
             }
         }
@@ -173,14 +170,14 @@ void JmpMessageSender::fn_800EB634(Koga::ToolData* pData, s32 param_2, bool para
             if (appearFlagNo == 0) {
                 appearFlagVal = true;
             } else {
-                appearFlagVal = EventScript::getFlagValue(static_cast<u8>(appearFlagNo));
+                appearFlagVal = EventScript::checkFlag(static_cast<u8>(appearFlagNo));
             }
 
             // If Event should never appear
             if (disappearFlagNo == 0) {
                 disappearFlagVal = false;
             } else {
-                disappearFlagVal = EventScript::getFlagValue(static_cast<u8>(disappearFlagNo));
+                disappearFlagVal = EventScript::checkFlag(static_cast<u8>(disappearFlagNo));
             }
 
 

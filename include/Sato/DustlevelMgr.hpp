@@ -67,8 +67,8 @@ public:
     virtual ~DustlevelMgr() {};
 
     // From MessageReceiver
-    virtual BOOL vt_0C(ToolDataRef*);
-    virtual BOOL vt_10(ToolDataRef*);
+    virtual bool vt_0C(ToolDataRef* pRef);
+    virtual bool vt_10(ToolDataRef* pRef);
 
     u32 fn_801300B8();
     void fn_801303EC();

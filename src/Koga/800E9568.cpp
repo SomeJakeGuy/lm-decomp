@@ -12,6 +12,7 @@
 #include "Unsorted/Character.hpp"
 #include "Koga/ToolData.hpp"
 
+// TODO This is probably Player.cpp
 
 Vec* fn_800E9568(s32 appearSlotIndex) {
     return Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5564(appearSlotIndex);
@@ -83,7 +84,7 @@ Character* fn_800E97DC(char* param_1) {
 
         if (mRef.isValid() && !mRef.getToolData()->getValue(mRef.getEntryIndex(), "CodeName", &codeName)) {
                 Character* pChar = currElm->getCharacter();
-                temp2 = Koga::EnTypesManager::fn_800DAAF8(pChar->get_3C());
+                temp2 = Koga::EnTypesManager::fn_800DAAF8(pChar->getActorType());
         }
 
         if (strcmp(temp2, param_1) == 0) {
@@ -99,8 +100,8 @@ void fn_800E98E0(unkEnManager1Wrapper* pDest) {
     pMgr->fn_800E5A00(pDest, pMgr);
 }
 
-BOOL fn_800E9914(const char* param_1, s32 param_2) {
-    return Koga::MissionMode::sMissionMode->mJmpMsgSender->fn_800EAA00(param_1, param_2);
+bool fn_800E9914(const char* pCodeName, char* pMessage) {
+    return Koga::MissionMode::getMissionMode()->getJmpMsgSender()->sendMessage(pCodeName, pMessage);
 }
 
 s32 fn_800E9948(const char* param_1) {
@@ -122,7 +123,7 @@ s32 fn_800E9974(const char* param_1) {
 // https://decomp.me/scratch/EmrGG
 void unkEnManager1::fn_800E9A0C(EnThought* pParam_1) {
     _0 = pParam_1;
-    _8 = Koga::EnTypesManager::fn_800DAC84(pParam_1->getCharacter()->get_3C());
+    _8 = Koga::EnTypesManager::fn_800DAC84(pParam_1->getCharacter()->getActorType());
     mState = CHARSTATE_2;
     _C = 0;
 }
@@ -148,7 +149,7 @@ void unkEnManager1::fn_800E9ACC() {
     mState = CHARSTATE_1;
     _0->fn_800C17EC();
     JGeometry::TVec3f defaultPos = JGeometry::TVec3f(-32000.0f);
-    getCharacter()->fn_80067CB0(defaultPos.x, defaultPos.y, defaultPos.z);
+    getCharacter()->setPosition(defaultPos.x, defaultPos.y, defaultPos.z);
 }
 
 void unkEnManager1::fn_800E9B44() {
