@@ -11,6 +11,11 @@
 dummy_float_data()
 enemies_float_data()
 
+struct SomeIntStruct {
+    s32 _0;
+    s32 _4;
+};
+
 // TODO figure this out and stick this in the appropriate class/place
 // _0 is probably GroupID here
 SomeIntStruct intStruct[4] = {{5, 72}, {32, 222}, {130, 11}, {318, 177}};
@@ -80,7 +85,7 @@ namespace Koga {
        return ActorData::getActorName(idx);
     }
 
-    s32 EnTypesManager::fn_800DABA4(ToolDataRef* param_1) {
+    s32 EnTypesManager::fn_800DABA4(Koga::ToolDataIter* param_1) {
         const char* name;
 
         if (param_1->isValid() && param_1->getToolData()->getValue(param_1->mEntryIndex, "name", &name)) {

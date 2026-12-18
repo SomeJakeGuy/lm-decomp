@@ -1,5 +1,5 @@
-#ifndef MISSION_MODE_H_
-#define MISSION_MODE_H_
+#ifndef MISSION_MODE_HPP
+#define MISSION_MODE_HPP
 
 #include <JSystem/JORReflexible.hpp>
 #include "Koga/GameMode.hpp"

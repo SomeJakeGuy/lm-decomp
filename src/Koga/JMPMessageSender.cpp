@@ -59,7 +59,7 @@ bool JmpMessageSender::sendMessage(const char* pCodeName, char* pMessage) {
         if (codeNameIdx >= 0) {
             for (s32 i = 0; i < numEntries; i++) {
                 if (strcmp((*pIter)->getStringValue(i, codeNameIdx), pCodeName) == 0) {
-                    return vt_18(&MessageReceiver::vt_14, ToolDataRef(*pIter, i).getPtr(), pMessage);
+                    return vt_18(&MessageReceiver::vt_14, Koga::ToolDataIter(*pIter, i).getPtr(), pMessage);
                 }
             }
         }

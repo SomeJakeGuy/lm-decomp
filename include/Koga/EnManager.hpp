@@ -9,7 +9,6 @@
 #include "Koga/800E9568.hpp"
 #include "Koga/ToolData.hpp"
 #include "MR/Array.hpp"
-#include "dolphin/mtx.h"
 
 class EnemyStrategy;
 class EnThought;
@@ -38,13 +37,13 @@ public:
 class unkEnManager2 {
 public:
     unkEnManager2();
-    unkEnManager2(const ToolDataRef&);
+    unkEnManager2(const Koga::ToolDataIter&);
 
     u32 fn_800E601C();
     const char* getCreateName();
-    ToolDataRef fn_800E6134();
+    Koga::ToolDataIter fn_800E6134();
 
-    /* 0x0 - 0x7 */ ToolDataRef mCharacter;
+    /* 0x0 - 0x7 */ Koga::ToolDataIter mCharacter;
     s32 _8; //mTypeIndex?
 };
 
@@ -62,13 +61,13 @@ namespace Koga {
         void fn_800E4800(char*); // Could also be some buffer/array
         static BOOL fn_800E4A04(u32);
 
-        /* 0x0C */ virtual bool vt_0C(ToolDataRef* pRef); // Something with ItemInfo/OpenDoorNo, could be spawning an enemy?
-        /* 0x10 */ virtual bool vt_10(ToolDataRef* pRef); // My guess is the opposite, despawning?
-        /* 0x14 */ virtual bool vt_14(ToolDataRef* pRef, char* pMessage); // Something with Luigi name and setting enemy strategy state?
+        /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pRef); // Something with ItemInfo/OpenDoorNo, could be spawning an enemy?
+        /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pRef); // My guess is the opposite, despawning?
+        /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pRef, char* pMessage); // Something with Luigi name and setting enemy strategy state?
 
         void fn_800E52BC(ToolData*);
         u32 findLuigiAppearIndex(ToolData*, u32);
-        ToolDataRef* fn_800E5488(s32);
+        Koga::ToolDataIter* fn_800E5488(s32);
 
         Vec* fn_800E5564(s32);
         u32 fn_800E55AC(s32);

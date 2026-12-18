@@ -1,11 +1,12 @@
 #include <string.h>
 #include <dolphin/macros.h>
+#include <JSystem/JGeometry/JGVec3.hpp>
+
 #include "Koga/GeneratorEvent.hpp"
 #include "Koga/EnemyGenManager.hpp"
 #include "Koga/EnManager.hpp"
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/MissionMode.hpp"
-#include "JSystem/JGeometry/JGVec3.hpp"
 #include "Koga/ToolData.hpp"
 #include "Sato/EnemyStrategy.hpp"
 #include "Sato/EnZako.hpp"
@@ -78,15 +79,15 @@ EnZako* EnemyGenerator::fn_800C25F0(s32 param_1, s32 param_2) {
     return eZako;
 }
 
-ToolDataRef EnemyGenerator::fn_800C2784() {
-    ToolDataRef ref;
+Koga::ToolDataIter EnemyGenerator::fn_800C2784() {
+    Koga::ToolDataIter ref;
     ref.init(_808, _80C);
     return ref;
 }
 
 Koga::ToolData* EnemyGenerator::initGenPath() {
     if (!mGenPath.getJMapData()) {
-        ToolDataRef ref;
+        Koga::ToolDataIter ref;
         ref.setToolData(_808);
         ref.setEntryIndex(_80C);
         const char* pathName = nullptr;
@@ -103,7 +104,7 @@ Koga::ToolData* EnemyGenerator::initGenPath() {
 // https://decomp.me/scratch/QFptY
 s32 EnemyGenerator::fn_800C2830(const char* pKeyName) {
     u32 out = 0;
-    ToolDataRef ref;
+    Koga::ToolDataIter ref;
     ref.setToolData(_808);
     ref.setEntryIndex(_80C);
     ref.getToolData()->getValue(ref.getEntryIndex(), pKeyName, &out);
@@ -140,10 +141,10 @@ namespace Koga {
     }
 
     // https://decomp.me/scratch/w96BL
-    bool EnemyGenManager::vt_0C(ToolDataRef* pRef) {
+    bool EnemyGenManager::vt_0C(Koga::ToolDataIter* pRef) {
         const char* entryName;
         const char* genType;
-        ToolDataRef localRef = *pRef;
+        Koga::ToolDataIter localRef = *pRef;
         if (!localRef.getToolData()->getValue(localRef.getEntryIndex(), "name", &entryName)) {
             return false;
         }
@@ -156,7 +157,7 @@ namespace Koga {
 
         if (freeGen != end()) {
             // I think there is some other Loop here but can't get it right for the minute. Leaving this at like ~70% until these other functions are done.
-            // for (ToolDataRef** pIter = curr->_820.getFirstMember(); pIter != curr->_820.getMaxMember(); curr++) {}
+            // for (Koga::ToolDataIter** pIter = curr->_820.getFirstMember(); pIter != curr->_820.getMaxMember(); curr++) {}
             genType = "";
             localRef.getToolData()->getValue(localRef.getEntryIndex(), "type", &genType);
             //int uVar1 = fn_800DAB18(genType);
@@ -183,7 +184,7 @@ namespace Koga {
     }
 
     // https://decomp.me/scratch/2kU0Q
-    bool EnemyGenManager::vt_10(ToolDataRef* pRef) {
+    bool EnemyGenManager::vt_10(Koga::ToolDataIter* pRef) {
         // This does some pass by value maybe or copy constructor? dunno, something like that
         Koga::ToolData* pData = pRef->getToolData();
         s32 entryIdx = pRef->getEntryIndex();
@@ -211,7 +212,7 @@ namespace Koga {
     }
 
     // https://decomp.me/scratch/Js1a9
-    bool EnemyGenManager::vt_14(ToolDataRef* pRef, char* message) {
+    bool EnemyGenManager::vt_14(Koga::ToolDataIter* pRef, char* message) {
         // This does some pass by value maybe or copy constructor? dunno, something like that
         Koga::ToolData* pData = pRef->getToolData();
         s32 entryIdx = pRef->getEntryIndex();

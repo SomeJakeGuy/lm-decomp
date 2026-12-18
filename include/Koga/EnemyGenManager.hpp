@@ -27,7 +27,7 @@ public:
     void fn_800C2500();
     void fn_800C2560();
     EnZako* fn_800C25F0(s32, s32); // Need to validate arg / return type.
-    ToolDataRef fn_800C2784();
+    Koga::ToolDataIter fn_800C2784();
     Koga::ToolData* initGenPath();
     s32 fn_800C2830(const char*);
      // Need to validate arg / return type.
@@ -44,13 +44,13 @@ public:
         }
     }
 
-    inline ToolDataRef getToolDataRef() {
-        ToolDataRef ref = fn_800C2784();
+    inline Koga::ToolDataIter getToolDataIter() {
+        Koga::ToolDataIter ref = fn_800C2784();
         return ref;
     }
 
-    inline bool isSameGenerator(const ToolDataRef& key) {
-        ToolDataRef ref = fn_800C2784();
+    inline bool isSameGenerator(const Koga::ToolDataIter& key) {
+        Koga::ToolDataIter ref = fn_800C2784();
         return ref.isSameEntry(key);
     }
 
@@ -72,9 +72,9 @@ namespace Koga {
     public:
         EnemyGenManager();
         /* 0x08 */ virtual ~EnemyGenManager();
-        /* 0x0C */ virtual bool vt_0C(ToolDataRef* pRef); // Checks to see if input is a generator, maybe something to do with adding/loading?
-        /* 0x10 */ virtual bool vt_10(ToolDataRef* pRef); // Maybe something to do with removing / deleting
-        /* 0x14 */ virtual bool vt_14(ToolDataRef* pRef, char* pMessage);
+        /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pRef); // Checks to see if input is a generator, maybe something to do with adding/loading?
+        /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pRef); // Maybe something to do with removing / deleting
+        /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pRef, char* pMessage);
 
         void fn_800C2F44();
         void fn_800C2FE8(void*); // Need to validate arg / return type.
@@ -85,7 +85,7 @@ namespace Koga {
         inline EnemyGenerator* end() { return &mEnemyGens[MAX_ENEMY_GENS]; }
 
         inline EnemyGenerator* searchEnemyGen(Koga::ToolData* pData, s32 entryIdx) {
-            ToolDataRef ref;
+            Koga::ToolDataIter ref;
             ref.setToolData(pData);
             ref.setEntryIndex(entryIdx);
 

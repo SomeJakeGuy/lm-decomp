@@ -74,7 +74,7 @@ public:
     /* 0x90 */ bool _90;
     /* 0x91 */ u8 _91;
     /* 0x94 */ u32 mFlags;
-    /* 0x98 */ ToolDataRef _98;
+    /* 0x98 */ Koga::ToolDataIter _98;
 };
 
 class EnItemThrowUp : public EnItem {

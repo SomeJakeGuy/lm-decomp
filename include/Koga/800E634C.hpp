@@ -26,9 +26,9 @@ BOOL fn_800E65C8(JGeometry::TVec3f*, EnThought*, u16, f32, f32);
 BOOL fn_800E6648(JGeometry::TVec3f*, EnThought*, JGeometry::TVec3f*, f32, f32, f32);
 void fn_800E66FC();
 BOOL fn_800E6764(JGeometry::TVec3f*, EnThought*, f32, f32, f32);
-s32 fn_800E689C(JGeometry::TVec3f*, Koga::ToolData*, s32); // Could be ToolDataRef?
+s32 fn_800E689C(JGeometry::TVec3f*, Koga::ToolData*, s32); // Could be Koga::ToolDataIter?
 void fn_800E6948(JGeometry::TVec3f*, Koga::ToolData*);
-void fn_800E6A3C(JGeometry::TVec3f*, Koga::ToolData*, s32); // Could be ToolDataRef?
+void fn_800E6A3C(JGeometry::TVec3f*, Koga::ToolData*, s32); // Could be Koga::ToolDataIter?
 void fn_800E6AB8(JGeometry::TVec3f*, Koga::ToolData*, f32);
 
 f32 fn_800E6C5C(EnThought* pThought);

@@ -59,8 +59,8 @@ public:
     void fn_800BF81C(); // Did not check args/return type. So many function calls.
     void fn_800BFB98(const char*, s32);
     void reset(); //  fn_800BF0CC lmao golden function
-    void setToolDataRef(Koga::ToolData*, s32);
-    ToolDataRef getToolDataRef() const;
+    void setToolDataIter(Koga::ToolData*, s32);
+    Koga::ToolDataIter getToolDataIter() const;
     bool getPosition(JGeometry::TVec3f*);
     bool getDirectionNormalized(u16*, u16*, u16*);
 

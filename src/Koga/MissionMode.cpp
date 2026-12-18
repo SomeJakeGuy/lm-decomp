@@ -3,13 +3,12 @@
 #include <stdio.h>
 
 #include "Koga/MissionMode.hpp"
+#include "Koga/JMPMessageSender.hpp"
 #include "Koga/MapCol.hpp"
 #include "Koga/EnTypesManager.hpp"
 #include "Koga/EnManager.hpp"
 #include "Koga/EnemyGenManager.hpp"
-#include "Koga/JmpMessage.hpp"
 #include "Koga/CharacterColManager.hpp"
-#include "Koga/Message.hpp"
 #include "Koga/SimpleModeler.hpp"
 #include "Koga/ToolData.hpp"
 

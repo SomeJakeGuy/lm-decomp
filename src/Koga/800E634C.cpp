@@ -5,9 +5,15 @@
 #include "Sato/EnThought.hpp"
 #include "Koga/800E634C.hpp"
 
+// unkEnManager1::unkEnManager1() {
+//     _0 = 0;
+//     mState = DEFAULT_CHARSTATE;
+//     _8 = 0;
+// }
+
 f32 fn_800E6C5C(EnThought* pThought) {
-    JGeometry::TVec3f& charPosition = pThought->getCharacter()->getPosition();
-    ToolDataRef dataRef = pThought->getToolDataRef();
+    JGeometry::TVec3f& charPosition = const_cast<JGeometry::TVec3f&>(pThought->getCharacter()->getPosition());
+    Koga::ToolDataIter dataRef = pThought->getToolDataIter();
 
     if (dataRef.isValid()) {
         u32 floatingHeight = 0;
@@ -22,7 +28,7 @@ f32 fn_800E6C5C(EnThought* pThought) {
 }
 
 bool fn_800E6ED0(EnThought* pThought) {
-    if (!pThought->getToolDataRef().isValid()) {
+    if (!pThought->getToolDataIter().isValid()) {
         return false;
     }
 

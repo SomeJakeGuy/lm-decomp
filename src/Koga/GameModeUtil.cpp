@@ -2,9 +2,8 @@
 #include "Koga/EnManager.hpp"
 #include "Koga/EnemyGenManager.hpp"
 #include "Koga/GameMode.hpp"
-#include "Koga/JmpMessage.hpp"
+#include "Koga/JMPMessageSender.hpp"
 #include "Koga/MissionMode.hpp"
-#include "Koga/Message.hpp"
 
 namespace Koga { 
     namespace GameModeUtil {

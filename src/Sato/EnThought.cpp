@@ -122,7 +122,7 @@ void EnThought::reset() {
         character->mRotZ = 0;
         character->mTargetRotZ = 0;
         character->setVelocity(CONVERT_VEC_REF(gZeroVec));
-        ToolDataRef ref = getToolDataRef();
+        Koga::ToolDataIter ref = getToolDataIter();
         if (ref.isValid()) {
             u8 invisible = 0;
             ref.getToolData()->getValue(ref.getEntryIndex(), "invisible", &invisible);
@@ -147,18 +147,18 @@ EnThought::~EnThought() {
 }
 
 
-void EnThought::setToolDataRef(Koga::ToolData* pData, s32 idx) {
+void EnThought::setToolDataIter(Koga::ToolData* pData, s32 idx) {
     mpToolData = pData;
     mEntryIdx = idx;
 }
 
 
-ToolDataRef EnThought::getToolDataRef() const {
-    return ToolDataRef(mpToolData, mEntryIdx);
+Koga::ToolDataIter EnThought::getToolDataIter() const {
+    return Koga::ToolDataIter(mpToolData, mEntryIdx);
 }
 
 bool EnThought::getPosition(JGeometry::TVec3f* out) {
-    ToolDataRef ref = getToolDataRef();
+    Koga::ToolDataIter ref = getToolDataIter();
     if (!ref.isValid()) {
         return false;
     }
@@ -174,8 +174,8 @@ bool EnThought::getPosition(JGeometry::TVec3f* out) {
 }
 
 bool EnThought::getDirectionNormalized(u16* param_1, u16* param_2, u16* param_3) {
-    ToolDataRef ref;
-    setToolDataRef(mpToolData, mEntryIdx);
+    Koga::ToolDataIter ref;
+    setToolDataIter(mpToolData, mEntryIdx);
     if (!ref.isValid()) {
         return false;
     }

@@ -104,7 +104,7 @@ bool EnItem::state_0_Behavior() {
         return true;
     }
 
-    const ToolDataRef& dataRef = getZako()->getToolDataRef();
+    const Koga::ToolDataIter& dataRef = getZako()->getToolDataIter();
     Koga::ToolData* pData = dataRef.mToolData;
     s32 entryIdx = dataRef.mEntryIndex;
 
@@ -286,14 +286,14 @@ bool EnKey::onCaptureEnd(Koga::CharacterEvent* pMsg) {
 
     u32 openDoorNo;
 
-    if (ToolDataRef::getValue(&getZako()->getToolDataRef(), "OpenDoorNo", &openDoorNo)) {
+    if (Koga::ToolDataIter::getValue(&getZako()->getToolDataIter(), "OpenDoorNo", &openDoorNo)) {
             PlayerInteractionInfo info;
             info.mOpenDoorNo = openDoorNo;
             sendPlayerInteraction(0, INTERACTION_KEY_GET, &info);
     } else {
-        ToolDataRef dataRef2 = _98;
+        Koga::ToolDataIter dataRef2 = _98;
 
-        if (ToolDataRef(_98).isValid()) {
+        if (Koga::ToolDataIter(_98).isValid()) {
             u32 openDoorNo;
             if (dataRef2.getToolData()->getValue(dataRef2.getEntryIndex(), "OpenDoorNo", &openDoorNo)) {
                 PlayerInteractionInfo info;
@@ -311,7 +311,7 @@ void EnKey::initItemParams() {
     mThrowUp.loadParamsFromFile("/param/th/EnThrowupKey.prm");
     setFlagOn(ITEM_FLAG_2);
 
-    if (!getZako()->getToolDataRef().isValid()) {
+    if (!getZako()->getToolDataIter().isValid()) {
         setFlagOn(ITEM_FLAG_14);
     }
 
@@ -320,7 +320,7 @@ void EnKey::initItemParams() {
     const char* createNameCheck = "3_1";
 
 
-    if (ToolDataRef::getValue(&getZako()->getToolDataRef(), "create_name", &createName)) {
+    if (Koga::ToolDataIter::getValue(&getZako()->getToolDataIter(), "create_name", &createName)) {
         char** i = &createNameCheck;
 
         while (*i != "" && strcmp(*i, createName) != 0) {
@@ -346,7 +346,7 @@ void EnKey::EnItem_fn_800D00AC() {
     if (sParams.getIgnoreColFrame() < getTimer()) {
         getZako()->fn_800BFB98("NORMAL", 0);
     } else {
-        if (!getZako()->getToolDataRef().isValid()) {
+        if (!getZako()->getToolDataIter().isValid()) {
             getZako()->fn_800BFB98("NOMAPCOL", 0);
         }
     }
@@ -373,7 +373,7 @@ void EnMarioItem::initItemParams() {
 
     setFlagOn(ITEM_FLAG_6);
 
-    if (!getZako()->getToolDataRef().isValid()) {
+    if (!getZako()->getToolDataIter().isValid()) {
         setFlagOn(ITEM_FLAG_10);
     }
 }

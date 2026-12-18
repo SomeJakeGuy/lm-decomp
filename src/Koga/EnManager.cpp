@@ -5,6 +5,7 @@
 #include "Koga/EnManager.hpp"
 #include "Koga/800E9568.hpp"
 #include "Koga/EnTypesManager.hpp"
+#include "Sato/EnObjThought.hpp"
 #include "Sato/EnThought.hpp"
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/ToolData.hpp"
@@ -15,6 +16,8 @@
 #include "Unsorted/Character.hpp"
 #include "System/Scenes/SceneManager.hpp"
 #include "Unsorted/Player.hpp"
+
+EnObjThought sThought;
 
 namespace Koga {
     // https://decomp.me/scratch/fWEep
@@ -53,7 +56,7 @@ namespace Koga {
             Character* someObj = currElm->getCharacter();
             appearPoint->_0 = someObj->_38; // also gets _38 from this?;
             EnThought* pThought = currElm->_0;
-            pThought->setToolDataRef(appearPoint->_4, appearPoint->_8);
+            pThought->setToolDataIter(appearPoint->_4, appearPoint->_8);
             currElm->fn_800E9CDC();
         }
 
@@ -118,8 +121,8 @@ namespace Koga {
     }
 
     // https://decomp.me/scratch/9kvCn
-    ToolDataRef* EnManager::fn_800E5488(s32 expectedIndex) {
-        ToolDataRef* out;
+    ToolDataIter* EnManager::fn_800E5488(s32 expectedIndex) {
+        ToolDataIter* out;
         ToolData* pChar = mInfoTable;
         s32 idx = 0;
 
@@ -300,7 +303,7 @@ namespace Koga {
 
             unkEnManager1* found;
             if (p != end) {
-                p->_0->setToolDataRef(charInfo, entryIndex);
+                p->_0->setToolDataIter(charInfo, entryIndex);
                 if (!found->fn_800E9A58(itEight)) {
                     found->fn_800E9ACC();
                     found = nullptr;
@@ -323,8 +326,8 @@ unkEnManager2::unkEnManager2() {
 }
 
 // https://decomp.me/scratch/IqD70
-unkEnManager2::unkEnManager2(const ToolDataRef& rDest) {
-    mCharacter = ToolDataRef(rDest.mToolData, rDest.mEntryIndex);
+unkEnManager2::unkEnManager2(const Koga::ToolDataIter& rDest) {
+    mCharacter = Koga::ToolDataIter(rDest.mToolData, rDest.mEntryIndex);
     _8 = Koga::EnTypesManager::fn_800DABA4(&mCharacter);
 }
 
@@ -344,7 +347,7 @@ const char* unkEnManager2::getCreateName() {
     const char* create_name = nullptr;
 
     if (fn_800E6134().isValid()) {
-        ToolDataRef vRef = fn_800E6134();
+        Koga::ToolDataIter vRef = fn_800E6134();
         vRef.mToolData->getValue(vRef.mEntryIndex, "create_name", &create_name);
     }
 
@@ -352,8 +355,8 @@ const char* unkEnManager2::getCreateName() {
 }
 
 // https://decomp.me/scratch/bq3Q2
-ToolDataRef unkEnManager2::fn_800E6134() {
-    return ToolDataRef(mCharacter.mToolData, mCharacter.mEntryIndex);
+Koga::ToolDataIter unkEnManager2::fn_800E6134() {
+    return Koga::ToolDataIter(mCharacter.mToolData, mCharacter.mEntryIndex);
 }
 
 void AppearPointSlot::init(Vec* pPos, Koga::ToolData* pCharInfo, int entryIndex) {
@@ -364,10 +367,4 @@ void AppearPointSlot::init(Vec* pPos, Koga::ToolData* pCharInfo, int entryIndex)
 
 void AppearPointSlot::fn_800E616C(Vec* pParam_1) {
     _18 = fn_80017ADC(*pParam_1, -1);
-}
-
-unkEnManager1::unkEnManager1() {
-    _0 = 0;
-    mState = DEFAULT_CHARSTATE;
-    _8 = 0;
 }

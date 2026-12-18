@@ -61,8 +61,8 @@ u32 DustlevelMgr::fn_801300B8() {
     return result;
 }
 
-bool DustlevelMgr::vt_0C(ToolDataRef* pRef) { return true; }
-bool DustlevelMgr::vt_10(ToolDataRef* pRef) { return true; }
+bool DustlevelMgr::vt_0C(Koga::ToolDataIter* pRef) { return true; }
+bool DustlevelMgr::vt_10(Koga::ToolDataIter* pRef) { return true; }
 
 // It uses some stuff in BSS here but it something like that
 void DustlevelMgr::fn_801303EC() {

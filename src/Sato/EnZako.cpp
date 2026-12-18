@@ -1,7 +1,6 @@
 #include "Sato/EnZako.hpp"
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/ToolData.hpp"
-#include "types.h"
 
 dummy_float_data();
 enemies_float_data();
@@ -40,7 +39,7 @@ void EnZako::attachPathData(const Koga::ToolData::JMapData* pPathData) {
 
 
 bool EnZako::attachPathData() {
-    ToolDataRef temp = getToolDataRef();
+    Koga::ToolDataIter temp = getToolDataIter();
     const char* pathName;
 
 

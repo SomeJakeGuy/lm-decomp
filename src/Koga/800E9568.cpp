@@ -6,7 +6,7 @@
 #include "Koga/EnManager.hpp"
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/MissionMode.hpp"
-#include "Koga/JMPMessage.hpp"
+#include "Koga/JMPMessageSender.hpp"
 #include "Sato/EnThought.hpp"
 #include "Koga/EnTypesManager.hpp"
 #include "Unsorted/Character.hpp"
@@ -24,7 +24,7 @@ s32 fn_800E9594(s32 appearSlotIndex) {
 
 // https://decomp.me/scratch/Zhrs6
 BOOL fn_800E95C0(s32 expectedPoint, JGeometry::TVec3f* pParam_1, u16* out) {
-    ToolDataRef* appearEntry = Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5488(expectedPoint);
+    Koga::ToolDataIter* appearEntry = Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5488(expectedPoint);
     Koga::ToolData* pCharInfo = appearEntry->getToolData();
     s32 entryIndex = appearEntry->getEntryIndex();
     bool bPointFound = false;
@@ -79,7 +79,7 @@ Character* fn_800E97DC(char* param_1) {
         if (currElm->mState != CHARSTATE_2) {
             continue;
         }
-        ToolDataRef mRef = currElm->_0->getToolDataRef();
+        Koga::ToolDataIter mRef = currElm->_0->getToolDataIter();
         const char* codeName;
 
         if (mRef.isValid() && !mRef.getToolData()->getValue(mRef.getEntryIndex(), "CodeName", &codeName)) {
@@ -168,7 +168,7 @@ Character* unkEnManager1::getCharacter() {
 
 void unkEnManager1::fn_800E9CDC() {
     Character* cTemp;
-    ToolDataRef ref = _0->getToolDataRef();
+    Koga::ToolDataIter ref = _0->getToolDataIter();
 
     if (!ref.isValid()) {
         return;

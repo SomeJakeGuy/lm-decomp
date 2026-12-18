@@ -113,7 +113,7 @@ bool AGeHideSeek::state_0_Init() {
     _19 = 0;
 
     getGenerator()->initGenPath();
-    ToolDataRef data = getGenerator()->getToolDataRef();
+    Koga::ToolDataIter data = getGenerator()->getToolDataIter();
 
     data.mToolData->getValue(data.mEntryIndex, "pos_x", &mGeneratorPos.x);
     data.mToolData->getValue(data.mEntryIndex, "pos_y", &mGeneratorPos.y);
