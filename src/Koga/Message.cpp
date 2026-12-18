@@ -6,11 +6,11 @@ MessageReceiver::MessageReceiver() {}
 
 MessageReceiver::~MessageReceiver() {}
 
-bool MessageReceiver::vt_0C(ToolDataRef* pRef) { return 0; }
+bool MessageReceiver::vt_0C(Koga::ToolDataIter* pRef) { return 0; }
 
-bool MessageReceiver::vt_10(ToolDataRef* pRef) { return 0; }
+bool MessageReceiver::vt_10(Koga::ToolDataIter* pRef) { return 0; }
 
-bool MessageReceiver::vt_14(ToolDataRef* pRef, char* pName) { return 0; }
+bool MessageReceiver::vt_14(Koga::ToolDataIter* pRef, char* pName) { return 0; }
 
 MessageSender::MessageSender() { }
 
@@ -25,7 +25,7 @@ bool MessageSender::addReceiver(MessageReceiver* pReceiver) {
     return false;
 }
 
-bool MessageSender::vt_14(MessageCallback1 fn, ToolDataRef* pRef) {
+bool MessageSender::vt_14(MessageCallback1 fn, Koga::ToolDataIter* pRef) {
     s32 receiverCount = _4.getSize();
     MessageReceiver** instance = _4.getArray();
 
@@ -38,7 +38,7 @@ bool MessageSender::vt_14(MessageCallback1 fn, ToolDataRef* pRef) {
     return false;
 }
 
-bool MessageSender::vt_18(MessageCallback2 fn, ToolDataRef* pRef, char* pName) {
+bool MessageSender::vt_18(MessageCallback2 fn, Koga::ToolDataIter* pRef, char* pName) {
     s32 receiverCount = _4.getSize();
     MessageReceiver** recv = _4.getArray();
 
