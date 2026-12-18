@@ -1,5 +1,5 @@
-#ifndef JMP_MESSAGE_H_
-#define JMP_MESSAGE_H_
+#ifndef JMP_MESSAGE_SENDER_HPP
+#define JMP_MESSAGE_SENDER_HPP
 
 #include <JSystem/JORReflexible.hpp>
 #include "Koga/Message.hpp"

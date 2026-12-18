@@ -808,7 +808,7 @@ config.libs = [
         Object(Matching, "Koga/ToolData.cpp"),
         Object(Matching, "Koga/CharacterEventObserver.cpp"),
         Object(NonMatching, "Koga/Message.cpp"),
-        Object(NonMatching, "Koga/JmpMessage.cpp"),
+        Object(NonMatching, "Koga/JmpMessageSender.cpp"),
         Object(NonMatching, "Koga/EnAttackBase.cpp"),
         Object(NonMatching, "Koga/SimpleModeler.cpp"),
         Object(NonMatching, "Koga/CharacterColManager.cpp"),

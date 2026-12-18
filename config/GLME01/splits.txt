@@ -397,14 +397,15 @@ Koga/EnAttackBase.cpp:
 	.sdata2     start:0x804DB9D0 end:0x804DB9D8
 
 Koga/EnManager.cpp:
-	.text       start:0x800E4514 end:0x800E634C
+	.text       start:0x800E4514 end:0x800E61FC
 	.ctors      start:0x8020BC28 end:0x8020BC2C
 	.data       start:0x80363B08 end:0x80363C78
+	.bss        start:0x803D6FF8 end:0x803D7940
 	.sdata      start:0x804D3DB8 end:0x804D3E48
 	.sdata2     start:0x804DBA90 end:0x804DBA98
 
 Koga/800E634C.cpp:
-	.text       start:0x800E634C end:0x800E82D8
+	.text       start:0x800E61FC end:0x800E82D8
 	.ctors      start:0x8020BC2C end:0x8020BC30
 	.data       start:0x80363C78 end:0x80363E38
 	.sdata      start:0x804D3E48 end:0x804D3EC0
@@ -434,7 +435,7 @@ Koga/Message.cpp:
 	.data       start:0x803640D8 end:0x80364180
 	.sdata      start:0x804D3F78 end:0x804D3F90
 
-Koga/JmpMessage.cpp:
+Koga/JmpMessageSender.cpp:
 	.text       start:0x800EA820 end:0x800EBD50
 	.data       start:0x80364180 end:0x80364258
 	.sdata      start:0x804D3F90 end:0x804D3FD0
