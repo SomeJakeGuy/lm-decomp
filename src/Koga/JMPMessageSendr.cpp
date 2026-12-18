@@ -1,6 +1,5 @@
 //Warning: very messy
 #include "Koga/JMPMessage.hpp"
-#include "Koga/Message.hpp"
 #include "Koga/ToolData.hpp"
 
 #include "System/Scenes/SceneManager.hpp"
