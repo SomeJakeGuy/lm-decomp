@@ -80,8 +80,7 @@ EnZako* EnemyGenerator::fn_800C25F0(s32 param_1, s32 param_2) {
 }
 
 Koga::ToolDataIter EnemyGenerator::fn_800C2784() {
-    Koga::ToolDataIter ref;
-    ref.init(_808, _80C);
+    Koga::ToolDataIter ref(_808, _80C);
     return ref;
 }
 

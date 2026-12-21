@@ -157,11 +157,6 @@ void fn_800E8880(u32 param_1) {
     fn_800E8E0C(&temp, &temp2);
 }
 
-Koga::ToolDataIter::Koga::ToolDataIter(const Koga::ToolDataIter* pSrc) {
-    setToolData(pSrc->mToolData);
-    setEntryIndex(pSrc->mEntryIndex);
-}
-
 // https://decomp.me/scratch/qYZ9J
 Koga::ToolDataIter* fn_800E8D1C(Koga::ToolDataIter* temp, const char* pName) {
     Koga::ToolData* itemInfo = Koga::GameModeUtil::getJmpResource("iteminfotable");

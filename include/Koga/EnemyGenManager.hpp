@@ -51,7 +51,7 @@ public:
 
     inline bool isSameGenerator(const Koga::ToolDataIter& key) {
         Koga::ToolDataIter ref = fn_800C2784();
-        return ref.isSameEntry(key);
+        return ref == key;
     }
 
     /* 0x808 */ Koga::ToolData* _808;

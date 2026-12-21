@@ -160,7 +160,7 @@ namespace Koga {
                 return !(*this == rOther); 
             }
 
-            inline bool getStringValue(const char* pKey) {
+            inline const char* getStringValue(const char* pKey) {
                 const char* strOut = nullptr;
                 if (isValid()) {
                     mToolData->getValue(mEntryIndex, pKey, &strOut);
@@ -178,7 +178,7 @@ namespace Koga {
             static inline bool getValue(ToolDataIter* pIter, const char* pKey, T* out) {
                 Koga::ToolData* pData = pIter->mToolData;
                 s32 entryIdx = pIter->mEntryIndex;
-                return isValid(pData, entryIdx) && pData->getValue(entryIdx, pKey, &out);
+                return isValid(pData, entryIdx) && pData->getValue(entryIdx, pKey, out);
             }
 
             /* 0x0 */ Koga::ToolData* mToolData;

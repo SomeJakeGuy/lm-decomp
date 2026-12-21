@@ -316,9 +316,7 @@ void EnKey::initItemParams() {
     }
 
     const char* createName = "";
-
     const char* createNameCheck = "3_1";
-
 
     if (Koga::ToolDataIter::getValue(&getZako()->getToolDataIter(), "create_name", &createName)) {
         char** i = &createNameCheck;
