@@ -15,6 +15,7 @@ enum PlayerInteractionType {
     /* 0x0E */ INTERACTION_SET_HP = 0x0E,
     /* 0x0F */ INTERACTION_SET_HPMAX = 0x0F,
 
+    /* 0x13 */ INTERACTION_UNK_GAS_EFFECT_13 = 0x13,
     /* 0x14 */ INTERACTION_SET_GHOST_RESET = 0x14,
     /* 0x15 */ INTERACTION_ITEM_GET = 0x15,
 
@@ -28,11 +29,14 @@ enum PlayerInteractionType {
     /* 0x20 */ INTERACTION_SET_WEAPON_OFF = 0x20,
     /* 0x21 */ INTERACTION_KEY_GET = 0x21,
 
+    /* 0x2E */ INTERACTION_ELEMENT_GAS_SPRAY = 0x2E,
+    /* 0x30 */ INTERACTION_UNK_GAS_EFFECT_30 = 0x30,
+
     /* 0x36 */ INTERACTION_SET_NECK_OFF = 0x36,
     /* 0x37 */ INTERACTION_SET_NECK_ON = 0x37,
 
     /* 0x3F */ INTERACTION_SET_GAMEBOY_OFF = 0x3F,
-    /* 0x40 */ INTERACTION_SET_GAMEBOY_ON = 040,
+    /* 0x40 */ INTERACTION_SET_GAMEBOY_ON = 0x40,
 };
 
 class PlayerInteractionInfo {
