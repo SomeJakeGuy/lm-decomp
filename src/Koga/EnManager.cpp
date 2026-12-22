@@ -20,8 +20,6 @@
 
 EnObjThought sEnObjThought;
 
-EnObjThought sThought;
-
 namespace Koga {
     // https://decomp.me/scratch/fWEep
     EnManager::EnManager() : mInfoTable(nullptr) {
