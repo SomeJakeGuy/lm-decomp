@@ -49,7 +49,6 @@ struct unkEnManager1Wrapper {
     unkEnManager1* mEnd;
 };
 
-
 // Return types or argument types could be wrong.
 Vec* fn_800E9568(s32);
 s32 fn_800E9594(s32);
@@ -76,9 +75,24 @@ void fn_800E9F5C();
 void fn_800E9F90();
 void fn_800E9FCC();
 void fn_800EA0A8();
-void fn_800EA0E0();
+bool fn_800EA0E0(unkEnManager1*);
 void fn_800EA134();
 void fn_800EA174();
 
+static inline unkEnManager1* nextAlive(unkEnManager1Wrapper* list, unkEnManager1* current) {
+    current = current != nullptr ? current : list->mBegin;
+    while (current != list->mEnd)
+    {
+        if (current->mState == CHARSTATE_2 && fn_800EA0E0(current)) break;
+        current++;
+    }
+    return current;
+}
+
+static inline unkEnManager1Wrapper getEnList() {
+    unkEnManager1Wrapper tmp;
+    fn_800E98E0(&tmp);
+    return tmp;
+}
 
 #endif
