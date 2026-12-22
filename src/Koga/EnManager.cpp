@@ -16,6 +16,9 @@
 #include "Unsorted/Character.hpp"
 #include "System/Scenes/SceneManager.hpp"
 #include "Unsorted/Player.hpp"
+#include "Unsorted/PlayerStatus.hpp"
+
+EnObjThought sEnObjThought;
 
 EnObjThought sThought;
 
@@ -43,13 +46,13 @@ namespace Koga {
         _E44 = 1;
         s32 maxPoint = SceneManager::lbl_804D80B0 + 1;
 
-        for (int i = 0; i < maxPoint; i++) {
+        for (s32 i = 0; i < maxPoint; i++) {
             _E08[i].fn_800E616C(&_E08[i].mPosition);
         }
         Character::fn_80068EF8();
 
         unkEnManager1* currElm = &_4[0];
-        for (int j = 0; j < maxPoint; currElm++, j++) {
+        for (s32 j = 0; j < maxPoint; currElm++, j++) {
             AppearPointSlot* appearPoint = &_E08[j];
             EnThought* temp4 = fn_800E5A14(nullptr);
             currElm->fn_800E9A0C(temp4);
@@ -69,7 +72,7 @@ namespace Koga {
         for (i2 = 0; i2 < 4; i2++) {
             temp4 = EnTypesManager::fn_800DB06C(i2);
             currElm2 = startElm;
-            for (int k = 0; k < fn_800E5E60(i2); k++, currElm2++, startElm++) {
+            for (s32 k = 0; k < fn_800E5E60(i2); k++, currElm2++, startElm++) {
                 EnThought* temp5 = fn_800E5A14(temp4);
                 currElm2->fn_800E9A0C(temp5);
                 currElm2->fn_800E9ACC();
@@ -104,7 +107,7 @@ namespace Koga {
         s32 luigiAppearPoint = 0;
 
         while (true) {
-            int fieldIndex = pCharacterInfo->searchItemInfo("name");
+            s32 fieldIndex = pCharacterInfo->searchItemInfo("name");
             luigiAppearPoint = pCharacterInfo->findEntryByValue(fieldIndex, "luigi", luigiAppearPoint);
             if (luigiAppearPoint == -1) {
                 return pCharacterInfo->getDataEntryNum();
@@ -127,7 +130,7 @@ namespace Koga {
         s32 idx = 0;
 
         while (true) {
-            int fieldIndex = pChar->searchItemInfo("name");
+            s32 fieldIndex = pChar->searchItemInfo("name");
             idx = pChar->findEntryByValue(fieldIndex, "luige", idx);
             if (idx == -1) {
                 idx = pChar->getDataEntryNum();
@@ -157,9 +160,7 @@ namespace Koga {
     // https://decomp.me/scratch/Ztuvi
     Vec* EnManager::fn_800E5564(s32 param_1) {
         if (_E44 != 0) {
-            // This probably pulls 0x0 from whatever object this is
-            void* someObj = fn_800AD39C(param_1);
-            //return someObj->_0; // At least, thats what it looks like?
+            return fn_800AD39C(param_1)->mPos;
         }
 
         return &_E08[param_1].mPosition;
@@ -168,8 +169,7 @@ namespace Koga {
     // https://decomp.me/scratch/cBw99
     u32 Koga::EnManager::fn_800E55AC(s32 param_1) {
         if (_E44 != 0) {
-            void* someObj = fn_800AD39C(param_1);
-            //return someObj->_24; // This probably pulls 0x24 from whatever object this is
+            return fn_800AD39C(param_1)->_24;
         }
 
         return _E08[param_1]._18;
@@ -202,20 +202,18 @@ namespace Koga {
 
     // https://decomp.me/scratch/AfFrv
     s32 EnManager::fn_800E5784(JGeometry::TVec3f* pParam_1, JGeometry::TVec3f* out) {
-        int returnVal = -1;
-        int maxAppear = SceneManager::lbl_804D80B0 + 1;
+        s32 returnVal = -1;
+        s32 maxAppear = SceneManager::lbl_804D80B0 + 1;
         f32 lowVal = MAX_FLOAT;
 
         if (maxAppear == 1 && out == nullptr) {
             return 0;
         }
 
-        for (int i = 0; i < maxAppear; i++) {
+        for (s32 i = 0; i < maxAppear; i++) {
             Vec* tVar;
             if (_E44 != 0) {
-            // This probably pulls 0x0 from whatever object this is
-            void* someObj = fn_800AD39C(i);
-            //tVar = someObj->_0; // At least thats what it looks like
+                tVar = fn_800AD39C(i)->mPos;
             } else {
                 AppearPointSlot* tempVar = &_E08[i];
                 tVar = &tempVar->mPosition;

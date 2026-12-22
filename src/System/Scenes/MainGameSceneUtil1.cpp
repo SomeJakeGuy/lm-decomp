@@ -16,6 +16,7 @@
 #include "System/Scenes/SceneFunctionCalls.hpp"
 #include "System/Scenes/SelectScene.hpp"
 #include "System/80009584.hpp"
+#include "Unsorted/PlayerStatus.hpp"
 #include "macros.h"
 
 MainGameSceneHelper::MainGameSceneHelper() {
@@ -41,14 +42,12 @@ namespace MainGameScene {
         return lbl_804D80D0;
     }
 
-    // Requires that fn_800AD39C and its resulting struct/class be decompiled more.
     void fn_8000C3C0() {
         FORCE_DONT_INLINE; // Needed to avoid inlining in fn_8000C49C
-        s32 recvMsg = OSReceiveMessage(&lbl_803A3B10.mMsgQueue, lbl_803A3B10.mMsgReceive, OS_MESSAGE_NOBLOCK);
+        s32 recvMsg = OSReceiveMessage(&lbl_803A3B10.mMsgQueue, &lbl_803A3B10.mMsgReceive, OS_MESSAGE_NOBLOCK);
         if (recvMsg != 0) {
             if (fn_8000C8D8()) {
-                // calls fn_800AD39C(0) around here and gets the 0x55 byte
-                if (SceneManager::sTotalFrameCount >= 2) {
+                if (SceneManager::sTotalFrameCount >= 2 && fn_800AD39C(0)->_55) {
                     lbl_804D80C4 = 2;
                     lbl_804D8438 = 0;
                     setFrameRateDivisor(FRAME_INTERVAL_60FPS);

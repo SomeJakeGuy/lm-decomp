@@ -7,7 +7,6 @@
 class Character;
 
 void* fn_800AD3C0();
-void* fn_800AD39C(long); //Probably a player object, unsure
 void fn_800AD54C(s32, int, void*);
 void fn_800AB3A8(void*, s32);
 void fn_8002456C();
@@ -75,6 +74,9 @@ void fn_80097F00(Character*);
 void fn_800BF66C();
 void fn_800AB250(void*, Character*, Character*, Character*); // Attaches the Poltergust to the arg1/actor
 void fn_8018A358(JGeometry::TVec3f*, u16); // Maybe play sound effect at position?
+
+void fn_80019B7C();
+void fn_80019C40();
 
 extern s32 lbl_804D07C8;
 extern u32 lbl_804D8178;

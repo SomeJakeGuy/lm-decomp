@@ -13,6 +13,7 @@
 #include "Unsorted/EventScript.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
 #include "Unsorted/PlayerInteraction.hpp"
+#include "Unsorted/PlayerStatus.hpp"
 #include "macros.h"
 
 dummy_float_data()
@@ -533,13 +534,11 @@ s8 Event::canStart() {
         return 0;
     }
 
-    // Requires full decompilation of the return fn_800AD39C, as this checks 0x94
-    if (fn_800AD39C(0) && (mNum == 30 || mNum == 40 || mNum == 84)) {
+    if (fn_800AD39C(0)->_94 == 1 && (mNum == 30 || mNum == 40 || mNum == 84)) {
         return 0;
     }
     
-    // Requires full decompilation of the return fn_800AD39C, as this checks 0x48
-    if (fn_800AD39C(0)) {
+    if (fn_800AD39C(0)->_48 == 0) {
         return 0;
     }
 

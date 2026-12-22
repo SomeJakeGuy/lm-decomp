@@ -89,7 +89,6 @@ extern void fn_8003AE7C();
 extern void fn_8003AEA0();
 
 // MainGameUtils call these, unsure of types/args
-extern void* fn_800AD39C(s32); //Probably a player object, unsure
 extern s32 lbl_804D8438;
 extern void fn_8018A678(s32);
 extern void fn_8015FD68(void*);
