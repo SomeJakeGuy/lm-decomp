@@ -1,12 +1,13 @@
 #include <JSystem/JKernel/JKRMemArchive.hpp>
+#include <JSystem/JGeometry/JGVec3.hpp>
+#include <JSystem/JKernel/JKRFileFinder.hpp>
+#include <JSystem/JUtility/JUTGamePad.hpp>
+#include <dolphin/gx/GXStruct.h>
 #include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
 
 #include "Unsorted/EventScript.hpp"
-#include "JSystem/JGeometry/JGVec3.hpp"
-#include "JSystem/JKernel/JKRFileFinder.hpp"
-#include "JSystem/JUtility/JUTGamePad.hpp"
 #include "Koga/GameModeUtil.hpp"
 #include "System/80009584.hpp"
 #include "System/MathUtils.hpp"
@@ -26,11 +27,8 @@
 #include "Unsorted/MoveObj.hpp"
 #include "Unsorted/Player.hpp"
 #include "Unsorted/PlayerInteraction.hpp"
-#include "dolphin/gx/GXStruct.h"
-#include "dolphin/macros.h"
-#include "dolphin/types.h"
+#include "Unsorted/PlayerStatus.hpp"
 #include "macros.h"
-#include "types.h"
 
 #define MAX_COMMANDS 131
 
@@ -647,7 +645,7 @@ s32 EventScript::execute() {
             }
 
             fn_80043F88();
-            strcpy(mJumpLabel, mOptionLabels[temp]);
+            strcpy(mJumpLabel, mOptionTexts[temp]);
             jumpToLabel();
             break;
         }
@@ -690,7 +688,6 @@ s32 EventScript::execute() {
     do {
         mCurrentCommand = readCommand();
 
-        // Switch case for every EventCommand
         switch (mCurrentCommand) {
             case EVENT_CMD_WINDOW: {
                 mCurrentWindow = readNumArg();
@@ -727,6 +724,7 @@ s32 EventScript::execute() {
                 getPlayer(0)->mFlags |= MoveObj::FLAG_STOP_MOVEMENT;
                 getPlayer(0)->setVelocity(CONVERT_VEC_REF(gZeroVec));
                 getPlayer(0)->fn_80068238(0);
+                break;
             }
             case EVENT_CMD_LUIGIFREE: {
                 getPlayer(0)->mFlags &= ~ MoveObj::FLAG_STOP_MOVEMENT;
@@ -796,11 +794,11 @@ s32 EventScript::execute() {
                 break;
             }
             case EVENT_CMD_SE: {
-                fn_8018A350(nullptr, readNumArg());
+                fn_8018A358(nullptr, readNumArg());
                 break;
             }
             case EVENT_CMD_LEVSE: {
-                fn_8018A350(nullptr, readNumArg());
+                fn_8018A358(nullptr, readNumArg());
                 break;
             }
             case EVENT_CMD_LEVSTOP: {
@@ -827,6 +825,14 @@ s32 EventScript::execute() {
                 lbl_804D07C8 = readNumArg();
                 break;
             }
+            case EVENT_CMD_PLIGHT: {
+                if (readNumArg() != 0) {
+                    fn_80019B7C();
+                } else {
+                    fn_80019C40();
+                }
+                break;
+            }
             case EVENT_CMD_PATHLIGHT: {
                 readStrArg(mJumpLabel);
                 fn_800F3D38(mJumpLabel);
@@ -838,13 +844,14 @@ s32 EventScript::execute() {
                 break;
             }
             case EVENT_CMD_PATHLIGHTEND: {
-                void fn_800F3D2C();
+                fn_800F3D2C();
                 break;
             }
             case EVENT_CMD_WARP: {
                 MapNumber map = static_cast<MapNumber>(readNumArg());
                 SceneManager::sCurrSceneId = SCENE_BOOT;
                 SceneManager::sNextMapNo = map;
+                break;
             }
             case EVENT_CMD_WARPMOVE: {
                 ScreenTransitionCtrl::requestTransition();
@@ -875,6 +882,7 @@ s32 EventScript::execute() {
             }
             case EVENT_CMD_ANYKEY: {
                 mState = EVENT_STATE_WAIT_KEY;
+                break;
             }
             case EVENT_CMD_CHOICE: {
                 s32 n = 0;
@@ -1001,7 +1009,16 @@ s32 EventScript::execute() {
                 break;
             }
             case EVENT_CMD_GHOSTTOTAL: {
-                void* temp3 = fn_800AD39C(0); // Needs Further decompilation.
+                u32 total = fn_800AD39C(0)->mGhostsCaptured;
+                u32 needed = readNumArg();
+                readStrArg(mJumpLabel);
+                if (total >= needed) {
+                    jumpToLabel();
+                } else {
+                    readStrArg(mJumpLabel);
+                    jumpToLabel();
+                }
+                break;
             }
             case EVENT_CMD_PDEMO: {
                 char name[36];
@@ -1014,8 +1031,14 @@ s32 EventScript::execute() {
                 char name[20];
                 readStrArg(name);
                 Character* target = getCharacterByCodeName(name);
+                s32 offset = readNumArg();
                 targetPos = target->getPosition();
-                // Needs Further decompilation fn_800AD39C(0);
+                if (fn_800AD39C(0)->_28 != 0) {
+                    targetPos.y -= offset;
+                    targetPos.y -= 100.0f;
+                } else {
+                    targetPos.y += offset;
+                }
                 fn_80024774(targetPos, 0);
                 break;
             }
@@ -1024,8 +1047,14 @@ s32 EventScript::execute() {
                 char name[20];
                 readStrArg(name);
                 Character* target = getCharacterByCodeName(name);
+                s32 offset = readNumArg();
                 targetPos = target->getPosition();
-                // Needs Further decompilation fn_800AD39C(0);
+                if (fn_800AD39C(0)->_28 != 0) {
+                    targetPos.y -= offset;
+                    targetPos.y -= 100.0f;
+                } else {
+                    targetPos.y += offset;
+                }
                 fn_80024774(targetPos, 0);
                 break;
             }
@@ -1142,7 +1171,10 @@ s32 EventScript::execute() {
                 mCounters[0] = 5;
                 for (s32 n = 0; n < 5; n++) {
                     u32 threshold = readNumArg();
-                    // Needs Further decompilation fn_800AD39C(0);
+                    if (fn_800AD39C(0)->mBoosCaptured <= threshold) {
+                        mCounters[0] = n;
+                        break;
+                    }
                 }
                 break;
             }

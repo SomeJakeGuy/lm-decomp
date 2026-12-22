@@ -14,11 +14,11 @@
 #include "System/ResetGX.hpp"
 #include "System/Camera.hpp"
 #include "System/80009584.hpp"
+#include "Unsorted/PlayerStatus.hpp"
 
 namespace MainGameScene {
     s32 lbl_804D80E0;
 
-    // requires fn_800AD39C to be more decompiled
     void fn_8000C90C() {
         if (lbl_804D80E0 != 0) {
             return;
@@ -28,17 +28,18 @@ namespace MainGameScene {
             switch (MainGameScene::sCurMapNo) {
                 case MAP_GALLERY:
                 case MAP_MANSION:
-                    void* temp = fn_800AD39C(0); //checks against the 0x55 byte
-                    lbl_804D80C4 = 3;
-                    lbl_804D8438 = 0;
-                    setFrameRateDivisor(FRAME_INTERVAL_60FPS);
-                    fn_8018A678(1);
-                    fn_8018A2A0(0x3804);
-                    lbl_804D80E0 = 1;
-                    fn_8007220C();
-                    setIntRenderModeVFilter(0x10);
-                    fn_800531B8();
-                    break;
+                    if (fn_800AD39C(0)->_55) {
+                        lbl_804D80C4 = 3;
+                        lbl_804D8438 = 0;
+                        setFrameRateDivisor(FRAME_INTERVAL_60FPS);
+                        fn_8018A678(1);
+                        fn_8018A2A0(0x3804);
+                        lbl_804D80E0 = 1;
+                        fn_8007220C();
+                        setIntRenderModeVFilter(0x10);
+                        fn_800531B8();
+                        break;
+                    }
             }
         }
     }
