@@ -645,7 +645,7 @@ s32 EventScript::execute() {
             }
 
             fn_80043F88();
-            strcpy(mJumpLabel, mOptionTexts[temp]);
+            strcpy(mJumpLabel, mOptionLabels[temp]);
             jumpToLabel();
             break;
         }
@@ -892,8 +892,8 @@ s32 EventScript::execute() {
                     }
 
                     parseStrArg(mOptionLabels[n]);
-                    getMessageLine(parseNumArg(), mOptionLabels[n]);
-                    fn_80043F14(n, mOptionLabels[n]);
+                    getMessageLine(parseNumArg(), mOptionTexts[n]);
+                    fn_80043F14(n, mOptionTexts[n]);
                     n++;
                 }
 
@@ -1055,7 +1055,7 @@ s32 EventScript::execute() {
                 } else {
                     targetPos.y += offset;
                 }
-                fn_80024774(targetPos, 0);
+                fn_80024774(targetPos, 1);
                 break;
             }
             case EVENT_CMD_GHOSTRESET: {
