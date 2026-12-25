@@ -401,7 +401,7 @@ const char* ActorData::getActorName(s32 idx) {
     return sActorData[idx].mActorName;
 }
 
-u16 ActorData::checkFlags(s32 idx, u16 flag) {
+u32 ActorData::checkFlags(s32 idx, u32 flag) {
     ActorData* pData = &sActorData[idx];
     return pData->mFlags & flag;
 }

@@ -83,7 +83,7 @@ public:
     void fn_80068238(s32);
     bool fn_800681E8(const char*); // ACT out the provided animation
 protected:
-    u16 checkFlags(u16 flags);
+    u32 checkFlags(u32 flags);
     void fn_80067F84();
     void fn_80068268(s32, JGeometry::TVec3f&);
     void fn_800682DC(s16);

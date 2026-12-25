@@ -38,7 +38,7 @@ void MoveObj::setPosition(f32 x, f32 y, f32 z) {
     _B4 = fn_80017ADC(mPosition, 0);
 }
 
-u16 MoveObj::checkFlags(u16 flags) {
+u32 MoveObj::checkFlags(u32 flags) {
     return ActorData::checkFlags(getActorType(), flags);
 }
 
