@@ -120,13 +120,12 @@ System/Scenes/SceneManager.cpp:
 System/Scenes/SelectScene.cpp:
 	.text       start:0x8000B8D8 end:0x8000BA4C
 	.data       start:0x8021DB40 end:0x8021DB68
-	.sbss       start:0x804D80C0 end:0x804D80C4
 
 System/Scenes/MainGameScene.cpp:
 	.text       start:0x8000BA4C end:0x8000C36C
 	.data       start:0x8021DB68 end:0x8021DBD8
 	.sdata      start:0x804CFFA0 end:0x804CFFA8
-	.sbss       start:0x804D80C4 end:0x804D80D0
+	.sbss       start:0x804D80C0 end:0x804D80D0
 
 System/Scenes/MainGameSceneUtil1.cpp:
 	.text       start:0x8000C36C end:0x8000C784
@@ -280,12 +279,12 @@ Koga/UnkUtil.cpp:
 
 Koga/Param.cpp:
 	.text       start:0x800BA57C end:0x800BA7E0
-	.data       start:0x80359DCC end:0x80359DFC
+	.data       start:0x80359D80 end:0x80359E00
 	.sdata      start:0x804D2CD0 end:0x804D2CD8
 
 Koga/GameMode.cpp:
 	.text       start:0x800BA7E0 end:0x800BA8C8
-	.data       start:0x80359E18 end:0x80359E44
+	.data       start:0x80359E00 end:0x80359E44
 	.sdata      start:0x804D2CD8 end:0x804D2CE0
 	.sbss       start:0x804D8C48 end:0x804D8C50
 

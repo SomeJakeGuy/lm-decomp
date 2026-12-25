@@ -1,5 +1,8 @@
 #include "Koga/Params.hpp"
 #include "Koga/UnkUtil.hpp"
+#include "macros.h"
+
+dummy_float_data()
 
 TBaseParam::TBaseParam(TParams* params, const char* paramName,
                        unsigned short code)

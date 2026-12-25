@@ -24,8 +24,6 @@ namespace SelectScene {
         destroy
     };
 
-    BOOL gIsHiddenMansion;
-
     void fn_8000B8D8(MainGameSceneHelper* param_1) {
         param_1->mRequestPending = FALSE;
         OSInitMessageQueue(&param_1->mMsgQueue, &param_1->mMsgSend, 1);
@@ -63,7 +61,7 @@ namespace SelectScene {
     }
 
     void init() {
-        gIsHiddenMansion = FALSE;
+        MainGameScene::gIsHiddenMansion = FALSE;
         EventScript::reset();
         fn_800739A4(0);
         fn_800735FC();
