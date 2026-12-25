@@ -28,6 +28,7 @@
 #include "Unsorted/Player.hpp"
 #include "Unsorted/PlayerInteraction.hpp"
 #include "Unsorted/PlayerStatus.hpp"
+#include "dolphin/macros.h"
 #include "macros.h"
 
 #define MAX_COMMANDS 131
@@ -307,6 +308,7 @@ void EventScript::writeTextColors(char*& dst, s32 color) {
 }
 
 EventScript::EventCommand EventScript::parseNextCommand() {
+    FORCE_DONT_INLINE
     return readCommand();
 }
 
@@ -410,15 +412,30 @@ void EventScript::getMessageLine(s32 line, char* out) {
     *dst = '\0';
 }
 
+// Calling the inline scores worse here.
 s32 EventScript::parseNumArg() {
     FORCE_DONT_INLINE
-    return readNumArg();
+    char buffer[8];
+    s32 i = 0;
+
+    // Something funky here comparing to '('
+    if (*mScriptCursor++ == '(') {
+        while (*mScriptCursor != ')') {
+            buffer[i++] = *mScriptCursor++;
+        }
+    }
+
+    buffer[i] = '\0';
+    mScriptCursor++;
+    return atoi(buffer);
 }
 
 s32 EventScript::parseMessageNumArg() {
     FORCE_DONT_INLINE
     char buffer[8];
     s32 i = 0;
+
+    // Something funky here comparing to '('
     if (*mMessageCursor++ == '(') {
         while (*mMessageCursor != ')') {
             buffer[i++] = *mMessageCursor++;
@@ -431,7 +448,19 @@ s32 EventScript::parseMessageNumArg() {
 }
 
 void EventScript::parseStrArg(char* out) {
-    return readStrArg(out);
+    FORCE_DONT_INLINE;
+    s32 i = 0;
+
+    // Something funky here comparing to '"'
+    if (*mScriptCursor == '"') {}
+
+    mScriptCursor++;
+    while (*mScriptCursor != '"') {
+        out[i++] = *mScriptCursor++;
+    }
+
+    out[i] = '\0';
+    mScriptCursor++;
 }
 
 void EventScript::executeActorCmd() {
@@ -479,10 +508,12 @@ void EventScript::executeActorCmd() {
         }
         case EVENT_CMD_STOP: {
             chr->mFlags |= MoveObj::FLAG_STOP_MOVEMENT;
+            chr->setVelocity(CONVERT_VEC_REF(gZeroVec));
             break;
         }
         case EVENT_CMD_FREE: {
             chr->mFlags &= ~MoveObj::FLAG_STOP_MOVEMENT;
+            chr->setVelocity(CONVERT_VEC_REF(gZeroVec));
             break;
         }
         case EVENT_CMD_ACTIVE: {
@@ -654,11 +685,11 @@ s32 EventScript::execute() {
                 return 0;
             }
 
-            if (sScreenTransitionCtrl.getState() != 0) {
+            if (sScreenTransitionCtrl.getState() != SCREEN_TRANSITION_IDLE) {
                 return 0;
             }
 
-            mState = 0;
+            mState = EVENT_STATE_IDLE;
             return 0;
         }
         case EVENT_STATE_WARP: {
