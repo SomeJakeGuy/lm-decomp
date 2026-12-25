@@ -604,16 +604,14 @@ void Event::update() {
         }
 
         updateFunc();
-        mFlags |= 0x20;
+        mFlags |= EVENT_UPDATED;
     }
 
     mFrameCount++;
 
-    if (!(mFlags & 0x2) && mEndCheck(this) != 1) {
-        fn_800AD39C(0);
+    if ((mFlags & EVENT_SCRIPT_DONE) || mEndCheck(this) == 1 || fn_800AD39C(0)->_48 == 0) {
+        end();
     }
-
-    end();
 }
 
 void Event::end() {
