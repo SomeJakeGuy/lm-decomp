@@ -12,7 +12,6 @@
 #include "Unsorted/Character.hpp"
 #include "Koga/ToolData.hpp"
 
-// TODO This is probably Player.cpp
 
 Vec* fn_800E9568(s32 appearSlotIndex) {
     return Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5564(appearSlotIndex);
@@ -76,7 +75,7 @@ Character* fn_800E97DC(char* param_1) {
     fn_800E98E0(&temp);
 
     for (unkEnManager1* currElm = temp.mBegin; currElm != temp.mEnd; currElm++) {
-        if (currElm->mState != CHARSTATE_2) {
+        if (currElm->mState != unkEnManager1::CHARSTATE_ALIVE) {
             continue;
         }
         Koga::ToolDataIter mRef = currElm->_0->getToolDataIter();
@@ -124,13 +123,13 @@ s32 fn_800E9974(const char* param_1) {
 void unkEnManager1::fn_800E9A0C(EnThought* pParam_1) {
     _0 = pParam_1;
     _8 = Koga::EnTypesManager::fn_800DAC84(pParam_1->getCharacter()->getActorType());
-    mState = CHARSTATE_2;
+    mState = CHARSTATE_ALIVE;
     _C = 0;
 }
 
 // https://decomp.me/scratch/IUVOm
 bool unkEnManager1::fn_800E9A58(s32 param_1) {
-    mState = CHARSTATE_1;
+    mState = CHARSTATE_ALIVE;
     _C = 0;
     bool temp = _0->fn_800C15E0(param_1);
 
@@ -146,14 +145,14 @@ bool unkEnManager1::fn_800E9A58(s32 param_1) {
 
 // 99%, some stack mismanagement
 void unkEnManager1::fn_800E9ACC() {
-    mState = CHARSTATE_1;
+    mState = CHARSTATE_ALIVE;
     _0->fn_800C17EC();
     JGeometry::TVec3f defaultPos = JGeometry::TVec3f(-32000.0f);
     getCharacter()->setPosition(defaultPos.x, defaultPos.y, defaultPos.z);
 }
 
 void unkEnManager1::fn_800E9B44() {
-    if (mState == CHARSTATE_2) {
+    if (mState == CHARSTATE_ALIVE) {
         _0->fn_800BF81C();
     }
 }
@@ -192,7 +191,7 @@ void unkEnManager1::fn_800E9CDC() {
 }
 
 void unkEnManager1::fn_800E9B74() {
-    if (mState != CHARSTATE_2) return;
+    if (mState != CHARSTATE_ALIVE) return;
     Character* character = getCharacter();
 }
 

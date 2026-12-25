@@ -6,7 +6,6 @@
 
 #include "Sato/EnThought.hpp"
 
-// TODO This is probably Player.hpp
 
 namespace Koga {
     class CharacterEvent;
@@ -16,14 +15,14 @@ class EnThought;
 class Character;
 class Player;
 
-enum CharacterState {
-    /* 0 */ DEFAULT_CHARSTATE,
-    /* 1 */ CHARSTATE_1,
-    /* 2 */ CHARSTATE_2
-};
-
 class unkEnManager1 {
 public:
+    enum CharacterState {
+    /* 0 */ DEFAULT_CHARSTATE,
+    /* 1 */ CHARSTATE_DEAD,
+    /* 2 */ CHARSTATE_ALIVE,
+};
+
     unkEnManager1();
     ~unkEnManager1();
 
@@ -86,7 +85,7 @@ static inline unkEnManager1* nextAlive(unkEnManager1Wrapper* list, unkEnManager1
     current = current != nullptr ? current : list->mBegin;
     while (current != list->mEnd)
     {
-        if (current->mState == CHARSTATE_2 && fn_800EA0E0(current)) break;
+        if (current->mState == unkEnManager1::CHARSTATE_ALIVE && fn_800EA0E0(current)) break;
         current++;
     }
     return current;
