@@ -9,7 +9,6 @@ namespace SelectScene {
     void fn_8000B910();
 
     extern Scene sSelectScene;
-    extern BOOL gIsHiddenMansion;
 }
 
 #endif

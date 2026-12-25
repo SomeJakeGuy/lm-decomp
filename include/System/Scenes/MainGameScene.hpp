@@ -7,6 +7,7 @@
 namespace MainGameScene {
     extern Scene sMainGameScene;
 
+    extern BOOL gIsHiddenMansion;
     extern s32 lbl_804D80C4;
     extern s32 lbl_804D80E8;
     extern MapNumber sCurMapNo;

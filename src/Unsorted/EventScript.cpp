@@ -1250,11 +1250,11 @@ s32 EventScript::execute() {
                 break;
             }
             case EVENT_CMD_URALUIGI: {
-                SelectScene::gIsHiddenMansion = TRUE;
+                MainGameScene::gIsHiddenMansion = TRUE;
                 break;
             }
             case EVENT_CMD_OMOTELUIGI: {
-                SelectScene::gIsHiddenMansion = FALSE;
+                MainGameScene::gIsHiddenMansion = FALSE;
                 break;
             }
             case EVENT_CMD_END: {
