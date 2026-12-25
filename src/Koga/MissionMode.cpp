@@ -62,12 +62,6 @@ namespace Koga {
         return sMissionMode;
     }
 
-    //Needed for data ordering
-    void unk() {
-        char data[10];
-        sprintf(data, "/Map/map");
-    }
-
     void MissionMode::init() {
         char mapName[128];
 
