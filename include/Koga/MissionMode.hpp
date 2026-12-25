@@ -4,6 +4,9 @@
 #include <JSystem/JORReflexible.hpp>
 #include "Koga/GameMode.hpp"
 
+#define MAP_JMP_FOLDER 'JMP '
+#define MAP_PATH_FOLDER 'PATH'
+
 class CharacterColManager;
 class JmpMessageSender;
 class JKRArchive;

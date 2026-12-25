@@ -67,7 +67,7 @@ namespace Koga {
         ToolData::JMapData* getPathResource(const char* pName) {
             MissionMode* missionMode = MissionMode::getMissionMode();
 
-            return reinterpret_cast<ToolData::JMapData*>(missionMode->getMapArchiveResource(pName, 'PATH'));
+            return reinterpret_cast<ToolData::JMapData*>(missionMode->getMapArchiveResource(pName, MAP_PATH_FOLDER));
         }
 
         void addJmpReceiver(MessageReceiver* pReceiver) {

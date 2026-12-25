@@ -76,9 +76,8 @@ namespace Koga {
             mMapData = new ToolData[jmpFileCount];
 
             JKRFileFinder* jmpFile = mMapArchive->getFirstFile("/jmp");
-            for (int i = 0; i < jmpFileCount; i++, jmpFile->findNextFile()) {
-                //Why the space lol
-                mMapData[i].attach((ToolData::JMapData*)mMapArchive->getResource('JMP ', jmpFile->mBase.mFileName));
+            for (s32 i = 0; i < jmpFileCount; i++, jmpFile->findNextFile()) {
+                mMapData[i].attach((ToolData::JMapData*)mMapArchive->getResource(MAP_JMP_FOLDER, jmpFile->mBase.mFileName));
             }
             delete jmpFile;
         }
@@ -100,7 +99,6 @@ namespace Koga {
 
     void MissionMode::loadCollisionInfo(const char* pFile, const char* pPath) {
         MapCol* curColl = MapCol::getCurMapCol();
-
         curColl->load(mMapArchive->getResource(pFile), mMapArchive->getResource(pPath));
     }
 
@@ -144,7 +142,7 @@ namespace Koga {
     //https://decomp.me/scratch/FshSz
     ToolData* MissionMode::getJmpResource(const char* pName) {
         ToolData jmpToolData;
-        jmpToolData.attach((ToolData::JMapData*)mMapArchive->getResource('JMP ', pName));
+        jmpToolData.attach((ToolData::JMapData*)mMapArchive->getResource(MAP_JMP_FOLDER, pName));
         ToolData* mapData = &mMapData[0];
 
         for (; mapData != &mMapData[mJmpCount] && mapData->getJMapData() != jmpToolData.getJMapData(); mapData++) {}
