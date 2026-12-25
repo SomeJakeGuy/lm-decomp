@@ -50,7 +50,7 @@ bool EnCircleMove::state_0_Behavior() {
     f32 vecXOld = vec.x;
     f32 vecYOld = vec.y;
 
-    zako->getCharacter()->_8A = atan2BAM(vecXOld, vecYOld);
+    zako->getCharacter()->mTargetRotY = atan2BAM(vecXOld, vecYOld);
 
     if (zako->getCharacter()->_B0 != -1) {
         _18 *= -1.0f;

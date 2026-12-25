@@ -62,9 +62,9 @@ namespace Koga {
         void fn_800E4800(char*); // Could also be some buffer/array
         static BOOL fn_800E4A04(u32);
 
-        /* 0x0C */ virtual BOOL vt_0C(ToolDataRef*); // Something with ItemInfo/OpenDoorNo, could be spawning an enemy?
-        /* 0x10 */ virtual BOOL vt_10(ToolDataRef*); // My guess is the opposite, despawning?
-        /* 0x14 */ virtual BOOL vt_14(ToolDataRef*, char*); // Something with Luigi name and setting enemy strategy state?
+        /* 0x0C */ virtual bool vt_0C(ToolDataRef* pRef); // Something with ItemInfo/OpenDoorNo, could be spawning an enemy?
+        /* 0x10 */ virtual bool vt_10(ToolDataRef* pRef); // My guess is the opposite, despawning?
+        /* 0x14 */ virtual bool vt_14(ToolDataRef* pRef, char* pMessage); // Something with Luigi name and setting enemy strategy state?
 
         void fn_800E52BC(ToolData*);
         u32 findLuigiAppearIndex(ToolData*, u32);
@@ -88,7 +88,7 @@ namespace Koga {
         EnThought* fn_800E5A80(s32); // Requires some lbl to be decompiled: lbl_803D7004
         void fn_800E5ABC(s32);
         void fn_800E5AE8(); // Requires some lbl to be decompiled: lbl_80363BF8
-        BOOL fn_800E5B88(); // Requires that fn_800AD39C and its resulting struct/class be decompiled more.
+        BOOL fn_800E5B88();
         s32 fn_800E5BF8(const char*); // I think this depends on MoveObj, which probably need more details from here.
         s32 fn_800E5D18(const char*); // Requires some lbl to be decompiled: lbl_80363B88
         static s32 fn_800E5E60(s32);

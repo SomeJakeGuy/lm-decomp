@@ -58,7 +58,7 @@ s32 fn_800E8438(EnThought* param_1) {
         return itemNum;
     }
 
-    return Koga::EnTypesManager::getEnemyNormalItemTblId(param_1->getCharacter()->_3C);
+    return Koga::EnTypesManager::getEnemyNormalItemTblId(param_1->getCharacter()->getActorType());
 }
 
 
@@ -209,7 +209,7 @@ s32 fn_800E8E78(ToolDataRef* param_1) {
         return -1;
     }
 
-    return Koga::EnTypesManager::fn_800DAB18(char_name);
+    return Koga::EnTypesManager::getActorIndex(char_name);
 }
 
 // Matches except one instruction. Also depends on the getName above to not inline.

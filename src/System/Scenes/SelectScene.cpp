@@ -4,7 +4,9 @@
 #include "System/Scenes/SceneFunctionCalls.hpp"
 #include "System/DisplayUtil.hpp"
 
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/GBHClock.hpp"
+#include "Unsorted/EventScript.hpp"
+#include "dolphin/types.h"
 
 namespace SelectScene {
     static void fn_8000B978();
@@ -59,13 +61,13 @@ namespace SelectScene {
     }
 
     void init() {
-        lbl_804D80C0 = 0;
-        EventScript::fn_80066B9C();
+        MainGameScene::gIsHiddenMansion = FALSE;
+        EventScript::reset();
         fn_800739A4(0);
         fn_800735FC();
         fn_800379F4(&lbl_803CDEB0);
         OpeningScene::sNextSceneID = SCENE_MAIN_GAME;
-        fn_800626B0();
+        resetGBHClock();
         MainGameScene::sCurMapNo = MAP_MANSION;
         fn_8004CED4();
     }

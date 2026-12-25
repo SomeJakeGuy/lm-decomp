@@ -115,12 +115,12 @@ void EnThought::reset() {
     Character* character = getCharacter();
     if (_808 != nullptr) {
         _808->_E8 = 4;
-        character->_84 = 0;
-        character->_86 = 0;
-        character->_88 = 0;
-        character->_8A = 0;
-        character->_8C = 0;
-        character->_8E = 0;
+        character->mRotX = 0;
+        character->mTargetRotX = 0;
+        character->mRotY = 0;
+        character->mTargetRotY = 0;
+        character->mRotZ = 0;
+        character->mTargetRotZ = 0;
         character->setVelocity(CONVERT_VEC_REF(gZeroVec));
         ToolDataRef ref = getToolDataRef();
         if (ref.isValid()) {
