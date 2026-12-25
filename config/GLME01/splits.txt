@@ -263,9 +263,22 @@ Unsorted/SimpleDraw.cpp:
 	.rodata     start:0x8020C420 end:0x8020C430
 	.sdata2     start:0x804DAEF0 end:0x804DAF08
 
+Unsorted/800ACFC4.cpp:
+	.text       start:0x800ACFC4 end:0x800AD39C
+	.sdata2     start:0x804DB4F0 end:0x804DB4F8
+
 Unsorted/PlayerInteraction.cpp:
-	.text       start:0x800AD19C end:0x800AD5AC
+	.text       start:0x800AD39C end:0x800AD5AC
 	.sdata2     start:0x804DB4F8 end:0x804DB508
+
+Unsorted/Player.cpp:
+	.text       start:0x800AD5AC end:0x800B9D1C
+	.ctors      start:0x8020BBAC end:0x8020BBB0
+	.rodata     start:0x8020C748 end:0x8020C7B8
+	.data       start:0x80359A68 end:0x80359D80
+	.sdata      start:0x804D2B30 end:0x804D2CD0
+	.sbss       start:0x804D8C38 end:0x804D8C48
+	.sdata2     start:0x804DB508 end:0x804DB5F8
 
 Koga/GameModeUtil.cpp:
 	.text       start:0x800B9D1C end:0x800B9F7C
