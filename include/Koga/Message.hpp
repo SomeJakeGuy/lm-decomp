@@ -10,8 +10,8 @@ namespace Koga {
 }
 
 class MessageReceiver;
-typedef bool (MessageReceiver::*MessageCallback1)(Koga::ToolDataIter* pRef);
-typedef bool (MessageReceiver::*MessageCallback2)(Koga::ToolDataIter* pRef, char* pName);
+typedef bool (MessageReceiver::*MessageCallback1)(Koga::ToolDataIter* pIter);
+typedef bool (MessageReceiver::*MessageCallback2)(Koga::ToolDataIter* pIter, char* pName);
 
 class MessageSender {
 public:
@@ -20,8 +20,8 @@ public:
     /* 0x08 */ virtual ~MessageSender();
     /* 0x0C */ virtual void vt_0C() = 0;
     /* 0x10 */ virtual void vt_10() = 0;
-    /* 0x14 */ virtual bool vt_14(MessageCallback1 fn, Koga::ToolDataIter* pRef);
-    /* 0x18 */ virtual bool vt_18(MessageCallback2 fn, Koga::ToolDataIter* pRef, char* pName);
+    /* 0x14 */ virtual bool vt_14(MessageCallback1 fn, Koga::ToolDataIter* pIter);
+    /* 0x18 */ virtual bool vt_18(MessageCallback2 fn, Koga::ToolDataIter* pIter, char* pName);
 
     bool addReceiver(MessageReceiver* pReceiver);
 
@@ -33,9 +33,9 @@ class IMessageReceiver {
 public:
     //Seems to be inlined where its used and doesn't show up in the final binary
     /* 0x08 */ inline virtual ~IMessageReceiver() { }
-    /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pRef) = 0;
-    /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pRef) = 0;
-    /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pRef, char* pName) = 0;
+    /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pIter) = 0;
+    /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pIter) = 0;
+    /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pIter, char* pName) = 0;
 };
 
 class MessageReceiver : public IMessageReceiver {
@@ -43,9 +43,9 @@ public:
     MessageReceiver();
 
     /* 0x08 */ virtual ~MessageReceiver();
-    /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pRef);
-    /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pRef);
-    /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pRef, char* pName);
+    /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pIter);
+    /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pIter);
+    /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pIter, char* pName);
 };
 
 #endif

@@ -176,21 +176,21 @@ Koga::ToolDataIter* fn_800E8D1C(Koga::ToolDataIter* temp, const char* pName) {
 
 // Needed to match isNameValid/Money for now, otherwise it inlines this function.
 // https://decomp.me/scratch/JdML7
-const char* fn_800E8DAC(Koga::ToolDataIter* pRef) {
+const char* fn_800E8DAC(Koga::ToolDataIter* pIter) {
     FORCE_DONT_INLINE;
-    return pRef->getStringValue("name");
+    return pIter->getStringValue("name");
 }
 
-void fn_800E8E0C(Koga::ToolDataIter* pRef, bool* param_2) {
-    if (fn_800E91B8(pRef)) {
+void fn_800E8E0C(Koga::ToolDataIter* pIter, bool* param_2) {
+    if (fn_800E91B8(pIter)) {
         return;
     }
 
-    if (fn_800E9224(pRef)) {
+    if (fn_800E9224(pIter)) {
         return;
     }
 
-    s32 temp = fn_800E8E78(pRef);
+    s32 temp = fn_800E8E78(pIter);
     if (temp < 0) {
         return;
     }
@@ -209,10 +209,10 @@ s32 fn_800E8E78(Koga::ToolDataIter* param_1) {
 
 // Matches except one instruction. Also depends on the getName above to not inline.
 // https://decomp.me/scratch/wZ68w
-bool fn_800E91B8(Koga::ToolDataIter* pRef) {
+bool fn_800E91B8(Koga::ToolDataIter* pIter) {
     bool nameValid = true;
 
-    if (pRef->isValid() && strcmp(fn_800E8DAC(pRef), "nothing") != 0) {
+    if (pIter->isValid() && strcmp(fn_800E8DAC(pIter), "nothing") != 0) {
         nameValid = false;
     }
 
@@ -221,11 +221,11 @@ bool fn_800E91B8(Koga::ToolDataIter* pRef) {
 
 // Matches except one instruction. Also depends on the getName above to not inline.
 // https://decomp.me/scratch/WT1gF
-bool fn_800E9224(Koga::ToolDataIter* pRef) {
+bool fn_800E9224(Koga::ToolDataIter* pIter) {
     bool nameMoney = false;
 
-    if (pRef->isValid()) {
-        if (strcmp(fn_800E8DAC(pRef), "money") == 0) {
+    if (pIter->isValid()) {
+        if (strcmp(fn_800E8DAC(pIter), "money") == 0) {
             nameMoney = true;
         }
     }

@@ -72,9 +72,9 @@ namespace Koga {
     public:
         EnemyGenManager();
         /* 0x08 */ virtual ~EnemyGenManager();
-        /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pRef); // Checks to see if input is a generator, maybe something to do with adding/loading?
-        /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pRef); // Maybe something to do with removing / deleting
-        /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pRef, char* pMessage);
+        /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pIter); // Checks to see if input is a generator, maybe something to do with adding/loading?
+        /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pIter); // Maybe something to do with removing / deleting
+        /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pIter, char* pMessage);
 
         void fn_800C2F44();
         void fn_800C2FE8(void*); // Need to validate arg / return type.

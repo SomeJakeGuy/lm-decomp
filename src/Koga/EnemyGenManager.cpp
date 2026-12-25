@@ -140,10 +140,10 @@ namespace Koga {
     }
 
     // https://decomp.me/scratch/w96BL
-    bool EnemyGenManager::vt_0C(Koga::ToolDataIter* pRef) {
+    bool EnemyGenManager::vt_0C(Koga::ToolDataIter* pIter) {
         const char* entryName;
         const char* genType;
-        Koga::ToolDataIter localRef = *pRef;
+        Koga::ToolDataIter localRef = *pIter;
         if (!localRef.getToolData()->getValue(localRef.getEntryIndex(), "name", &entryName)) {
             return false;
         }
@@ -183,10 +183,10 @@ namespace Koga {
     }
 
     // https://decomp.me/scratch/2kU0Q
-    bool EnemyGenManager::vt_10(Koga::ToolDataIter* pRef) {
+    bool EnemyGenManager::vt_10(Koga::ToolDataIter* pIter) {
         // This does some pass by value maybe or copy constructor? dunno, something like that
-        Koga::ToolData* pData = pRef->getToolData();
-        s32 entryIdx = pRef->getEntryIndex();
+        Koga::ToolData* pData = pIter->getToolData();
+        s32 entryIdx = pIter->getEntryIndex();
         const char* isGenerator;
 
         if (!pData->getValue(entryIdx, "name", &isGenerator)) {
@@ -211,10 +211,10 @@ namespace Koga {
     }
 
     // https://decomp.me/scratch/Js1a9
-    bool EnemyGenManager::vt_14(Koga::ToolDataIter* pRef, char* message) {
+    bool EnemyGenManager::vt_14(Koga::ToolDataIter* pIter, char* message) {
         // This does some pass by value maybe or copy constructor? dunno, something like that
-        Koga::ToolData* pData = pRef->getToolData();
-        s32 entryIdx = pRef->getEntryIndex();
+        Koga::ToolData* pData = pIter->getToolData();
+        s32 entryIdx = pIter->getEntryIndex();
         const char* isGenerator;
 
         if (!pData->getValue(entryIdx, "name", &isGenerator)) {
