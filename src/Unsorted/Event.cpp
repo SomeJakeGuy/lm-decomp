@@ -836,7 +836,7 @@ s8 Event::fn_8002CB20(Event*) {
     return 0;
 }
 
-s8 Event::fn_8002CB28() {
+void Event::fn_8002CB28() {
     SceneManager::sSceneChangePending = 0;
     fn_8002456C();
     fn_800F3D2C();
