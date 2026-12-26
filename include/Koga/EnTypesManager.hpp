@@ -1,5 +1,5 @@
-#ifndef EN_TYPES_MANAGER_H_
-#define EN_TYPES_MANAGER_H_
+#ifndef EN_TYPES_MANAGER_HPP
+#define EN_TYPES_MANAGER_HPP
 
 #include <dolphin/types.h>
 #include <types.h>
@@ -58,11 +58,11 @@ namespace Koga {
         static EnTypesManager* getManager() { return sManager; }
 
         void loadCTPParams(); // Loads "/param/ctp/%s.prm" in some sprintf loop
-        static const char* fn_800DAAF8(s32); //Unsure about return type/args. Maybe static?
-        static s32 getActorIndex(const ToolDataIter&);
-        static s32 getActorIndex(const char*); //Maybe static?
-        static s32 fn_800DAC84(s32); //Unsure about return type/args. Maybe static
-        static s32 fn_800DAD00(s32);
+        static const char* getActorName(s32 idx);
+        static s32 getActorIndex(const char* pName);
+        static s32 getActorIndex(const ToolDataIter& rIter);
+        static s32 getPoolIndex(s32 actorType);
+        static s32 getPoolMaxMtxNum(s32 actorType);
 
         // Various EnemyParam helpers
         static s32 getEnemyLife(int);
@@ -92,7 +92,8 @@ namespace Koga {
         static s32 getEnemyElement(int);
         static bool getEnemyCheckBox(int);
 
-        static s32 fn_800DB06C(s32);
+        EnThought* fn_800DB034(void*); // could be static
+        static s32 getPoolActorType(s32);
     public:
         /* 0x04 */ EnemyParam* mEnParams;
 
@@ -100,8 +101,5 @@ namespace Koga {
     };
 
 };
-
-// All of these are referenced in EnManager. No arg types or return types are guaranteed.
-EnThought* fn_800DB034(void*);
 
 #endif

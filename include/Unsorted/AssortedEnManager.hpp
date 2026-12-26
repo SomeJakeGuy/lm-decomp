@@ -16,7 +16,6 @@ void fn_800F3D2C();
 void fn_800F3F9C();
 void fn_800F3D2C();
 u32 fn_80017ADC(JGeometry::TVec3f, int);
-u32 fn_80187920(u32); // Probably not a u32 return, much more complex, but probably some JAudio stuff
 void* fn_801879EC(u32, char*);
 void fn_80121C38();
 void fn_80122654();

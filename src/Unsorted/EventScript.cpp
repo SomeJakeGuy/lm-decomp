@@ -492,7 +492,7 @@ void EventScript::executeActorCmd() {
         }
         case EVENT_CMD_PATH: {
             readStrArg(name);
-            void* path = fn_801879EC(ActorData::getGroupID(chr->mActorType), name);
+            void* path = fn_801879EC(ActorData::getModelID(chr->mActorType), name);
             chr->_F0 = 0.0f;
             chr->mPath = path;
             chr->mBasePathPosition = chr->mPosition;

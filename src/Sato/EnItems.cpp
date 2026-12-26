@@ -364,7 +364,7 @@ void EnKey::EnItem_fn_800D00B0() {
 bool EnKey::EnFiniteItem_fn_800D1318() { return true; }
 
 void EnMarioItem::initItemParams() {
-    const char* name = Koga::EnTypesManager::fn_800DAAF8(getZako()->getCharacter()->getActorType());
+    const char* name = Koga::EnTypesManager::getActorName(getZako()->getCharacter()->getActorType());
     char paramFilename[128];
     snprintf(paramFilename, 128, "/param/th/EnItem_%s.prm", name);
     mItemParams.load(paramFilename, getGameArc());

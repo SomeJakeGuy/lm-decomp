@@ -136,7 +136,7 @@ void fn_800E87B0(u8* param_1, s32 param_2) {
                 continue;
             }
 
-            *param_1 = ActorData::getGroupID(temp);
+            *param_1 = ActorData::getModelID(temp);
         }
     }
 }
@@ -195,7 +195,7 @@ void fn_800E8E0C(Koga::ToolDataIter* pIter, bool* param_2) {
         return;
     }
 
-    param_2[ActorData::getGroupID(temp)] = 1;
+    param_2[ActorData::getModelID(temp)] = 1;
 }
 
 s32 fn_800E8E78(Koga::ToolDataIter* param_1) {

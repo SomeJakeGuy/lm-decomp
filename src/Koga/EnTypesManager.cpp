@@ -6,24 +6,27 @@
 #include "Koga/ToolData.hpp"
 #include "Koga/UnkUtil.hpp"
 #include "Unsorted/ActorData.hpp"
-#include "Unsorted/AssortedEnManager.hpp"
+#include "Unsorted/80187920.hpp"
 #include "dolphin/macros.h"
-#include "macros.h"
 
 dummy_float_data()
 enemies_float_data()
 
-struct SomeIntStruct {
-    s32 _0;
-    s32 _4;
+struct ActorPoolInfo {
+    s32 mMaxMtxNum; // Max matrices allocated for S3DModel
+    s32 mActorType;
 };
 
-// TODO figure this out and stick this in the appropriate class/place
-// _0 is probably GroupID here
-SomeIntStruct intStruct[4] = {{5, 72}, {32, 222}, {130, 11}, {318, 177}};
-inline s32 forLine(u32 val) {
+ActorPoolInfo sActorPool[4] = {
+    {5, 72}, 
+    {32, 222}, 
+    {130, 11}, 
+    {318, 177}
+};
+
+inline s32 findPoolIndex(u32 val) {
     for (s32 i = 0; i < 4; i++) {
-        if (val <= intStruct[i]._0) {
+        if (val <= sActorPool[i].mMaxMtxNum) {
             return i;
         }
     }
@@ -83,7 +86,7 @@ namespace Koga {
         sManager = nullptr;
     }
 
-    const char* EnTypesManager::fn_800DAAF8(s32 idx) {
+    const char* EnTypesManager::getActorName(s32 idx) {
        return ActorData::getActorName(idx);
     }
 
@@ -112,14 +115,14 @@ namespace Koga {
         return -1;
     }
 
-    s32 EnTypesManager::fn_800DAC84(s32 idx) {
-        u32 groupID = fn_80187920(ActorData::getGroupID(idx));
-        return forLine(groupID);
+    s32 EnTypesManager::getPoolIndex(s32 actorType) {
+        u32 mtxNum = fn_80187920(ActorData::getModelID(actorType));
+        return findPoolIndex(mtxNum);
     }
 
-    s32 EnTypesManager::fn_800DAD00(s32 idx) {
-        u32 groupID = fn_80187920(ActorData::getGroupID(idx));
-        return intStruct[forLine(groupID)]._0;
+    s32 EnTypesManager::getPoolMaxMtxNum(s32 actorType) {
+        u32 mtxNum = fn_80187920(ActorData::getModelID(actorType));
+        return sActorPool[findPoolIndex(mtxNum)].mMaxMtxNum;
     }
 
     s32 EnTypesManager::getEnemyLife(int enemyIdx) {
@@ -230,7 +233,7 @@ namespace Koga {
         return getManager()->mEnParams[enemyIdx].mCheckBox.get() & 1;
     }
 
-    s32 EnTypesManager::fn_800DB06C(s32 idx) {
-        return intStruct[idx]._4;
+    s32 EnTypesManager::getPoolActorType(s32 idx) {
+        return sActorPool[idx].mActorType;
     }
 }
