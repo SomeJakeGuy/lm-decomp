@@ -3,9 +3,11 @@
 #include "Koga/EnTypesManager.hpp"
 #include "Koga/EnManager.hpp"
 #include "Koga/ParamInst.hpp"
+#include "Koga/ToolData.hpp"
 #include "Koga/UnkUtil.hpp"
 #include "Unsorted/ActorData.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
+#include "dolphin/macros.h"
 #include "macros.h"
 
 dummy_float_data()
@@ -85,17 +87,8 @@ namespace Koga {
        return ActorData::getActorName(idx);
     }
 
-    s32 EnTypesManager::fn_800DABA4(Koga::ToolDataIter* param_1) {
-        const char* name;
-
-        if (param_1->isValid() && param_1->getToolData()->getValue(param_1->mEntryIndex, "name", &name)) {
-            return EnTypesManager::getActorIndex(name);
-        }
-
-        return -1;
-    }
-
     s32 EnTypesManager::getActorIndex(const char* pName) {
+        FORCE_DONT_INLINE
         u32 nameHash = hashStringSeperate(pName);
 
         for (u32 i = 0; i < ACTOR_COUNT; i++) {
@@ -104,6 +97,16 @@ namespace Koga {
                     return i;
                 }
             }
+        }
+
+        return -1;
+    }
+
+    s32 EnTypesManager::getActorIndex(const Koga::ToolDataIter& rActor) {
+        const char* name;
+
+        if (rActor.isValid() && rActor.getValueUnchecked("name", &name)) {
+            return EnTypesManager::getActorIndex(name);
         }
 
         return -1;

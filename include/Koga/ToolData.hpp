@@ -170,7 +170,7 @@ namespace Koga {
             }
 
             template<typename T>
-            inline bool getValueUnchecked(const char* pKey, T* out) {
+            inline bool getValueUnchecked(const char* pKey, T* out) const {
                 return mToolData->getValue(mEntryIndex, pKey, out);
             }
 
