@@ -44,7 +44,7 @@ public:
     bool fn_800E7650();
 
 
-    inline s32 get_38() const { return _38; }
+    inline s32 getCharacterID() const { return mCharacterID; }
     inline s32 getActorType() const { return mActorType; }
 
     bool checkFlag(u32 flag) { return !!(mFlags & flag); }
@@ -92,7 +92,7 @@ protected:
 public:
     /* 0x004 */ S3DModel* mModel;
     /* 0x008 */ u8 _8[0x30];
-    /* 0x038 */ s32 _38; // Some sort of IDX
+    /* 0x038 */ s32 mCharacterID;
     /* 0x03C */ s32 mActorType; // TODO look at ActorData again after updating this class
     /* 0x040 */ u32 mFlags;
     /* 0x044 */ JGeometry::TVec3f mPosition;

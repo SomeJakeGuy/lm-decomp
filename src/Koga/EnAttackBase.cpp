@@ -29,7 +29,7 @@ bool EnAttackBase::loadAttackParams(const char* pFilePath) {
 
 void EnAttackBase::sendAttack() {
     PlayerInteractionInfo info;
-    info.mSenderID = getZako()->getCharacter()->get_38();
+    info.mSenderID = getZako()->getCharacter()->getCharacterID();
     info._18 = vt_70()->mDamage.get();
     info._20 = EnAttackBase_fn_800DDF58();
     info._24 = 0;

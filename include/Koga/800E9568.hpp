@@ -28,7 +28,7 @@ public:
 
     /* 0x0 */ EnThought* _0;
     /* 0x4 */ CharacterState mState;
-    /* 0x8 */ u32 mPoolIdx;
+    /* 0x8 */ s32 mPoolIdx;
     /* 0xC */ u8 _C;
 
     void fn_800E9A0C(EnThought*);
