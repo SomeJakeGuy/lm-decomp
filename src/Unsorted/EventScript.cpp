@@ -598,7 +598,7 @@ void EventScript::executeActorCmd() {
             break;
         }
         case EVENT_CMD_KILL: {
-            fn_800E97B0(chr->_38);
+            fn_800E97B0(chr->mCharacterID);
             break;
         }
     }
