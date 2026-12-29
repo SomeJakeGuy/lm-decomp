@@ -161,27 +161,19 @@ namespace Koga {
     }
 
     void unkEnManager1::fn_800E9CDC() {
-        Character* cTemp;
-        Koga::ToolDataIter ref = _0->getToolDataIter();
-
-        if (!ToolDataIter::isValid(ref.mToolData, ref.mEntryIndex)) {
+        ToolDataIter iter = _0->getToolDataIter();
+        if (!ToolDataIter::isValid(iter.mToolData, iter.mEntryIndex)) {
             return;
         }
 
         fn_800E6ED0(_0);
 
-        u8 invisible;
-        ref.getValueUnchecked("invisible", &invisible);
+        u8 invisible = 0;
+        iter.getValueUnchecked("invisible", &invisible);
         if (invisible != 0) {
-            if (_0 == nullptr) {
-                cTemp = _0->getCharacter();
-            }
-            cTemp->setInvisible();
+            getCharacter()->setInvisible();
         } else {
-            if (_0 == nullptr) {
-                cTemp = _0->getCharacter();
-            }
-            cTemp->setVisible();
+            getCharacter()->setVisible();
         }
     }
 
