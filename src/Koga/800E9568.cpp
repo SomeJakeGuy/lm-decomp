@@ -71,11 +71,10 @@ void fn_800E97B0(s32 param_1) {
 
 Character* fn_800E97DC(char* param_1) {
     const char* temp2;
-    unkEnManager1Wrapper temp = unkEnManager1Wrapper();
-    fn_800E98E0(&temp);
+    Koga::unkEnManager1Wrapper temp = fn_800E98E0();
 
-    for (unkEnManager1* currElm = temp.mBegin; currElm != temp.mEnd; currElm++) {
-        if (currElm->mState != unkEnManager1::CHARSTATE_ALIVE) {
+    for (Koga::unkEnManager1* currElm = temp.mBegin; currElm != temp.mEnd; currElm++) {
+        if (currElm->mStatus.mState != Koga::CHARSTATE_ALIVE) {
             continue;
         }
         Koga::ToolDataIter mRef = currElm->_0->getToolDataIter();
@@ -94,9 +93,9 @@ Character* fn_800E97DC(char* param_1) {
     return nullptr;
 }
 
-void fn_800E98E0(unkEnManager1Wrapper* pDest) {
+Koga::unkEnManager1Wrapper fn_800E98E0() {
     Koga::EnManager* pMgr = Koga::MissionMode::getMissionMode()->getEnManager();
-    pMgr->fn_800E5A00(pDest, pMgr);
+    return pMgr->fn_800E5A00();
 }
 
 bool fn_800E9914(const char* pCodeName, char* pMessage) {
@@ -111,90 +110,92 @@ s32 fn_800E9974(const char* param_1) {
     return Koga::MissionMode::sMissionMode->getEnManager()->fn_800E5D18(param_1);
 }
 
-// https://decomp.me/scratch/LLh5c
-// unkEnManager1::~unkEnManager1() {
-//     if (_0 != nullptr) {
-//         // Call some destructor through _0+0x804
-//     }
-// }
+namespace Koga {
+    // https://decomp.me/scratch/LLh5c
+    // unkEnManager1::~unkEnManager1() {
+    //     if (_0 != nullptr) {
+    //         // Call some destructor through _0+0x804
+    //     }
+    // }
 
-// TODO Leaving unmatched until DAC84 is confirmed an s32 or u32
-// https://decomp.me/scratch/EmrGG
-void unkEnManager1::fn_800E9A0C(EnThought* pParam_1) {
-    _0 = pParam_1;
-    mPoolIdx = Koga::EnTypesManager::getPoolIndex(pParam_1->getCharacter()->getActorType());
-    mState = CHARSTATE_ALIVE;
-    _C = 0;
-}
-
-// https://decomp.me/scratch/IUVOm
-bool unkEnManager1::fn_800E9A58(s32 param_1) {
-    mState = CHARSTATE_ALIVE;
-    _C = 0;
-    bool temp = _0->fn_800C15E0(param_1);
-
-    if (temp == 0) {
-        return false;
+    // TODO Leaving unmatched until DAC84 is confirmed an s32 or u32
+    // https://decomp.me/scratch/EmrGG
+    void unkEnManager1::fn_800E9A0C(EnThought* pParam_1) {
+        _0 = pParam_1;
+        mStatus.mPoolIdx = Koga::EnTypesManager::getPoolIndex(pParam_1->getCharacter()->getActorType());
+        mStatus.mState = CHARSTATE_ALIVE;
+        _C = 0;
     }
 
-    fn_800E9CDC();
-    _0->getStrategy()->init();
+    // https://decomp.me/scratch/IUVOm
+    bool unkEnManager1::fn_800E9A58(s32 param_1) {
+        mStatus.mState = CHARSTATE_ALIVE;
+        _C = 0;
+        bool temp = _0->fn_800C15E0(param_1);
 
-    return true;
-}
-
-// 99%, some stack mismanagement
-void unkEnManager1::fn_800E9ACC() {
-    mState = CHARSTATE_ALIVE;
-    _0->fn_800C17EC();
-    JGeometry::TVec3f defaultPos = JGeometry::TVec3f(-32000.0f);
-    getCharacter()->setPosition(defaultPos.x, defaultPos.y, defaultPos.z);
-}
-
-void unkEnManager1::fn_800E9B44() {
-    if (mState == CHARSTATE_ALIVE) {
-        _0->fn_800BF81C();
-    }
-}
-
-Character* unkEnManager1::getCharacter() {
-    if (_0 == nullptr) {
-        return nullptr;
-    }
-
-    return _0->getCharacter();
-}
-
-void unkEnManager1::fn_800E9CDC() {
-    Character* cTemp;
-    Koga::ToolDataIter ref = _0->getToolDataIter();
-
-    if (!ref.isValid()) {
-        return;
-    }
-
-    fn_800E6ED0(_0);
-
-    u8 invisible;
-    ref.getToolData()->getValue(ref.getEntryIndex(), "invisible", &invisible);
-    if (invisible != 0) {
-        if (_0 == nullptr) {
-            cTemp = _0->getCharacter();
+        if (temp == 0) {
+            return false;
         }
-        cTemp->setInvisible();
-    } else {
-        if (_0 == nullptr) {
-            cTemp = _0->getCharacter();
-        }
-        cTemp->setVisible();
+
+        fn_800E9CDC();
+        _0->getStrategy()->init();
+
+        return true;
     }
-}
 
-void unkEnManager1::fn_800E9B74() {
-    if (mState != CHARSTATE_ALIVE) return;
-    Character* character = getCharacter();
-}
+    // 99%, some stack mismanagement
+    void unkEnManager1::fn_800E9ACC() {
+        mStatus.mState = CHARSTATE_ALIVE;
+        _0->fn_800C17EC();
+        JGeometry::TVec3f defaultPos = JGeometry::TVec3f(-32000.0f);
+        getCharacter()->setPosition(defaultPos.x, defaultPos.y, defaultPos.z);
+    }
 
-bool unkEnManager1::fn_800E9C38(const Koga::CharacterEvent& rEvent) {
-    return _0->fn_800C0F08(rEvent);
+    void unkEnManager1::fn_800E9B44() {
+        if (mStatus.mState == CHARSTATE_ALIVE) {
+            _0->fn_800BF81C();
+        }
+    }
+
+    Character* unkEnManager1::getCharacter() {
+        if (_0 == nullptr) {
+            return nullptr;
+        }
+
+        return _0->getCharacter();
+    }
+
+    void unkEnManager1::fn_800E9CDC() {
+        Character* cTemp;
+        Koga::ToolDataIter ref = _0->getToolDataIter();
+
+        if (!ref.isValid()) {
+            return;
+        }
+
+        fn_800E6ED0(_0);
+
+        u8 invisible;
+        ref.getToolData()->getValue(ref.getEntryIndex(), "invisible", &invisible);
+        if (invisible != 0) {
+            if (_0 == nullptr) {
+                cTemp = _0->getCharacter();
+            }
+            cTemp->setInvisible();
+        } else {
+            if (_0 == nullptr) {
+                cTemp = _0->getCharacter();
+            }
+            cTemp->setVisible();
+        }
+    }
+
+    void unkEnManager1::fn_800E9B74() {
+        if (mStatus.mState != CHARSTATE_ALIVE) return;
+        Character* character = getCharacter();
+    }
+
+    bool unkEnManager1::fn_800E9C38(const Koga::CharacterEvent& rEvent) {
+        return _0->fn_800C0F08(rEvent);
+    }
 }

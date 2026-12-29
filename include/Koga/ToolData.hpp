@@ -51,6 +51,14 @@ namespace Koga {
             mData = pData;
         }
 
+        inline bool isValid() const {
+            return mData != nullptr;
+        }
+
+        inline bool operator==(const ToolData& rOther) const {
+            return mData == rOther.mData;
+        }
+
         inline s32 getDataEntryNum() {
             return mData->mNumEntries;
         }
@@ -151,11 +159,15 @@ namespace Koga {
                 return pData != nullptr && entryIdx >= 0;
             }
 
-            inline bool operator==(const ToolDataIter& rOther) const {
+            // TODO looks to be fn_800EA510, but unsure.
+            bool operator==(const ToolDataIter&) const;
+
+            inline bool isSameRow(const ToolDataIter& rOther) const {
                 return mEntryIndex == rOther.mEntryIndex &&
                     mToolData != nullptr && rOther.mToolData != nullptr &&
-                    mToolData->getJMapData() == rOther.mToolData->getJMapData();
+                    *mToolData == *rOther.mToolData;
             }
+
             inline bool operator!=(const ToolDataIter& rOther) const { 
                 return !(*this == rOther); 
             }

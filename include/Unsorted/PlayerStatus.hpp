@@ -76,7 +76,7 @@ class PlayerStatus {
         /* 0x70C */ u8 _70C[0x718 - 0x70C];
         /* 0x718 */ f32 _718;
         /* 0x718 */ void* _71C;
-        /* 0x720 */ u8 _720;
+        /* 0x720 */ bool _720;
         /* 0x722 */ u16 _722;
 
         Vec* getVel() { return mVel; }

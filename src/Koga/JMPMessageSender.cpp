@@ -4,6 +4,7 @@
 
 #include "System/Scenes/SceneManager.hpp"
 #include "Unsorted/EventScript.hpp"
+#include "Unsorted/PlayerStatus.hpp"
 
 #include <JSystem/JGeometry/JGVec3.hpp>
 
@@ -68,8 +69,26 @@ bool JmpMessageSender::sendMessage(const char* pCodeName, char* pMessage) {
 }
 
 void JmpMessageSender::vt_0C() {
-    for (int i = 0; i < SceneManager::lbl_804D80B0 + 1; i++) {
+    bool temp = false;
+    s32 playerCount = SceneManager::getPlayerCount();
+    for (s32 i = 0; i < playerCount; i++) {
+        temp |= fn_800AD39C(i)->_720;
+    }
 
+    if (temp) {
+        fn_800EB1DC();
+        fn_800EB27C();
+        
+        if (_CE8 != 0) {
+            fn_800EB528();
+        }
+        _CE8 = 1;
+        return;
+    }
+
+    if (_CE8 != 0) { 
+        fn_800EB528();
+        _CE8 = 0;
     }
 }
 

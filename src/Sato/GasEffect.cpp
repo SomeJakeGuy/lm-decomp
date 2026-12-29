@@ -1450,9 +1450,9 @@ void GasBase::renderEmitter(Mtx matrix, GasEmitter* emitter) {
 // https://decomp.me/scratch/zFMOx
 // checking collision ?
 void GasBase::applyElementToEnemy() {
-    unkEnManager1Wrapper list = getEnList();
-    unkEnManager1Wrapper* pList = &list;
-    unkEnManager1* current = pList->mBegin;
+    Koga::unkEnManager1Wrapper list = fn_800E98E0();
+    Koga::unkEnManager1Wrapper* pList = &list;
+    Koga::unkEnManager1* current = pList->mBegin;
 
     while (true) {
         current = nextAlive(pList, current);

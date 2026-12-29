@@ -1,4 +1,5 @@
 #include <JSystem/JKernel/JKRArchive.hpp>
+#include <algorithm>
 #include <dolphin/mtx.h>
 #include <string.h>
 
@@ -10,54 +11,145 @@
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/ToolData.hpp"
 #include "Koga/MissionMode.hpp"
+#include "Sato/EnemyStrategy.hpp"
+#include "System/MathUtils.hpp"
+#include "System/Scenes/MainGameScene.hpp"
+#include "System/Scenes/MapNumber.hpp"
 #include "Unsorted/800627D0.hpp"
+#include "Unsorted/ActorData.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
 #include "Koga/800E634C.hpp"
 #include "Unsorted/Character.hpp"
 #include "System/Scenes/SceneManager.hpp"
 #include "Unsorted/Player.hpp"
+#include "Kawamoto/KtHata.hpp"
 #include "Unsorted/PlayerStatus.hpp"
+#include "macros.h"
+
+
+dummy_float_data()
+enemies_float_data()
 
 EnObjThought sEnObjThought;
 
+struct MessageState {
+    const char* mMessage;
+    u16 mState;
+
+    inline bool operator==(const char* const& rMessage) {
+        return strcmp(mMessage, rMessage) == 0;
+    }
+};
+
+static MessageState sMessageStates[2] = {
+    {"start", STRAT_STATE_104},
+    {"stop", STRAT_STATE_103},
+};
+
 namespace Koga {
+    bool EnManager::isLuige(const ToolDataIter &rIter) {
+        for (s32 i = 0; i < SceneManager::getPlayerCount(); i++) {
+            const char* name;
+            if (rIter.isValid() && rIter.getValueUnchecked("name", &name) && 
+                strcmp("luige", name) == 0) {
+                    return true;
+                }
+        }
+
+        return false;
+    }
+
+    bool EnManager::isDoorOpened(const ToolDataIter &rIter) {
+        u32 doorNo;
+        if (rIter.getValueUnchecked("OpenDoorNo", &doorNo)) {
+            s32 num = SceneManager::getPlayerCount();
+            for (s32 i = 0; i < num; i++) {
+                if (fn_800AD39C(i)->mDoorsOpened->isFlagOn(static_cast<u8>(doorNo))) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    bool EnManager::isSomeCheck(s32 actorId, const ToolDataIter &rIter) {
+        if (MainGameScene::sCurMapNo != MAP_MANSION) {
+            return false;
+        }
+
+        JGeometry::TVec3f pos;
+        rIter.getValueUnchecked("pos_x", &pos.x);
+        rIter.getValueUnchecked("pos_y", &pos.y);
+        rIter.getValueUnchecked("pos_z", &pos.z);
+        
+        u32 temp4 = fn_80017ADC(pos, -1);
+        if (temp4 == 70) {
+            return false;
+        }
+
+        // Something about checking fn_800E9E04
+        return false;
+    }
+
+    bool EnManager::isAppearFailed(const ToolDataIter &rIter) {
+        u32 percent = 100;
+        if (!rIter.getValueUnchecked("appear_percent", &percent)) {
+            return false;
+        }
+
+        if (randomInt() % 100 < percent) {
+            return false;
+        }
+
+        return true;
+    }
+
+    bool EnManager::hasCreateName(const ToolDataIter &rIter) {
+        const char* name = nullptr;
+        return rIter.getValueUnchecked("create_name", &name) && strcmp(name, "----") != 0;
+    }
+
+    EnCharacterStatus EnManager::makeCharStatus(EnCharacterState state, s32 poolIdx) {
+        return EnCharacterStatus(state, poolIdx);
+    }
+
     // https://decomp.me/scratch/fWEep
-    EnManager::EnManager() : mInfoTable(nullptr) {
+    EnManager::EnManager() : mCharacterInfo(nullptr) {
         _E44 = 0;
         _804.resetSize();
-        mInfoTable = new ToolData();
+        mCharacterInfo = new ToolData();
     }
 
     // https://decomp.me/scratch/FXGcc
     EnManager::~EnManager() {
-        delete mInfoTable;
+        delete mCharacterInfo;
     }
 
     void EnManager::loadCharacterInfo(JKRArchive* pArc) {
-        mInfoTable->attach(reinterpret_cast<ToolData::JMapData*>(
-            pArc->getResource('JMP ', "CharacterInfo")));
-        EnManager::fn_800E52BC(mInfoTable);
+        mCharacterInfo->attach(reinterpret_cast<ToolData::JMapData*>(
+            pArc->getResource(MAP_JMP_FOLDER, "CharacterInfo")));
+        EnManager::fn_800E52BC(mCharacterInfo);
     }
 
     // https://decomp.me/scratch/maIlk
     void EnManager::fn_800E46C0() {
         _E44 = 1;
-        s32 maxPoint = SceneManager::lbl_804D80B0 + 1;
+        s32 maxPoint = SceneManager::getPlayerCount();
 
         for (s32 i = 0; i < maxPoint; i++) {
-            _E08[i].fn_800E616C(&_E08[i].mPosition);
+            mPlayerSpawns[i].fn_800E616C(&mPlayerSpawns[i].mPosition);
         }
         Character::fn_80068EF8();
 
         unkEnManager1* currElm = &_4[0];
         for (s32 j = 0; j < maxPoint; currElm++, j++) {
-            AppearPointSlot* appearPoint = &_E08[j];
+            PlayerSpawnPoint* appearPoint = &mPlayerSpawns[j];
             EnThought* temp4 = fn_800E5A14(nullptr);
             currElm->fn_800E9A0C(temp4);
-            Character* someObj = currElm->getCharacter();
-            appearPoint->_0 = someObj->_38; // also gets _38 from this?;
+            Character* pCharacter = currElm->getCharacter();
+            appearPoint->mCharacterID = pCharacter->mCharacterID;
             EnThought* pThought = currElm->_0;
-            pThought->setToolDataIter(appearPoint->_4, appearPoint->_8);
+            pThought->setToolDataIter(appearPoint->mCharacterInfo, appearPoint->mCharacterInfoIdx);
             currElm->fn_800E9CDC();
         }
 
@@ -66,9 +158,9 @@ namespace Koga {
         unkEnManager1* currElm2;
         unkEnManager1* startElm;
 
-        //startElm = _4 + maxPoint;
+        startElm = &_4[maxPoint];
         for (i2 = 0; i2 < 4; i2++) {
-            temp4 = EnTypesManager::fn_800DB06C(i2);
+            temp4 = EnTypesManager::getPoolActorType(i2);
             currElm2 = startElm;
             for (s32 k = 0; k < fn_800E5E60(i2); k++, currElm2++, startElm++) {
                 EnThought* temp5 = fn_800E5A14(temp4);
@@ -78,24 +170,117 @@ namespace Koga {
         }
     }
 
+    bool EnManager::fn_800E4A04(s32 actorType) {
+        KtHata* pHata = fn_800AD39C(0)->_60;
+        
+        if (ActorData::checkFlags(actorType, 1) != 0 && pHata->isFlagOn(actorType)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    bool EnManager::vt_0C(ToolDataIter* pIter) {
+        unkEnManager2 temp(*pIter);
+        if (temp.getActorType() < 0) {
+            return false;
+        }
+
+        if (isLuige(temp.getToolDataIter())) { 
+            return true;
+        }
+
+        if (isDoorOpened(temp.getToolDataIter())) {
+            return false;
+        }
+
+        if (fn_800E4A04(temp.getActorType())) {
+            return false;
+        }
+
+        if (isSomeCheck(temp.getActorType(), temp.getToolDataIter())) {
+            return false;
+        }
+
+        if (isAppearFailed(temp.getToolDataIter())) {
+            return false;
+        }
+
+        if (hasCreateName(temp.getToolDataIter())) {
+            _804.addMember(&temp);
+            return true;
+        }
+       
+        return static_cast<bool>(fn_800E58D4(temp.getActorType(), pIter->mToolData, pIter->mEntryIndex));
+    }
+
+    bool EnManager::vt_10(ToolDataIter* pIter) {
+        ToolDataIter iter(pIter->mToolData, pIter->mEntryIndex);
+        if (EnTypesManager::getActorIndex(iter) < 0) {
+            return false;
+        }
+
+        if (isLuige(iter)) {
+            return true;
+        }
+
+        unkEnManager2 temp(*pIter);
+        unkEnManager2* pTemp = std::find(_804.getFirstMember(), _804.getLastMember(), temp);
+        if (pTemp != _804.getLastMember()) {
+            _804.eraseMember(pTemp);
+        }
+
+        unkEnManager1* pEnMan1 = std::find_if(_4.begin(), _4.end(), IsUnkEnManager1Alive::isUnkEnMan1Alive(iter));
+        if (pEnMan1 == _4.end()) {
+            return false;
+        }
+
+        pEnMan1->fn_800E9ACC();
+        return true;
+    }
+
+    bool EnManager::vt_14(ToolDataIter* pIter, char* pMessage) {
+        ToolDataIter iter(pIter->mToolData, pIter->mEntryIndex);
+        if (EnTypesManager::getActorIndex(iter) < 0) {
+            return false;
+        }
+
+        if (isLuige(iter)) {
+            return true;
+        }
+
+        MessageState* pState = std::find(&sMessageStates[0], &sMessageStates[1], pMessage);
+        if (pState == &sMessageStates[2]) {
+            return false;
+        }
+
+        unkEnManager1* pEnMan1 = std::find_if(_4.begin(), _4.end(), IsUnkEnManager1Alive::isUnkEnMan1Alive(iter));
+        if (pEnMan1 == _4.end()) {
+            return false;
+        }
+
+        pEnMan1->setStrategyState(pState->mState);
+        return true;
+    }
+
     void EnManager::fn_800E52BC(ToolData* pCharacterInfo) {
-        s32 appearPoint = SceneManager::lbl_804D80B0 + 1;
+        s32 playerCount = SceneManager::getPlayerCount();
         u32 currAppearPoint = getLuigiAppearPoint();
 
-        for (s32 i = 0; i < appearPoint; i++) {
+        for (s32 i = 0; i < playerCount; i++) {
             s32 entryIndex = findLuigiAppearIndex(pCharacterInfo, currAppearPoint);
 
-            JGeometry::TVec3f zeroPos, pos;
             if (pCharacterInfo->getDataEntryNum() <= entryIndex) {
                 JGeometry::TVec3f zeroPos;
                 zeroPos.setAll(0.0f);
-                _E08[i].init(&zeroPos, nullptr, -1);
+                mPlayerSpawns[i].init(&zeroPos, nullptr, -1);
             } else {
+                JGeometry::TVec3f pos;
                 pCharacterInfo->getValue(entryIndex, "pos_x", &pos.x);
                 pCharacterInfo->getValue(entryIndex, "pos_y", &pos.y);
                 pCharacterInfo->getValue(entryIndex, "pos_z", &pos.z);
 
-                _E08[i].init(&pos, pCharacterInfo, entryIndex);
+                mPlayerSpawns[i].init(&pos, pCharacterInfo, entryIndex);
             }
         }
     }
@@ -106,7 +291,7 @@ namespace Koga {
 
         while (true) {
             s32 fieldIndex = pCharacterInfo->searchItemInfo("name");
-            luigiAppearPoint = pCharacterInfo->findEntryByValue(fieldIndex, "luigi", luigiAppearPoint);
+            luigiAppearPoint = pCharacterInfo->findEntryByValue(fieldIndex, "luige", luigiAppearPoint);
             if (luigiAppearPoint == -1) {
                 return pCharacterInfo->getDataEntryNum();
             }
@@ -124,7 +309,7 @@ namespace Koga {
     // https://decomp.me/scratch/9kvCn
     ToolDataIter* EnManager::fn_800E5488(s32 expectedIndex) {
         ToolDataIter* out;
-        ToolData* pChar = mInfoTable;
+        ToolData* pChar = mCharacterInfo;
         s32 idx = 0;
 
         while (true) {
@@ -143,7 +328,7 @@ namespace Koga {
             idx++;
         }
 
-        ToolData* pCharFinal = mInfoTable;
+        ToolData* pCharFinal = mCharacterInfo;
         if (pCharFinal->getDataEntryNum() <= idx) {
             out->setToolData(nullptr);
             out->setEntryIndex(-1);
@@ -161,26 +346,30 @@ namespace Koga {
             return fn_800AD39C(param_1)->mPos;
         }
 
-        return &_E08[param_1].mPosition;
+        return &mPlayerSpawns[param_1].mPosition;
     }
 
     // https://decomp.me/scratch/cBw99
-    u32 Koga::EnManager::fn_800E55AC(s32 param_1) {
+    u32 EnManager::fn_800E55AC(s32 param_1) {
         if (_E44 != 0) {
             return fn_800AD39C(param_1)->_24;
         }
 
-        return _E08[param_1]._18;
+        return mPlayerSpawns[param_1]._18;
     }
 
     s32 EnManager::fn_800E55F0(s32 appearSlotIndex) {
-        return _E08[appearSlotIndex]._0;
+        return mPlayerSpawns[appearSlotIndex].mCharacterID;
     }
 
     Player* EnManager::getPlayer(s32 param_1) {
         MoveObj* player = fn_800E5634(param_1);
 
         return dynamic_cast<Player*>(player);
+    }
+
+    MoveObj* EnManager::fn_800E5634(s32 param_1) {
+        return Character::getCharacter(fn_800E55F0(param_1));
     }
 
     s32 EnManager::fn_800E5660(JGeometry::TVec3f* pParam_1, JGeometry::TVec3f* out, f32 param_2) {
@@ -201,7 +390,7 @@ namespace Koga {
     // https://decomp.me/scratch/AfFrv
     s32 EnManager::fn_800E5784(JGeometry::TVec3f* pParam_1, JGeometry::TVec3f* out) {
         s32 returnVal = -1;
-        s32 maxAppear = SceneManager::lbl_804D80B0 + 1;
+        s32 maxAppear = SceneManager::getPlayerCount();
         f32 lowVal = MAX_FLOAT;
 
         if (maxAppear == 1 && out == nullptr) {
@@ -213,7 +402,7 @@ namespace Koga {
             if (_E44 != 0) {
                 tVar = fn_800AD39C(i)->mPos;
             } else {
-                AppearPointSlot* tempVar = &_E08[i];
+                PlayerSpawnPoint* tempVar = &mPlayerSpawns[i];
                 tVar = &tempVar->mPosition;
             }
 
@@ -245,7 +434,24 @@ namespace Koga {
         }
 
         Character* tempObj = temp->getCharacter();
-        return tempObj->_38;
+        return tempObj->mCharacterID;
+    }
+
+    unkEnManager1* EnManager::fn_800E58D4(u32 actorType, ToolData* pData, s32 entryIdx) {
+        unkEnManager1* pEnMan1 = std::find_if(_4.begin(), _4.end(), 
+            makeCharStatus(CHARSTATE_DEAD, EnTypesManager::getPoolIndex(actorType)));
+        
+        if (pEnMan1 != _4.end()) {
+            pEnMan1->_0->setToolDataIter(pData, entryIdx);
+            if (!pEnMan1->fn_800E9A58(actorType)) {
+                pEnMan1->fn_800E9ACC();
+                return nullptr;
+            }
+
+            return pEnMan1;
+        }
+
+        return nullptr;
     }
 
     // https://decomp.me/scratch/cYSVu
@@ -254,10 +460,8 @@ namespace Koga {
         temp->fn_800E9ACC();
     }
 
-    // TODO Fake Match
-    void EnManager::fn_800E5A00(unkEnManager1Wrapper* pDest, EnManager* pMgr) {
-        pDest->mBegin = pMgr->_4.begin();
-        pDest->mEnd = pMgr->_4.end();
+    unkEnManager1Wrapper EnManager::fn_800E5A00() {
+        return unkEnManager1Wrapper(_4.begin(), _4.end());
     }
 
     // https://decomp.me/scratch/fm1ig
@@ -286,81 +490,52 @@ namespace Koga {
                 continue;
             }
 
-            // Some sort of missing struct missing here?
-            s32 itEight = it->_8;
-            s32 entryIndex = it->mCharacter.getEntryIndex();
-            ToolData* charInfo = it->mCharacter.getToolData();
-            s32 someVal = EnTypesManager::fn_800DAC84(itEight);
-            unkEnManager1* p = &_4[0];
-
-            // while (p != end && !matchesStatus(CHARSTATE_2, someVal)) {
-            //     p++;
-            // }
-
-            unkEnManager1* found;
-            if (p != end) {
-                p->_0->setToolDataIter(charInfo, entryIndex);
-                if (!found->fn_800E9A58(itEight)) {
-                    found->fn_800E9ACC();
-                    found = nullptr;
-                } else {
-                    found = p;
-                }
-            } else {
-                found = nullptr;
-            }
-
-            if (found != nullptr) {
+            if (fn_800E58D4(it->mActorType, it->mToolData, it->mEntryIndex) != nullptr) {
                 it = _804.eraseMember(it);
             }
         }
     }
-}
 
-unkEnManager2::unkEnManager2() {
-    _8 = -1;
-}
-
-// https://decomp.me/scratch/IqD70
-unkEnManager2::unkEnManager2(const Koga::ToolDataIter& rDest) {
-    mCharacter = Koga::ToolDataIter(rDest.mToolData, rDest.mEntryIndex);
-    _8 = Koga::EnTypesManager::fn_800DABA4(&mCharacter);
-}
-
-// https://decomp.me/scratch/6sXfk
-u32 unkEnManager2::fn_800E601C() {
-    JGeometry::TVec3f pos;
-
-    mCharacter.mToolData->getValue(mCharacter.mEntryIndex, "pos_x", &pos.x);
-    mCharacter.mToolData->getValue(mCharacter.mEntryIndex, "pos_y", &pos.y);
-    mCharacter.mToolData->getValue(mCharacter.mEntryIndex, "pos_z", &pos.z);
-
-    return fn_80017ADC(pos, -1);
-}
-
-// https://decomp.me/scratch/cfVnh
-const char* unkEnManager2::getCreateName() {
-    const char* create_name = nullptr;
-
-    if (fn_800E6134().isValid()) {
-        Koga::ToolDataIter vRef = fn_800E6134();
-        vRef.mToolData->getValue(vRef.mEntryIndex, "create_name", &create_name);
+    unkEnManager2::unkEnManager2() {
+        mActorType = -1;
     }
 
-    return create_name;
-}
+    unkEnManager2::unkEnManager2(const ToolDataIter& rDest) {
+        setToolDataIter(rDest.mToolData, rDest.mEntryIndex);
+        mActorType = EnTypesManager::getActorIndex(ToolDataIter(mToolData, mEntryIndex));
+    }
 
-// https://decomp.me/scratch/bq3Q2
-Koga::ToolDataIter unkEnManager2::fn_800E6134() {
-    return Koga::ToolDataIter(mCharacter.mToolData, mCharacter.mEntryIndex);
-}
+    u32 unkEnManager2::fn_800E601C() {
+        JGeometry::TVec3f pos;
 
-void AppearPointSlot::init(Vec* pPos, Koga::ToolData* pCharInfo, int entryIndex) {
-    _4 = pCharInfo;
-    _8 = entryIndex;
-    mPosition = *pPos;
-}
+        mToolData->getValue(mEntryIndex, "pos_x", &pos.x);
+        mToolData->getValue(mEntryIndex, "pos_y", &pos.y);
+        mToolData->getValue(mEntryIndex, "pos_z", &pos.z);
 
-void AppearPointSlot::fn_800E616C(Vec* pParam_1) {
-    _18 = fn_80017ADC(*pParam_1, -1);
+        return fn_80017ADC(pos, -1);
+    }
+
+    const char* unkEnManager2::getCreateName() {
+        const char* create_name = nullptr;
+
+        if (getToolDataIter().isValid()) {
+            getToolDataIter().getValueUnchecked("create_name", &create_name);
+        }
+
+        return create_name;
+    }
+
+    ToolDataIter unkEnManager2::getToolDataIter() {
+        return ToolDataIter(mToolData, mEntryIndex);
+    }
+
+    void PlayerSpawnPoint::init(Vec* pPos, ToolData* pCharInfo, s32 entryIndex) {
+        mCharacterInfo = pCharInfo;
+        mCharacterInfoIdx = entryIndex;
+        mPosition = *pPos;
+    }
+
+    void PlayerSpawnPoint::fn_800E616C(Vec* pParam_1) {
+        _18 = fn_80017ADC(*pParam_1, -1);
+    }
 }
