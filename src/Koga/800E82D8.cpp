@@ -94,12 +94,12 @@ Koga::ToolDataIter fn_800E8658(s32 param_1, s32 param_2, s32 param_3) {
         return Koga::ToolDataIter(&tmp);
     }
 
-    if (param_1 <= itemFishing->getDataEntryNum()) {
+    if (itemFishing->getDataEntryNum() <= param_1) {
         tmp.reset();
         return Koga::ToolDataIter(&tmp);
     }
 
-    int fieldCount = itemFishing->getJMapData()->mNumFields;
+    s32 fieldCount = itemFishing->getJMapData()->mNumFields;
     if (param_3 <= fieldCount) {
         if (param_3 <= param_2) {
             param_2 = (param_2 - param_3) - (
@@ -108,7 +108,7 @@ Koga::ToolDataIter fn_800E8658(s32 param_1, s32 param_2, s32 param_3) {
     } 
     
     else if (fieldCount <= param_2) {
-        param_3 = fieldCount - 1;
+        param_2 = fieldCount - 1;
     }
 
     const char* itemName = itemFishing->getStringValue(param_2, param_3);
