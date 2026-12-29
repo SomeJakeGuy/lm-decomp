@@ -87,7 +87,9 @@ namespace Koga {
             return false;
         }
 
-        // Something about checking fn_800E9E04
+        if (fn_800E9E04(actorId)) { //missing some other check using temp4
+            return true;
+        }
         return false;
     }
 
