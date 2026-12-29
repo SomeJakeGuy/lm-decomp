@@ -249,7 +249,7 @@ namespace Koga {
             return true;
         }
 
-        MessageState* pState = std::find(&sMessageStates[0], &sMessageStates[1], pMessage);
+        MessageState* pState = std::find(&sMessageStates[0], &sMessageStates[2], pMessage);
         if (pState == &sMessageStates[2]) {
             return false;
         }
