@@ -106,7 +106,7 @@ namespace Koga {
 
             s32 fn_800E5868(s32, s32);
             unkEnManager1* fn_800E58D4(u32 actorType, ToolData* pData, s32 entryIdx); // Needs more decompilation
-            void fn_800E59D4(s32);
+            void fn_800E59D4(s32 characterID);
             unkEnManager1Wrapper fn_800E5A00();
             EnThought* fn_800E5A14(s32);
             EnThought* fn_800E5A80(s32); // Requires some lbl to be decompiled: lbl_803D7004

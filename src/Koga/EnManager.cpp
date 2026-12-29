@@ -455,8 +455,8 @@ namespace Koga {
     }
 
     // https://decomp.me/scratch/cYSVu
-    void EnManager::fn_800E59D4(s32 idx) {
-        unkEnManager1* temp = &_4[idx];
+    void EnManager::fn_800E59D4(s32 characterID) {
+        unkEnManager1* temp = &_4[characterID];
         temp->fn_800E9ACC();
     }
 

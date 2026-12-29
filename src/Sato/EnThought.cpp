@@ -220,6 +220,6 @@ void EnThought::fn_800C0EBC() {
         getGenerator()->fn_800C287C(this);
     }
 
-    s32 unk_38 = getCharacter()->_38;
-    getManager()->fn_800E59D4(unk_38);
+    s32 charID = getCharacter()->getCharacterID();
+    getManager()->fn_800E59D4(charID);
 }
