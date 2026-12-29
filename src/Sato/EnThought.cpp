@@ -171,9 +171,10 @@ bool EnThought::getPosition(JGeometry::TVec3f* out) {
 }
 
 bool EnThought::getDirectionNormalized(u16* param_1, u16* param_2, u16* param_3) {
-    Koga::ToolDataIter ref;
-    setToolDataIter(mpToolData, mEntryIdx);
-    if (!Koga::ToolDataIter::isValid(ref.mToolData, ref.mEntryIndex)) {
+    Koga::ToolDataIter ref = getToolDataIter();
+    Koga::ToolData* pData = ref.mToolData;
+    s32 entryIdx = ref.mEntryIndex;
+    if (!Koga::ToolDataIter::isValid(pData, entryIdx)) {
         return false;
     }
 
