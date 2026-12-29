@@ -1,5 +1,5 @@
-#ifndef ENEMY_STRATEGY_H_
-#define ENEMY_STRATEGY_H_
+#ifndef ENEMY_STRATEGY_HPP
+#define ENEMY_STRATEGY_HPP
 
 #include <types.h>
 #include <JSystem/JORReflexible.hpp>
@@ -47,8 +47,8 @@ enum STRATEGY_STATE {
     STRAT_STATE_102 = 0x102,
 
     // Seems to be used in generators classes
-    STRAT_STATE_103 = 0x103,
-    STRAT_STATE_104 = 0x104,
+    STRAT_STATE_103 = 0x103, // Stop Behavoir
+    STRAT_STATE_104 = 0x104, // Start Behavoir
     STRAT_STATE_105 = 0x105,
     STRAT_STATE_106 = 0x106,
     STRAT_STATE_107 = 0x107,
