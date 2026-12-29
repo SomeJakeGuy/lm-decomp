@@ -8,22 +8,25 @@ namespace Koga {
     class CharacterEvent {
     public:
         enum Message {
-            MESSAGE_TRUE,
+            MESSAGE_TRUE = 0,
+
             MESSAGE_ENTERED_FLASHLIGHT_BEAM = 2,
-            MESSAGE_CAPTURE_BEGIN,
-            MESSAGE_CAPTURE_END,
+            MESSAGE_CAPTURE_BEGIN = 3,
+            MESSAGE_CAPTURE_END = 4,
+
             MESSAGE_UNK8 = 8,
-            MESSAGE_FISHING_BEGIN,
-            MESSAGE_PLAYER_LEFT_ROOM,
-            MESSAGE_PLAYER_ENTERED_ROOM,
-            MESSAGE_COLLIDE_WITH_PLAYER,
-            MESSAGE_SPRAYED_WITH_FIRE,
-            MESSAGE_SPRAYED_WITH_ICE,
-            MESSAGE_SPRAYED_WITH_WATER,
-            MESSAGE_HIT_WITH_FIREBALL,
-            MESSAGE_HIT_WITH_ICEBALL ,
-            MESSAGE_HIT_WITH_WATERBALL,
-            MESSAGE_PLAYER_TAPPED,
+            MESSAGE_FISHING_BEGIN = 9,
+            MESSAGE_PLAYER_LEFT_ROOM = 10,
+            MESSAGE_PLAYER_ENTERED_ROOM = 11,
+            MESSAGE_COLLIDE_WITH_PLAYER = 12,
+            MESSAGE_SPRAYED_WITH_FIRE = 13,
+            MESSAGE_SPRAYED_WITH_ICE = 14,
+            MESSAGE_SPRAYED_WITH_WATER = 15,
+            MESSAGE_HIT_WITH_FIREBALL = 16,
+            MESSAGE_HIT_WITH_ICEBALL = 17,
+            MESSAGE_HIT_WITH_WATERBALL = 18,
+            MESSAGE_PLAYER_TAPPED = 19,
+            
             MESSAGE_UNK_29 = 29
         };
 
