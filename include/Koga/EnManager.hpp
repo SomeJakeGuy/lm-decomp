@@ -23,11 +23,11 @@ namespace Koga {
 
     class PlayerSpawnPoint {
     public:
-        void init(Vec*, Koga::ToolData*, s32);
+        void init(Vec*, ToolData*, s32);
         void fn_800E616C(Vec*);
 
         /* 0x00 */ s32 mCharacterID;
-        /* 0x04 */ Koga::ToolData* mCharacterInfo;
+        /* 0x04 */ ToolData* mCharacterInfo;
         /* 0x08 */ s32 mCharacterInfoIdx;
         /* 0x0C */ Vec mPosition;
         /* 0x18 */ u32 _18;
@@ -86,13 +86,13 @@ namespace Koga {
             void fn_800E4800(char*); // Could also be some buffer/array
             static bool fn_800E4A04(s32);
 
-            /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pIter); // Something with ItemInfo/OpenDoorNo, could be spawning an enemy?
-            /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pIter); // My guess is the opposite, despawning?
-            /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pIter, char* pMessage); // Something with Luigi name and setting enemy strategy state?
+            /* 0x0C */ virtual bool vt_0C(ToolDataIter* pIter); // Something with ItemInfo/OpenDoorNo, could be spawning an enemy?
+            /* 0x10 */ virtual bool vt_10(ToolDataIter* pIter); // My guess is the opposite, despawning?
+            /* 0x14 */ virtual bool vt_14(ToolDataIter* pIter, char* pMessage); // Something with Luigi name and setting enemy strategy state?
 
             void fn_800E52BC(ToolData*);
-            u32 findLuigiAppearIndex(ToolData*, u32);
-            Koga::ToolDataIter* fn_800E5488(s32);
+            u32 findLuigiAppearIndex(ToolData* pCharacterInfo, u32 expectedPoint);
+            ToolDataIter fn_800E5488(s32 expectedPoint);
 
             Vec* fn_800E5564(s32);
             u32 fn_800E55AC(s32);
@@ -118,17 +118,18 @@ namespace Koga {
             static s32 fn_800E5E60(s32);
             void fn_800E5E78(const char*);
 
-            static inline bool isLuige(const Koga::ToolDataIter& rIter);
-            static inline bool isDoorOpened(const Koga::ToolDataIter& rIter);
-            static inline bool isSomeCheck(s32 actorId, const Koga::ToolDataIter& rIter);
-            static inline bool isAppearFailed(const Koga::ToolDataIter& rIter);
-            static inline bool hasCreateName(const Koga::ToolDataIter& rIter);
+            static inline bool isLuige(const ToolDataIter& rIter);
+            static inline bool isDoorOpened(const ToolDataIter& rIter);
+            static inline bool isSomeCheck(s32 actorId, const ToolDataIter& rIter);
+            static inline bool isAppearFailed(const ToolDataIter& rIter);
+            static inline bool hasCreateName(const ToolDataIter& rIter);
             static inline EnCharacterStatus makeCharStatus(EnCharacterState state, s32 poolIdx);
+            static inline s32 findLuigeRow(ToolData* pCharacterInfo, s32 startIdx);
 
             /* 0x004 */ MR::FixedArray<unkEnManager1, MAX_ENEMIES> _4;
             /* 0x804 */ MR::AssignableArray<unkEnManager2, MAX_ENEMIES> _804;
             /* 0xE08 */ PlayerSpawnPoint mPlayerSpawns[2];
-            /* 0xE40 */ Koga::ToolData* mCharacterInfo;
+            /* 0xE40 */ ToolData* mCharacterInfo;
             /* 0xE44 */ u8 _E44;
     };
 };

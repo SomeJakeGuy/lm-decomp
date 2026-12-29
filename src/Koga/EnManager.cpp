@@ -113,6 +113,10 @@ namespace Koga {
         return EnCharacterStatus(state, poolIdx);
     }
 
+    s32 EnManager::findLuigeRow(ToolData *pCharacterInfo, s32 startIdx) {
+        return pCharacterInfo->findEntryByValue(pCharacterInfo->searchItemInfo("name"), "luige", startIdx);
+    }
+
     // https://decomp.me/scratch/fWEep
     EnManager::EnManager() : mCharacterInfo(nullptr) {
         _E44 = 0;
@@ -286,58 +290,28 @@ namespace Koga {
     }
 
     u32 EnManager::findLuigiAppearIndex(ToolData* pCharacterInfo, u32 expectedPoint) {
-        u32 out;
-        s32 luigiAppearPoint = 0;
-
-        while (true) {
-            s32 fieldIndex = pCharacterInfo->searchItemInfo("name");
-            luigiAppearPoint = pCharacterInfo->findEntryByValue(fieldIndex, "luige", luigiAppearPoint);
-            if (luigiAppearPoint == -1) {
+        for (s32 idx = 0;; idx++) {
+            idx = findLuigeRow(pCharacterInfo, idx);
+            if (idx == -1) {
                 return pCharacterInfo->getDataEntryNum();
             }
 
-            out = 0;
-            pCharacterInfo->getValue(luigiAppearPoint, "appear_point", &out);
-            if (out == expectedPoint) {
-                return luigiAppearPoint;
+            u32 appearPoint = 0;
+            pCharacterInfo->getValue(idx, "appear_point", &appearPoint);
+            if (appearPoint == expectedPoint) {
+                return idx;
             }
-
-            luigiAppearPoint++;
         }
     }
 
-    // https://decomp.me/scratch/9kvCn
-    ToolDataIter* EnManager::fn_800E5488(s32 expectedIndex) {
-        ToolDataIter* out;
-        ToolData* pChar = mCharacterInfo;
-        s32 idx = 0;
+    ToolDataIter EnManager::fn_800E5488(s32 expectedPoint) {
+        s32 idx = findLuigiAppearIndex(mCharacterInfo, expectedPoint);
 
-        while (true) {
-            s32 fieldIndex = pChar->searchItemInfo("name");
-            idx = pChar->findEntryByValue(fieldIndex, "luige", idx);
-            if (idx == -1) {
-                idx = pChar->getDataEntryNum();
-                break;
-            }
-
-            u32 appearPoint = 0;
-            pChar->getValue(idx, "appear_point", &appearPoint);
-            if (appearPoint != expectedIndex) {
-                break;
-            }
-            idx++;
+        if (mCharacterInfo->getDataEntryNum() <= idx) {
+            return ToolDataIter(nullptr, -1);
         }
 
-        ToolData* pCharFinal = mCharacterInfo;
-        if (pCharFinal->getDataEntryNum() <= idx) {
-            out->setToolData(nullptr);
-            out->setEntryIndex(-1);
-        } else {
-            out->setToolData(pCharFinal);
-            out->setEntryIndex(idx);
-        }
-
-        return out;
+        return ToolDataIter(mCharacterInfo, idx);
     }
 
     // https://decomp.me/scratch/Ztuvi
