@@ -15,9 +15,9 @@ f32 fn_800E6C5C(EnThought* pThought) {
     JGeometry::TVec3f& charPosition = const_cast<JGeometry::TVec3f&>(pThought->getCharacter()->getPosition());
     Koga::ToolDataIter dataRef = pThought->getToolDataIter();
 
-    if (dataRef.isValid()) {
+    if (Koga::ToolDataIter::isValid(dataRef.mToolData, dataRef.mEntryIndex)) {
         u32 floatingHeight = 0;
-        dataRef.getToolData()->getValue(dataRef.mEntryIndex, "floating_height", &floatingHeight);
+        dataRef.getValueUnchecked("floating_height", &floatingHeight);
         return floatingHeight;
     }
 

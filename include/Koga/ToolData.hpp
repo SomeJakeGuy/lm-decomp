@@ -24,6 +24,41 @@ namespace Koga {
                 return &mItems[i];
             }
 
+            inline const void* getDataPointer(const JMapItem* pField, s32 entryIdx) const {
+                return reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(this) + mDataOffset +
+                    (entryIdx * mEntrySize) + pField->mOffsData);
+            }
+
+            // Sometimes used when Devs needed to read several fields of one entry.
+            inline const u8* getEntry(s32 entryIdx) const {
+                return reinterpret_cast<const u8*>(this) + mDataOffset + entryIdx * mEntrySize;
+            }
+
+            inline const u16& getItemOffset(s32 fieldIdx) const {
+                return mItems[fieldIdx].mOffsData;
+            }
+
+            template<typename T>
+            inline T getEntryRaw(const u8* pEntry, s32 fieldIdx) const {
+                return *reinterpret_cast<const T*>(pEntry + getItemOffset(fieldIdx));
+            }
+
+            template<typename T>
+            inline T getEntryUnsigned(const u8* pEntry, s32 fieldIdx) const {
+                const JMapItem* pField = &mItems[fieldIdx];
+                return (*reinterpret_cast<const T*>(pEntry + pField->mOffsData) & pField->mMask) >> pField->mShift;
+            }
+
+            inline bool getBoolValue(const u8* pEntry, s32 fieldIdx) const {
+                const JMapItem* pField = &mItems[fieldIdx];
+                u32 entryOffset = *reinterpret_cast<const u32*>(pEntry + pField->mOffsData);
+                return entryOffset & pField->mMask;
+            }
+
+            inline const char* getStringValue(const u8* pEntry, s32 fieldIdx) const {
+                return reinterpret_cast<const char*>(pEntry + getItemOffset(fieldIdx));
+            }
+
             s32 mNumEntries;         // 0x0
             s32 mNumFields;          // 0x4
             s32 mDataOffset;         // 0x8
@@ -63,52 +98,51 @@ namespace Koga {
             return mData->mNumEntries;
         }
 
+        inline s32 getDataFieldNum() {
+            return mData->mNumFields;
+        }
+
         template<typename T>
-        inline T getUnsignedValue(int entryIndex, int fieldIndex) const {
+        inline T getUnsignedValue(s32 entryIndex, s32 fieldIndex) const {
             const JMapItem* pField = &mData->mItems[fieldIndex];
-            const void* ptr = reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(mData) + mData->mDataOffset +
+            T value = *reinterpret_cast<const T*>(reinterpret_cast<const u8*>(mData) + mData->mDataOffset +
                 (entryIndex * mData->mEntrySize) + pField->mOffsData);
-            return (*reinterpret_cast<const T*>(ptr) & pField->mMask) >> pField->mShift;
+            return (value & pField->mMask) >> pField->mShift;
         }
 
         template<typename T>
-        inline const T getSignedValue(int entryIndex, int fieldIndex) const {
-            const void* ptr = getDataPointer(mData, &mData->mItems[fieldIndex], entryIndex, fieldIndex);
-            return *reinterpret_cast<const T*>(ptr);
+        inline const T getRawValue(s32 entryIndex, s32 fieldIndex) const {
+            return *reinterpret_cast<const T*>(mData->getDataPointer(&mData->mItems[fieldIndex], entryIndex));
         }
 
-                inline const char* getStringValue(int entryIndex, int fieldIndex) const {
-            return reinterpret_cast<const char*>(getDataPointer(mData, &mData->mItems[fieldIndex], entryIndex, fieldIndex));
-        };
-
-        inline const f32 getFloatValue(int entryIndex, int fieldIndex) const {
-            return *reinterpret_cast<const f32*>(getDataPointer(mData, &mData->mItems[fieldIndex], entryIndex, fieldIndex));
+        template<typename T>
+        inline const T getRawValueByEntry(s32 entryIndex, s32 fieldIndex) const {
+            const JMapData* pMap = mData;
+            return pMap->getEntryRaw<T>(pMap->getEntry(entryIndex), fieldIndex);
         }
 
-        inline const u32 getExpectedUnsignedValue(int entryIndex, int fieldIndex) {
-            const JMapItem* pField = mData->getItem(fieldIndex);
-            const void* ptr = getDataPointer(mData, pField, entryIndex, fieldIndex);
-            return (*reinterpret_cast<const u32*>(ptr) & pField->mMask) >> pField->mShift;
+        inline const char* getStringValue(s32 entryIndex, s32 fieldIndex) const {
+            return reinterpret_cast<const char*>(mData->getDataPointer(&mData->mItems[fieldIndex], entryIndex));
         }
 
-        inline const bool getBoolValue(int entryIndex, int fieldIndex) const {
+        inline const bool getBoolValue(s32 entryIndex, s32 fieldIndex) const {
             const JMapItem* pField = &mData->mItems[fieldIndex];
             u32 entryOffset = entryIndex * mData->mEntrySize;
-            const void* ptr = reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(mData) + mData->mDataOffset +
+            u32 value = *reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(mData) + mData->mDataOffset +
                 entryOffset + pField->mOffsData);
-            return *reinterpret_cast<const u32*>(ptr) & pField->mMask;
+            return value & pField->mMask;
         }
 
         BOOL attach(const JMapData*);
         void reset();
-        bool getValue(int, const char*, u32*) const;
-        bool getValue(int, const char*, s32*) const;
-        bool getValue(int, const char*, u8*) const;
-        bool getValue(int, const char*, f32*) const;
-        bool getValue(int, const char*, const char**) const;
+        bool getValue(s32, const char*, u32*) const;
+        bool getValue(s32, const char*, s32*) const;
+        bool getValue(s32, const char*, u8*) const;
+        bool getValue(s32, const char*, f32*) const;
+        bool getValue(s32, const char*, const char**) const;
         s32 searchItemInfo(const char*) const;
-        s32 findEntryByValue(int, const u32, int);
-        s32 findEntryByValue(int, const char*, int);
+        s32 findEntryByValue(s32, const u32, s32);
+        s32 findEntryByValue(s32, const char*, s32);
 
     private:
         /* 0x04 */ const JMapData* mData;
@@ -123,11 +157,6 @@ namespace Koga {
                 stringHash = (current_char + (stringHash << 8)) % 0x1FFFFD9;
             }
             return stringHash;
-        }
-
-        inline const void* getDataPointer(const JMapData* pData, const JMapItem* pField, int entryIndex, int fieldIndex) const {
-            return reinterpret_cast<const u32*>(reinterpret_cast<const u8*>(pData) + pData->mDataOffset +
-                (entryIndex * pData->mEntrySize) + pField->mOffsData);
         }
     };
 

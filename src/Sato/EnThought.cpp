@@ -123,9 +123,9 @@ void EnThought::reset() {
         character->mTargetRotZ = 0;
         character->setVelocity(CONVERT_VEC_REF(gZeroVec));
         Koga::ToolDataIter ref = getToolDataIter();
-        if (ref.isValid()) {
+        if (Koga::ToolDataIter::isValid(ref.mToolData, ref.mEntryIndex)) {
             u8 invisible = 0;
-            ref.getToolData()->getValue(ref.getEntryIndex(), "invisible", &invisible);
+            ref.getValueUnchecked("invisible", &invisible);
 
             if (invisible != 0) {
                 character->mAlpha1 = invisible;
@@ -159,16 +159,13 @@ Koga::ToolDataIter EnThought::getToolDataIter() const {
 
 bool EnThought::getPosition(JGeometry::TVec3f* out) {
     Koga::ToolDataIter ref = getToolDataIter();
-    if (!ref.isValid()) {
+    if (!Koga::ToolDataIter::isValid(ref.mToolData, ref.mEntryIndex)) {
         return false;
     }
 
-    Koga::ToolData* pData = ref.mToolData;
-    s32 entryIdx = ref.mEntryIndex;
-
-    pData->getValue(entryIdx, "pos_x", &out->x);
-    pData->getValue(entryIdx, "pos_y", &out->y);
-    pData->getValue(entryIdx, "pos_z", &out->z);
+    ref.getValueUnchecked("pos_x", &out->x);
+    ref.getValueUnchecked("pos_y", &out->y);
+    ref.getValueUnchecked("pos_z", &out->z);
 
     return true;
 }
@@ -176,7 +173,7 @@ bool EnThought::getPosition(JGeometry::TVec3f* out) {
 bool EnThought::getDirectionNormalized(u16* param_1, u16* param_2, u16* param_3) {
     Koga::ToolDataIter ref;
     setToolDataIter(mpToolData, mEntryIdx);
-    if (!ref.isValid()) {
+    if (!Koga::ToolDataIter::isValid(ref.mToolData, ref.mEntryIndex)) {
         return false;
     }
 
@@ -185,12 +182,9 @@ bool EnThought::getDirectionNormalized(u16* param_1, u16* param_2, u16* param_3)
     dir.y = 0.0f;
     dir.z = 0.0f;
 
-    Koga::ToolData* pData = ref.mToolData;
-    s32 entryIdx = ref.mEntryIndex;
-
-    pData->getValue(entryIdx, "dir_x", &dir.x);
-    pData->getValue(entryIdx, "dir_y", &dir.y);
-    pData->getValue(entryIdx, "dir_z", &dir.z);
+    ref.getValueUnchecked("dir_x", &dir.x);
+    ref.getValueUnchecked("dir_y", &dir.y);
+    ref.getValueUnchecked("dir_z", &dir.z);
 
     *param_1 = normalizeAngle(dir.x);
     *param_2 = normalizeAngle(dir.y);

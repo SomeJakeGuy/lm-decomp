@@ -12,7 +12,6 @@
 #include "Unsorted/Character.hpp"
 #include "Koga/ToolData.hpp"
 
-
 Vec* fn_800E9568(s32 appearSlotIndex) {
     return Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5564(appearSlotIndex);
 }
@@ -22,27 +21,23 @@ s32 fn_800E9594(s32 appearSlotIndex) {
 }
 
 // https://decomp.me/scratch/Zhrs6
-BOOL fn_800E95C0(s32 expectedPoint, JGeometry::TVec3f* pParam_1, u16* out) {
-    Koga::ToolDataIter* appearEntry = Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5488(expectedPoint);
-    Koga::ToolData* pCharInfo = appearEntry->getToolData();
-    s32 entryIndex = appearEntry->getEntryIndex();
-    bool bPointFound = false;
-
-    if (!appearEntry->isValid()) { //if (pCharInfo != nullptr && 0 <= entryIndex) { //if (appearEntry.isValid()) {
-        return false;
+BOOL fn_800E95C0(s32 expectedPoint, JGeometry::TVec3f* pPos, u16* out) {
+    Koga::ToolDataIter appearEntry = Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5488(expectedPoint);
+    if (!Koga::ToolDataIter::isValid(appearEntry.mToolData, appearEntry.mEntryIndex)) {
+        return FALSE;
     }
 
-    pCharInfo->getValue(entryIndex, "pos_x", &pParam_1->x);
-    pCharInfo->getValue(entryIndex, "pos_y", &pParam_1->y);
-    pCharInfo->getValue(entryIndex, "pos_z", &pParam_1->z);
+    appearEntry.getValueUnchecked("pos_x", &pPos->x);
+    appearEntry.getValueUnchecked("pos_y", &pPos->y);
+    appearEntry.getValueUnchecked("pos_z", &pPos->z);
 
     if (out != nullptr) {
         u32 dir = 0;
-        pCharInfo->getValue(entryIndex, "dir_y", &dir);
+        appearEntry.getValueUnchecked("dir_y", &dir);
         *out = dir;
     }
 
-    return true;
+    return TRUE;
 }
 
 s32 fn_800E96B8(JGeometry::TVec3f* pParam_1, JGeometry::TVec3f* pParam_2, f32 param_3) {
@@ -169,14 +164,14 @@ namespace Koga {
         Character* cTemp;
         Koga::ToolDataIter ref = _0->getToolDataIter();
 
-        if (!ref.isValid()) {
+        if (!ToolDataIter::isValid(ref.mToolData, ref.mEntryIndex)) {
             return;
         }
 
         fn_800E6ED0(_0);
 
         u8 invisible;
-        ref.getToolData()->getValue(ref.getEntryIndex(), "invisible", &invisible);
+        ref.getValueUnchecked("invisible", &invisible);
         if (invisible != 0) {
             if (_0 == nullptr) {
                 cTemp = _0->getCharacter();

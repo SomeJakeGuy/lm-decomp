@@ -282,9 +282,10 @@ namespace Koga {
                 mPlayerSpawns[i].init(&zeroPos, nullptr, -1);
             } else {
                 JGeometry::TVec3f pos;
-                pCharacterInfo->getValue(entryIndex, "pos_x", &pos.x);
-                pCharacterInfo->getValue(entryIndex, "pos_y", &pos.y);
-                pCharacterInfo->getValue(entryIndex, "pos_z", &pos.z);
+                ToolDataIter iter(pCharacterInfo, entryIndex);
+                iter.getValueUnchecked("pos_x", &pos.x);
+                iter.getValueUnchecked("pos_y", &pos.y);
+                iter.getValueUnchecked("pos_z", &pos.z);
 
                 mPlayerSpawns[i].init(&pos, pCharacterInfo, entryIndex);
             }

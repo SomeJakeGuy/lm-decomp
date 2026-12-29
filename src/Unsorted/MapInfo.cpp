@@ -41,11 +41,11 @@ void RoomInfo::load() {
     mSoundRoomSizeIdx = mData->searchItemInfo("sound_room_size");
     mSoundRoomCodeIdx = mData->searchItemInfo("sound_room_code");
 
-    for (s32 i = 0; i < mData->getJMapData()->mNumEntries; i++) {
+    for (s32 i = 0; i < mData->getDataEntryNum(); i++) {
         u16 idx = i;
-        u32 room = mData->getUnsignedValue<u32>(idx, mRoomNoIdx);
+        u32 room = getRoomValue(idx, mRoomNoIdx);
         mRoomNoRowIdx[room] = i;
-        if (mData->getExpectedUnsignedValue(idx, mDustLvIdx)) {
+        if (getRoomValue(idx, mDustLvIdx) != 0) {
             fn_800126CC(room, 1);
         }
     }
@@ -104,6 +104,7 @@ EventInfo::EventInfo() {
 }
 
 void EventInfo::load() {
+    s32 eventNums;
     EventInfo data;
     Koga::ToolData* pEventInfo = Koga::GameModeUtil::getJmpResource("EventInfo");
 
@@ -112,34 +113,35 @@ void EventInfo::load() {
         return;
     }
 
-    Event::init(pEventInfo->getJMapData()->mNumEntries);
-    for (s32 eventNums = 0; eventNums < pEventInfo->getJMapData()->mNumEntries; eventNums++) {
-        u16 currNum = eventNums;
-        u32 startHour = 0, startMin = 0, endHour = 0, endMin = 0;
+    Event::init(pEventInfo->getDataEntryNum());
+    for (eventNums = 0; eventNums < pEventInfo->getDataEntryNum(); eventNums++) {
         const char* name;
+        u32 startHour = 0, startMin = 0, endHour = 0, endMin = 0;
+        u16 currNum = eventNums;
+        Koga::ToolDataIter iter(pEventInfo, currNum);
 
-        pEventInfo->getValue(currNum, "pos_x", &data.mPos.x);
-        pEventInfo->getValue(currNum, "pos_y", &data.mPos.y);
-        pEventInfo->getValue(currNum, "pos_z", &data.mPos.z);
+        iter.getValueUnchecked("pos_x", &data.mPos.x);
+        iter.getValueUnchecked("pos_y", &data.mPos.y);
+        iter.getValueUnchecked("pos_z", &data.mPos.z);
         
-        pEventInfo->getValue(currNum, "EventNo", &data.mNum);
-        pEventInfo->getValue(currNum, "EventIf", &data.mIfType);
-        pEventInfo->getValue(currNum, "EventArea", &data.mArea);
+        iter.getValueUnchecked("EventNo", &data.mNum);
+        iter.getValueUnchecked("EventIf", &data.mIfType);
+        iter.getValueUnchecked("EventArea", &data.mArea);
 
-        pEventInfo->getValue(currNum, "EventTime", &startHour);
-        pEventInfo->getValue(currNum, "EventTime2", &startMin);
-        pEventInfo->getValue(currNum, "EventTime3", &endHour);
-        pEventInfo->getValue(currNum, "EventTime4", &endMin);
+        iter.getValueUnchecked("EventTime", &startHour);
+        iter.getValueUnchecked("EventTime2", &startMin);
+        iter.getValueUnchecked("EventTime3", &endHour);
+        iter.getValueUnchecked("EventTime4", &endMin);
 
-        pEventInfo->getValue(currNum, "EventLoad", &data.mLoad);
-        pEventInfo->getValue(currNum, "EventFlag", &data.mFlag);
-        pEventInfo->getValue(currNum, "EventLock", &data.mLock);
-        pEventInfo->getValue(currNum, "PlayerStop", &data.mPlayerStop);
+        iter.getValueUnchecked("EventLoad", &data.mLoad);
+        iter.getValueUnchecked("EventFlag", &data.mFlag);
+        iter.getValueUnchecked("EventLock", &data.mLock);
+        iter.getValueUnchecked("PlayerStop", &data.mPlayerStop);
 
-        pEventInfo->getValue(currNum, "CharacterName", &name);
+        iter.getValueUnchecked("CharacterName", &name);
 
-        pEventInfo->getValue(currNum, "disappear_flag", &data.mDisappearFlag);
-        pEventInfo->getValue(currNum, "event_parameter", &data.mParameter);
+        iter.getValueUnchecked("disappear_flag", &data.mDisappearFlag);
+        iter.getValueUnchecked("event_parameter", &data.mParameter);
 
         data.mCharacterIdx = Koga::EnTypesManager::getActorIndex(name);
         data.mStartTime = startHour * 60 + startMin;
@@ -159,7 +161,7 @@ void ChandelierInfo::load() {
     u32 chandlierRoomIDs[MAX_OBJS];
     u32 temp = 0, count = 0;
 
-    for (u16 objNum = 0; objNum < pObjInfo->getJMapData()->mNumEntries; objNum++) {
+    for (u16 objNum = 0; objNum < pObjInfo->getDataEntryNum(); objNum++) {
         u16 rowNum = objNum;
         const char* name;
         pObjInfo->getValue(rowNum, "name", &name);
@@ -197,7 +199,8 @@ void FurnitureInfo::load() {
         return;
     }
 
-    mNumEntries = mData->getJMapData()->mNumEntries;
+    s32 numEntries = mData->getDataEntryNum();
+    mNumEntries = numEntries;
     mPosXIdx = mData->searchItemInfo("pos_x");
     mPosYIdx = mData->searchItemInfo("pos_y");
     mPosZIdx = mData->searchItemInfo("pos_z");
@@ -247,12 +250,12 @@ u8 FurnitureInfo::getActiveFurniture(u8 roomNo, u16* pOut) {
     u32 room = roomNo;
     s32 count = 0;
     for (u16 i = 0; i < mNumEntries; i++) {
-        if (room != getUnsignedIntValue(i, mRoomNoIdx)) {
+        if (room != getFurnitureValue(i, mRoomNoIdx)) {
             continue;
         }
 
-        u32 appearFlag = getUnsignedIntValue(i, mAppearFlagIdx);
-        u32 disappearFlag = getUnsignedIntValue(i, mDisappearFlagIdx);
+        u32 appearFlag = getFurnitureValue(i, mAppearFlagIdx);
+        u32 disappearFlag = getFurnitureValue(i, mDisappearFlagIdx);
         if (isActive(appearFlag, disappearFlag) == 1) { 
             *pDst++ = i;
             count++;
@@ -263,55 +266,55 @@ u8 FurnitureInfo::getActiveFurniture(u8 roomNo, u16* pOut) {
 }
 
 void FurnitureInfo::getDmdName(u16 entryIndex, char* out) {
-    strcpy(out, getStringValue(entryIndex, mDmdNameIdx));
+    strcpy(out, mData->getStringValue(entryIndex, mDmdNameIdx));
 }
 
 void FurnitureInfo::loadEntry(u16 entryNum) {
     s32 entry = entryNum;
-    mPos.x = getFloatValue(entry, mPosXIdx);
-    mPos.y = getFloatValue(entry, mPosYIdx);
-    mPos.z = getFloatValue(entry, mPosZIdx);
+    mPos.x = mData->getRawValue<f32>(entry, mPosXIdx);
+    mPos.y = mData->getRawValue<f32>(entry, mPosYIdx);
+    mPos.z = mData->getRawValue<f32>(entry, mPosZIdx);
 
-    mDir.x = getFloatValue(entry, mDirXIdx);
-    mDir.y = getFloatValue(entry, mDirYIdx);
-    mDir.z = getFloatValue(entry, mDirZIdx);
+    mDir.x = mData->getRawValue<f32>(entry, mDirXIdx);
+    mDir.y = mData->getRawValue<f32>(entry, mDirYIdx);
+    mDir.z = mData->getRawValue<f32>(entry, mDirZIdx);
 
-    mFurnitureX = getUnsignedIntValue(entry, mFurnitureXIdx);
-    mFurnitureY = getUnsignedIntValue(entry, mFurnitureYIdx);
-    mFurnitureZ = getUnsignedIntValue(entry, mFurnitureZIdx);
+    mFurnitureX = getFurnitureValue(entry, mFurnitureXIdx);
+    mFurnitureY = getFurnitureValue(entry, mFurnitureYIdx);
+    mFurnitureZ = getFurnitureValue(entry, mFurnitureZIdx);
 
-    mMove = getUnsignedIntValue(entry, mMoveIdx);
-    mMoveLvl = getUnsignedIntValue(entry, mMoveLevelIdx);
-    mNotTransparent = getUnsignedIntValue(entry, mNotTransparentIdx);
+    mMove = getFurnitureValue(entry, mMoveIdx);
+    mMoveLvl = getFurnitureValue(entry, mMoveLevelIdx);
+    mNotTransparent = getFurnitureValue(entry, mNotTransparentIdx);
 
-    mArg0 = getFloatValue(entry, mArg0Idx);
-    mArg1 = getFloatValue(entry, mArg1Idx);
-    mArg2 = getFloatValue(entry, mArg2Idx);
+    mArg0 = mData->getRawValue<f32>(entry, mArg0Idx);
+    mArg1 = mData->getRawValueByEntry<f32>(entry, mArg1Idx);
+    mArg2 = mData->getRawValue<f32>(entry, mArg2Idx);
 
-    mGenerate = getUnsignedIntValue(entry, mGenerateIdx);
-    mGenerateNum = getUnsignedIntValue(entry, mGenerateNumIdx);
+    mGenerate = getFurnitureValue(entry, mGenerateIdx);
+    mGenerateNum = getFurnitureValue(entry, mGenerateNumIdx);
 
-    mAppearFlag = getUnsignedIntValue(entry, mAppearFlagIdx);
-    mDisappearFlag = getUnsignedIntValue(entry, mDisappearFlagIdx);
+    mAppearFlag = getFurnitureValue(entry, mAppearFlagIdx);
+    mDisappearFlag = getFurnitureValue(entry, mDisappearFlagIdx);
 
-    mFurnitureSound = getUnsignedIntValue(entry, mFurnitureSoundIdx);
+    mFurnitureSound = getFurnitureValue(entry, mFurnitureSoundIdx);
 
-    mTelesaHide = getUnsignedIntValue(entry, mTelesaHideIdx);
-    mTelesaAppear = getUnsignedIntValue(entry, mTelesaAppearIdx);
+    mTelesaHide = getFurnitureValue(entry, mTelesaHideIdx);
+    mTelesaAppear = getFurnitureValue(entry, mTelesaAppearIdx);
 
-    mRoomNo = getUnsignedIntValue(entry, mRoomNoIdx);
+    mRoomNo = getFurnitureValue(entry, mRoomNoIdx);
 
-    mItemTable = getUnsignedIntValue(entry, mItemTableIdx);
+    mItemTable = getFurnitureValue(entry, mItemTableIdx);
 
-    mSheet = getUnsignedIntValue(entry, mSheetIdx);
-    mSheetGum = getBoolValue(entry, mSheetGumIdx);
-    mSheetTexture = getUnsignedIntValue(entry, mSheetTextureIdx);
+    mSheet = getFurnitureValue(entry, mSheetIdx);
+    mSheetGum = mData->getBoolValue(entry, mSheetGumIdx);
+    mSheetTexture = getFurnitureValue(entry, mSheetTextureIdx);
 
-    mCounter = getUnsignedIntValue(entry, mCounterIdx);
+    mCounter = getFurnitureValue(entry, mCounterIdx);
 
-    mAccessName = getStringValue(entry, mAccessNameIdx);
+    mAccessName = mData->getStringValue(entry, mAccessNameIdx);
 
-    mItemOffsetY = getFloatValue(entry, mItemOffsetYIdx);
+    mItemOffsetY = mData->getRawValue<f32>(entry, mItemOffsetYIdx);
 }
 
 void FurnitureInfo::init() {

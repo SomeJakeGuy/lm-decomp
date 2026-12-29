@@ -51,10 +51,10 @@ void fn_800E83A0(EnThought* param_1) {
 s32 fn_800E8438(EnThought* param_1) {
     Koga::ToolDataIter tRef = param_1->getToolDataIter();
     Koga::ToolData* pData = tRef.mToolData;
-    u32 itemNum = 0;
     s32 idx = tRef.mEntryIndex;
+    u32 itemNum = 0;
 
-    if (Koga::ToolDataIter::isValid(pData, idx) && pData->getValue(idx, "item_table", &itemNum) && itemNum != 0) {
+    if (Koga::ToolDataIter::isValid(pData, idx) && tRef.getValueUnchecked("item_table", &itemNum) && itemNum != 0) {
         return itemNum;
     }
 
@@ -99,7 +99,7 @@ Koga::ToolDataIter fn_800E8658(s32 param_1, s32 param_2, s32 param_3) {
         return Koga::ToolDataIter(&tmp);
     }
 
-    s32 fieldCount = itemFishing->getJMapData()->mNumFields;
+    s32 fieldCount = itemFishing->getDataFieldNum();
     if (param_3 <= fieldCount) {
         if (param_3 <= param_2) {
             param_2 = (param_2 - param_3) - (
@@ -127,7 +127,7 @@ void fn_800E87B0(u8* param_1, s32 param_2) {
         return;
     }
 
-    s32 numFields = itemInfo->getJMapData()->mNumFields;
+    s32 numFields = itemInfo->getDataEntryNum();
     for (s32 i = 0; i < numFields; i++) {
         Koga::ToolDataIter tRef = fn_800E8D1C(itemInfo->getStringValue(param_2, i));
         if (!fn_800E91B8(&tRef) && !fn_800E9224(&tRef)) {
@@ -147,12 +147,12 @@ void fn_800E8880(u32 param_1) {
     
     fn_800E82D8(&tRef, param_1);
 
-    if (!tRef.isValid()) {
+    if (!Koga::ToolDataIter::isValid(tRef.mToolData, tRef.mEntryIndex)) {
         return;
     }
 
     const char* other;
-    tRef.getToolData()->getValue(tRef.getEntryIndex(), "other", &other);
+    tRef.getValueUnchecked("other", &other);
     Koga::ToolDataIter temp = fn_800E8D1C(other);
     fn_800E8E0C(&temp, &temp2);
 }

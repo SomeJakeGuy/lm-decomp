@@ -108,7 +108,7 @@ s32 fn_800E9948(const char*);
 s32 fn_800E9974(const char*);
 void fn_800E99A0();
 void fn_800E9DC8();
-void fn_800E9E04();
+bool fn_800E9E04(s32);
 void fn_800E9E48();
 void fn_800E9E8C();
 void fn_800E9ED0();
@@ -118,7 +118,7 @@ void fn_800E9F90();
 void fn_800E9FCC();
 void fn_800EA0A8();
 bool fn_800EA0E0(Koga::unkEnManager1*);
-void fn_800EA134();
+bool fn_800EA134(void*, s32);
 void fn_800EA174();
 
 static inline Koga::unkEnManager1* nextAlive(Koga::unkEnManager1Wrapper* list, Koga::unkEnManager1* current) {

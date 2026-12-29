@@ -1,5 +1,5 @@
-#ifndef _8002D4D0_HPP
-#define _8002D4D0_HPP
+#ifndef MAP_INFO_HPP
+#define MAP_INFO_HPP
 
 #include <dolphin/mtx.h>
 #include <dolphin/types.h>
@@ -81,20 +81,8 @@ class FurnitureInfo {
         static void fn_8002ECCC();
 
 
-        inline u32 getUnsignedIntValue(u16 entryIdx, s32 fieldIdx) {
+        inline u32 getFurnitureValue(int entryIdx, s32 fieldIdx) {
             return mData->getUnsignedValue<u32>(entryIdx, fieldIdx);
-        }
-
-        inline f32 getFloatValue(s32 entryIdx, s32 fieldIdx) {
-            return mData->getFloatValue(entryIdx, fieldIdx);
-        }
-
-        inline bool getBoolValue(s32 entryIdx, s32 fieldIdx) {
-            return mData->getBoolValue(entryIdx, fieldIdx);
-        }
-
-        inline const char* getStringValue(s32 entryIdx, s32 fieldIdx) {
-            return mData->getStringValue(entryIdx, fieldIdx);
         }
 
         inline s8 isActive(u32 appearFlag, u32 disappearFlag) {
