@@ -1,0 +1,24 @@
+#ifndef ALGORITHM_HPP
+#define ALGORITHM_HPP
+
+namespace std {
+    template<class InputIterator, class T>
+    inline InputIterator find(InputIterator first, InputIterator last, const T& value) {
+        while (first != last && !(*first == value)) {
+            ++first;
+        }
+
+        return first;
+    }
+
+    template<class InputIterator, class Predicate>
+    inline InputIterator find_if(InputIterator first, InputIterator last, Predicate pred) {
+        while(first != last && !pred(*first)) {
+            ++first;
+        }
+
+        return first;
+    }
+};
+
+#endif
