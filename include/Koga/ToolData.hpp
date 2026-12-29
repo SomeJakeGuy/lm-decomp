@@ -225,6 +225,17 @@ namespace Koga {
             /* 0x0 */ Koga::ToolData* mToolData;
             /* 0x4 */ s32 mEntryIndex;
     };
+
+    // Used to compare different ToolDataIters, operator() will be defined in various TUs.
+    template<class T>
+    class IsRow {
+        public:
+            IsRow(const ToolDataIter& rIter) : mIter(rIter) {}
+            bool operator()(const T& rElem) const;
+
+        private:
+            /* 0x0 */ ToolDataIter mIter;
+    };
 }
 
 #endif

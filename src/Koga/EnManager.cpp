@@ -47,6 +47,15 @@ static MessageState sMessageStates[2] = {
 };
 
 namespace Koga {
+    template<>
+    inline bool IsRow<unkEnManager1>::operator()(const unkEnManager1& rElem) const {
+        return rElem.isAlive() && rElem.getEnThought()->getToolDataIter().isSameRow(mIter);
+    }
+
+    IsRow<unkEnManager1> EnManager::isRowAlive(ToolDataIter iter) {
+        return IsRow<unkEnManager1>(iter);
+    }
+
     bool EnManager::isLuige(const ToolDataIter &rIter) {
         for (s32 i = 0; i < SceneManager::getPlayerCount(); i++) {
             const char* name;
@@ -236,7 +245,7 @@ namespace Koga {
             _804.eraseMember(pTemp);
         }
 
-        unkEnManager1* pEnMan1 = std::find_if(_4.begin(), _4.end(), IsUnkEnManager1Alive::isUnkEnMan1Alive(iter));
+        unkEnManager1* pEnMan1 = std::find_if(_4.begin(), _4.end(), isRowAlive(iter));
         if (pEnMan1 == _4.end()) {
             return false;
         }
@@ -260,7 +269,7 @@ namespace Koga {
             return false;
         }
 
-        unkEnManager1* pEnMan1 = std::find_if(_4.begin(), _4.end(), IsUnkEnManager1Alive::isUnkEnMan1Alive(iter));
+        unkEnManager1* pEnMan1 = std::find_if(_4.begin(), _4.end(), isRowAlive(iter));
         if (pEnMan1 == _4.end()) {
             return false;
         }

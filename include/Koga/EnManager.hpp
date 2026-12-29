@@ -118,6 +118,7 @@ namespace Koga {
             static s32 fn_800E5E60(s32);
             void fn_800E5E78(const char*);
 
+            static inline IsRow<unkEnManager1> isRowAlive(ToolDataIter iter);
             static inline bool isLuige(const ToolDataIter& rIter);
             static inline bool isDoorOpened(const ToolDataIter& rIter);
             static inline bool isSomeCheck(s32 actorId, const ToolDataIter& rIter);

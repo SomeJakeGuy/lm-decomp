@@ -72,22 +72,6 @@ namespace Koga {
             unkEnManager1* mBegin;
             unkEnManager1* mEnd;
     };
-
-    class IsUnkEnManager1Alive {
-        public:
-            IsUnkEnManager1Alive(const ToolDataIter& rIter) : mIter(rIter) {}
-
-            bool operator()(const unkEnManager1& rUnkEnManager) const {
-                return rUnkEnManager.isAlive() && rUnkEnManager.getEnThought()->getToolDataIter().isSameRow(mIter);
-            }
-
-            static inline IsUnkEnManager1Alive isUnkEnMan1Alive(ToolDataIter iter) {
-                return IsUnkEnManager1Alive(iter);
-            }
-
-        private:
-            /* 0x0 */ Koga::ToolDataIter mIter;
-    };
 }
 
 // Return types or argument types could be wrong.
