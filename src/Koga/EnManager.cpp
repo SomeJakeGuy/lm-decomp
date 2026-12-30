@@ -1,5 +1,6 @@
 #include <JSystem/JKernel/JKRArchive.hpp>
 #include <algorithm>
+#include <functional>
 #include <dolphin/mtx.h>
 #include <string.h>
 
@@ -454,6 +455,11 @@ namespace Koga {
     void EnManager::fn_800E5ABC(s32 idx) {
         unkEnManager1* temp = &_4[idx];
         temp->fn_800E9B44();
+    }
+
+    void EnManager::fn_800E5AE8() {
+        std::for_each(_4.begin(), _4.end(), std::mem_fun_ref(&unkEnManager1::fn_800E9B74));
+        fn_800E5B88();
     }
 
     s32 EnManager::fn_800E5E60(s32 idx) {

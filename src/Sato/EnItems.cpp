@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <functional>
 #include <stdio.h>
 #include <JSystem/JKernel/JKRMemArchive.hpp>
 
@@ -5,6 +7,7 @@
 #include "Koga/800E634C.hpp"
 #include "Koga/CharacterEventObserver.hpp"
 #include "Koga/EnTypesManager.hpp"
+#include "Koga/ToolData.hpp"
 #include "Sato/EnZako.hpp"
 #include "System/Scenes/SceneFunctionCalls.hpp"
 #include "Unsorted/EventScript.hpp"
@@ -306,7 +309,7 @@ bool EnKey::onCaptureEnd(Koga::CharacterEvent* pMsg) {
     return true;
 }
 
-// https://decomp.me/scratch/izIKR
+static const char* sKeyNames[] = { "3_1" };
 void EnKey::initItemParams() {
     mThrowUp.loadParamsFromFile("/param/th/EnThrowupKey.prm");
     setFlagOn(ITEM_FLAG_2);
@@ -316,16 +319,11 @@ void EnKey::initItemParams() {
     }
 
     const char* createName = "";
-    const char* createNameCheck = "3_1";
-
-    if (Koga::ToolDataIter::getValue(&getZako()->getToolDataIter(), "create_name", &createName)) {
-        char** i = &createNameCheck;
-
-        while (*i != "" && strcmp(*i, createName) != 0) {
-            i++;
-        }
-
-        if (*i != "") {
+    const Koga::ToolDataIter iter = getZako()->getToolDataIter();
+    if (Koga::ToolDataIter::isValid(iter.mToolData, iter.mEntryIndex) && iter.getValueUnchecked("create_name", &createName)) {
+        const char** pName = std::find_if(&sKeyNames[0], &sKeyNames[1], 
+            std::not1(std::bind2nd(std::ptr_fun(strcmp), createName)));
+        if (pName != &sKeyNames[1]) {
             fn_8018A2A0(0x381C);
         }
     }

@@ -27,4 +27,9 @@ class ActorData {
         static ActorData* getActorData(s32 actorType);
 };
 
+template<class Predicate>
+bool checkActorData14(s32 actorType, Predicate pred) {
+    return pred(ActorData::getActorData(actorType)->_14);
+}
+
 #endif

@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "Koga/SimpleModeler.hpp"
 #include "System/Camera.hpp"
 #include "Unsorted/SimpleDraw.hpp"
@@ -68,20 +70,24 @@ namespace Koga {
         return true;
     }
 
+    void SimpleModeler::drawSphereInfo(const SphereInfo& rSphere) {
+        drawSimpleSphere(rSphere.mSize, rSphere.mTranslation, rSphere.mColor, 1);
+    }
+
+    void SimpleModeler::drawCylinderInfo(const CylinderInfo& rCylinder) {
+        drawCylinder(rCylinder.mTranslation, rCylinder.mWidth, rCylinder.mHeight, rCylinder.mColor);
+    }
+
+    void SimpleModeler::drawCubeInfo(CubeInfo& rCube) {
+        Mtx cubeMtx;
+        PSMTXCopy(rCube.mMtx, cubeMtx);
+        drawSimpleCube(cubeMtx, rCube.mColor);
+    }
+
     void SimpleModeler::draw() {
-        for (SphereInfo* sphere = mSpheres.getArray(); sphere != mSpheres.getLastMember(); sphere++) {
-            drawSimpleSphere(sphere->mSize, sphere->mTranslation, sphere->mColor, 1);
-        }
-
-        for (CylinderInfo* cylinder = mCylinders.getFirstMember(); cylinder != mCylinders.getLastMember(); cylinder++) {
-            drawCylinder(cylinder->mTranslation, cylinder->mWidth, cylinder->mHeight, cylinder->mColor);
-        }
-
-        for (CubeInfo* cube = mCubes.getFirstMember(); cube != mCubes.getLastMember(); cube++) {
-            Mtx cubeMtx;
-            PSMTXCopy(cube->mMtx, cubeMtx);
-            drawSimpleCube(cube->mMtx, cube->mColor);
-        }
+        std::for_each(mSpheres.getFirstMember(), mSpheres.getLastMember(), drawSphereInfo);
+        std::for_each(mCylinders.getFirstMember(), mCylinders.getLastMember(), drawCylinderInfo);
+        std::for_each(mCubes.getFirstMember(), mCubes.getLastMember(), drawCubeInfo);
 
         mSpheres.resetSize();
         mCylinders.resetSize();

@@ -47,6 +47,9 @@ namespace Koga {
         bool addCylinder(const Vec& rTranslation, f32 width, f32 height, const GXColor& rColor);
         bool addCube(Mtx, const GXColor& rColor);
 
+        static inline void drawSphereInfo(const SphereInfo& rSphere);
+        static inline void drawCylinderInfo(const CylinderInfo& rCylinder);
+        static inline void drawCubeInfo(CubeInfo& rCube);
         void draw(); //Draws the models of each class in a loop.
     public:
         /* 0x004 */ MR::AssignableArray<SphereInfo, 32> mSpheres;

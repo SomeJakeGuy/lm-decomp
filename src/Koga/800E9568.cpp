@@ -1,4 +1,6 @@
 #include <string.h>
+#include <algorithm>
+#include <functional>
 
 #include "Koga/800E9568.hpp"
 #include "Koga/800E634C.hpp"
@@ -9,8 +11,25 @@
 #include "Koga/JMPMessageSender.hpp"
 #include "Sato/EnThought.hpp"
 #include "Koga/EnTypesManager.hpp"
+#include "Unsorted/ActorData.hpp"
 #include "Unsorted/Character.hpp"
 #include "Koga/ToolData.hpp"
+
+
+static const u32 sIYapooIDs[] = {
+    239, 240, 241, 242, 243,
+    244, 245, 246, 247, 248, 
+    249, 250, 251, 252, 253
+};
+
+static s32 lbl_804D3F54 = -1;
+static s32 lbl_804D3F58 = 3;
+static s32 lbl_804D3F5C = 2;
+static s32 lbl_804D3F60 = 1;
+
+static inline bool isInList(const u32* pBegin, const u32* pEnd, u32 actorType) {
+    return std::find(pBegin, pEnd, actorType) != pEnd;
+}
 
 Vec* fn_800E9568(s32 appearSlotIndex) {
     return Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5564(appearSlotIndex);
@@ -185,4 +204,25 @@ namespace Koga {
     bool unkEnManager1::fn_800E9C38(const Koga::CharacterEvent& rEvent) {
         return _0->fn_800C0F08(rEvent);
     }
+}
+
+bool fn_800E9E04(s32 actorType) {
+    return checkActorData14(actorType, std::bind1st(std::not_equal_to<s32>(), lbl_804D3F54));
+}
+
+bool fn_800E9E48(s32 actorType) {
+    return checkActorData14(actorType, std::bind1st(std::equal_to<s32>(), lbl_804D3F58));
+}
+
+bool fn_800E9E8C(s32 actorType) {
+    return checkActorData14(actorType, std::bind1st(std::equal_to<s32>(), lbl_804D3F5C));
+}
+
+bool fn_800E9FCC(s32 actorType) {
+    if (isInList(&sIYapooIDs[0], &sIYapooIDs[15], actorType)) {
+        return false;
+    }
+
+    return checkActorData14(actorType, std::bind1st(std::not_equal_to<s32>(), lbl_804D3F54)) &&
+        !checkActorData14(actorType, std::bind1st(std::equal_to<s32>(), lbl_804D3F60));
 }
