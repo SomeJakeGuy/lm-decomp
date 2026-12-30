@@ -82,7 +82,7 @@ EnZako* EnemyGenerator::fn_800C25F0(s32 param_1, s32 param_2) {
     EnThought* enChar = _810->fn_800E5A80(sVal);
     EnZako* eZako = dynamic_cast<EnZako*>(enChar);
     eZako->setGenerator(this);
-    _820.addMember(&eZako);
+    _820.addMember(eZako);
     _860++;
     return eZako;
 }

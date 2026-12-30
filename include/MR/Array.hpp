@@ -17,19 +17,16 @@ namespace MR {
         T& operator[](int idx) { return mArr[idx]; }
         const T& operator[](int idx) const { return mArr[idx]; }
 
-        T* getArrayMember(s32 idx) const { return &mArr[idx]; }
-        T* getArray() { return mArr; }
-        
+        T* getArray() { return mArr; }        
         T* getFirstMember() { return &mArr[0]; }
         T* getLastMember() { return &mArr[mArraySize]; }
-        T* getMaxIter() { return &mArr[mArraySize - 1]; }
         
         void init(s32 num) {
             mArr = new T[num];
             mArraySize = num;
         }
 
-        void addMember(T*);
+        void addMember(const T&);
         T* eraseMember(T*);
 
     private:
@@ -46,8 +43,8 @@ namespace MR {
     AssignableArray<T, S>::~AssignableArray() {}
 
     template<typename T, s32 S>
-    void AssignableArray<T, S>::addMember(T* member) {
-        mArr[mArraySize++] = *member;
+    void AssignableArray<T, S>::addMember(const T& rMember) {
+        mArr[mArraySize++] = rMember;
     }
 
     template<typename T, s32 S>

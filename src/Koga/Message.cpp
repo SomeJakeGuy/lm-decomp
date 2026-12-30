@@ -18,7 +18,7 @@ MessageSender::~MessageSender() { }
 
 bool MessageSender::addReceiver(MessageReceiver* pReceiver) {
     if (_4.getSize() < 12) {
-        _4.addMember(&pReceiver);
+        _4.addMember(pReceiver);
         return true;
     }
 

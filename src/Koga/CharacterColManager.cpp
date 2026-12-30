@@ -13,7 +13,7 @@ static const CharacterColDefault sCharacterColDefault = {
 };
 
 CharacterColElement::CharacterColElement() : mModelID(0), mIsDefault(1) {
-    mSpheres.addMember(const_cast<CharacterColSphere*>(&sCharacterColDefault.mSphere));
+    mSpheres.addMember(sCharacterColDefault.mSphere);
     mRecord.mSpheres = mSpheres.getArray();
     mRecord.mSphereNum = mSpheres.getSize();
     mRecord.mShape.mType = CharacterColShape::TYPE_CYLINDER;
@@ -32,7 +32,7 @@ void CharacterColElement::init(s32 actorType) {
     mIsDefault = 0;
     for (s32 i = 0; i < pRecord->mSphereNum; i++) {
         CharacterColSphere* pSphere = &pRecord->mSpheres[i];
-        mSpheres.addMember(pSphere);
+        mSpheres.addMember(*pSphere);
     }
 
     mRecord.mSpheres = mSpheres.getArray();

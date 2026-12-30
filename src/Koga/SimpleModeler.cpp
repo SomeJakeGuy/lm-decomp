@@ -5,7 +5,7 @@
 dummy_float_data()
 
 namespace Koga {
-    void drawCylinder(const Vec& rTranslation, f32 width, f32 height, GXColor color) {
+    void drawCylinder(const Vec& rTranslation, f32 width, f32 height, const GXColor& rColor) {
         FORCE_DONT_INLINE;
 
         Mtx objectMtx;
@@ -22,20 +22,22 @@ namespace Koga {
         PSMTXConcat(objectMtx, rotation, objectMtx);
         GXLoadPosMtxImm(objectMtx, 0);
         GXSetCurrentMtx(0);
-        setSimpleTevSettings(color, true);
+        setSimpleTevSettings(rColor, true);
         GXDrawCylinder(32);
     }
 
+    //https://decomp.me/scratch/ILg4C
+    SimpleModeler::~SimpleModeler() {}
+
     //https://decomp.me/scratch/kmGpk
     void SimpleModeler::newSimpleModeler() {
-        if (sSimpleModelerInitialized == 0) {
-            //fn_800BB88C(); Something funky here, maybe its a part of inline constructor of SimpleModeler? Maybe has a base class?
+        if (isSimpleModelerInitialized() == 0) {
             sCurSimpleModeler = new SimpleModeler();
         }
     }
 
     void SimpleModeler::deleteSimpleModeler() {
-        if (sSimpleModelerInitialized == 1) {
+        if (isSimpleModelerInitialized() == 1) {
             delete sCurSimpleModeler;
         }
     }
@@ -50,7 +52,7 @@ namespace Koga {
         cylinder.mWidth = width;
         cylinder.mHeight = height;
         cylinder.mColor = rColor;
-        mCylinders.addMember(&cylinder);
+        mCylinders.addMember(cylinder);
         return true;
     }
 
@@ -60,9 +62,9 @@ namespace Koga {
         }
 
         CubeInfo cube;
-        PSMTXCopy(cube.mMtx, mtx);
+        PSMTXCopy(mtx, cube.mMtx);
         cube.mColor = rColor;
-        mCubes.addMember(&cube);
+        mCubes.addMember(cube);
         return true;
     }
 
@@ -71,11 +73,11 @@ namespace Koga {
             drawSimpleSphere(sphere->mSize, sphere->mTranslation, sphere->mColor, 1);
         }
 
-        for (CylinderInfo* cylinder = mCylinders.getFirstMember(); cylinder != mCylinders.getMaxIter(); cylinder++) {
+        for (CylinderInfo* cylinder = mCylinders.getFirstMember(); cylinder != mCylinders.getLastMember(); cylinder++) {
             drawCylinder(cylinder->mTranslation, cylinder->mWidth, cylinder->mHeight, cylinder->mColor);
         }
 
-        for (CubeInfo* cube = mCubes.getFirstMember(); cube != mCubes.getMaxIter(); cube++) {
+        for (CubeInfo* cube = mCubes.getFirstMember(); cube != mCubes.getLastMember(); cube++) {
             Mtx cubeMtx;
             PSMTXCopy(cube->mMtx, cubeMtx);
             drawSimpleCube(cube->mMtx, cube->mColor);
@@ -86,12 +88,11 @@ namespace Koga {
         mCubes.resetSize();
     }
 
-    SimpleModeler* SimpleModeler::fn_800BB88C() {
+    SimpleModelerBase::SimpleModelerBase() {
         setInitialized();
-        return this;
     }
 
-    void SimpleModeler::setInitialized() {
+    void SimpleModelerBase::setInitialized() {
         sSimpleModelerInitialized += 1;
     }
 }

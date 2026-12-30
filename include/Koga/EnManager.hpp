@@ -65,7 +65,7 @@ namespace MR {
             Koga::unkEnManager2* getFirstMember() { return &mArr[0]; }
             Koga::unkEnManager2* getLastMember() { return &mArr[mArraySize]; }
 
-            void addMember(Koga::unkEnManager2*);
+            void addMember(const Koga::unkEnManager2&);
             Koga::unkEnManager2* eraseMember(Koga::unkEnManager2*);
         private:
             /* 0x00 */ Koga::unkEnManager2 mArr[MAX_ENEMIES];

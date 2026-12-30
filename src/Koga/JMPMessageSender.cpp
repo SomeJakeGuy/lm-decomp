@@ -36,7 +36,7 @@ BOOL JmpMessageSender::add(Koga::ToolData* pData) {
 
     if (pData == nullptr) return FALSE;
 
-    _CBC.addMember(&pData);
+    _CBC.addMember(pData);
     return true;
 }
 
@@ -209,7 +209,7 @@ void JmpMessageSender::fn_800EB634(Koga::ToolData* pData, s32 param_2, bool para
             case 1:
                 if (pElem == _38.getLastMember() && ((temp2 && shouldExist) || param_3)) {
                     if (_38.getSize() < MAX_JMP_MESSAGE_SENDERS) {
-                        _38.addMember(&unkJmpMessageSender1(1, iter, temp));
+                        _38.addMember(unkJmpMessageSender1(1, iter, temp));
                         vt_14(&MessageReceiver::vt_0C, &iter);
                     }
                 }

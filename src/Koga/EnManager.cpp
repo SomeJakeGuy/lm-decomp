@@ -222,7 +222,7 @@ namespace Koga {
         }
 
         if (hasCreateName(temp.getToolDataIter())) {
-            _804.addMember(&temp);
+            _804.addMember(temp);
             return true;
         }
        
