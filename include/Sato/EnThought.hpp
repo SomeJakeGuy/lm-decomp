@@ -56,6 +56,7 @@ public:
 
     void fn_800BF384(); // Did not check return type
     void fn_800BF3E0(); // Did not check return type
+    void fn_800BF66C(); // Did not check return type
     void fn_800BF81C(); // Did not check args/return type. So many function calls.
     void fn_800BFB98(const char*, s32);
     void reset(); //  fn_800BF0CC lmao golden function

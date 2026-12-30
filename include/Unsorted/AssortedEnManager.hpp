@@ -5,6 +5,7 @@
 #include <JSystem/JGeometry/JGVec3.hpp>
 
 class Character;
+class EnThought;
 
 void* fn_800AD3C0();
 void fn_800AD54C(s32, int, void*);
@@ -69,8 +70,7 @@ void fn_8002097C(s32);
 void fn_800209EC(s32);
 void fn_800203D4(void*, f32);
 void fn_800378D0(s32);
-void fn_80097F00(Character*);
-void fn_800BF66C();
+EnThought* fn_80097F00(Character*);
 void fn_800AB250(void*, Character*, Character*, Character*); // Attaches the Poltergust to the arg1/actor
 void fn_8018A358(JGeometry::TVec3f*, u16); // Maybe play sound effect at position?
 
