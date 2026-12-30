@@ -181,6 +181,7 @@ class EventScript {
         static s32 update();
 
         static u8 checkFlag(u8 flagNum);
+        static inline bool isFlagOn(u8 flagNum) { return checkFlag(flagNum); }
         static void setFlagOn(u8 flagNum);
         static void setFlagOff(u8 flagNum);
 

@@ -35,7 +35,8 @@ class Event {
             EVENT_NOT_ENABLED = EVENT_DISABLED | EVENT_REQUIRES_TIME,
         };
 
-        static s32 getEventFlags(s16);
+        static s32 getEventFlags(s16 eventNum);
+        static inline bool hasEventFlags(s16 eventNum) { return getEventFlags(eventNum); }
         static s8 checkTimeRange(s32, s32);
 
         Event();

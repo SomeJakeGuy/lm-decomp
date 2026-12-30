@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <string.h>
 #include <dolphin/macros.h>
 #include <JSystem/JGeometry/JGVec3.hpp>
@@ -5,6 +6,7 @@
 #include "Koga/GeneratorEvent.hpp"
 #include "Koga/EnemyGenManager.hpp"
 #include "Koga/EnManager.hpp"
+#include "Koga/EnTypesManager.hpp"
 #include "Koga/GameModeUtil.hpp"
 #include "Koga/MissionMode.hpp"
 #include "Koga/ToolData.hpp"
@@ -13,15 +15,21 @@
 #include "Sato/SaEnGenUtility.hpp"
 #include "macros.h"
 
+
 dummy_float_data()
+
+template<>
+inline bool Koga::IsRow<EnemyGenerator>::operator()(const EnemyGenerator& rElem) const {
+    return rElem.fn_800C2784().isSameRow(mIter);
+}
 
 EnemyGenerator::EnemyGenerator() {
     fn_800C2500();
 }
 
 void EnemyGenerator::fn_800C2500() {
-   _808 = nullptr;
-   _80C = 0;
+   mGenInfo.mToolData = nullptr;
+   mGenInfo.mEntryIndex = 0;
    _810 = 0;
    mGenPath.reset();
    _820.resetSize();
@@ -79,16 +87,13 @@ EnZako* EnemyGenerator::fn_800C25F0(s32 param_1, s32 param_2) {
     return eZako;
 }
 
-Koga::ToolDataIter EnemyGenerator::fn_800C2784() {
-    Koga::ToolDataIter ref(_808, _80C);
-    return ref;
+Koga::ToolDataIter EnemyGenerator::fn_800C2784() const {
+    return Koga::ToolDataIter(mGenInfo.mToolData, mGenInfo.mEntryIndex);
 }
 
 Koga::ToolData* EnemyGenerator::initGenPath() {
     if (!mGenPath.getJMapData()) {
-        Koga::ToolDataIter ref;
-        ref.setToolData(_808);
-        ref.setEntryIndex(_80C);
+        Koga::ToolDataIter ref(mGenInfo.mToolData, mGenInfo.mEntryIndex);
         const char* pathName = nullptr;
         bool isValid = ref.getToolData() != nullptr && ref.getEntryIndex() >= 0;
 
@@ -103,20 +108,14 @@ Koga::ToolData* EnemyGenerator::initGenPath() {
 // https://decomp.me/scratch/QFptY
 s32 EnemyGenerator::fn_800C2830(const char* pKeyName) {
     u32 out = 0;
-    Koga::ToolDataIter ref;
-    ref.setToolData(_808);
-    ref.setEntryIndex(_80C);
+    Koga::ToolDataIter ref = mGenInfo;
     ref.getToolData()->getValue(ref.getEntryIndex(), pKeyName, &out);
     return out;
 }
 
 void EnemyGenerator::fn_800C287C(EnThought* pThought) {
     EnZako* zako = dynamic_cast<EnZako*>(pThought);
-
-    EnZako** iter;
-    for (iter = _820.getArray(); iter !=_820.getLastMember() && *iter != zako; iter++) {
-    }
-
+    EnZako** iter = std::find(_820.getFirstMember(), _820.getLastMember(), zako);
     _820.eraseMember(iter);
 
     Koga::Observer<GeneratorEvent, void>* observer = dynamic_cast<Koga::Observer<GeneratorEvent, void>*>(getStrategy());
@@ -129,7 +128,6 @@ void EnemyGenerator::fn_800C287C(EnThought* pThought) {
 }
 
 namespace Koga {
-
     EnemyGenManager::EnemyGenManager()  {
         _8 = true;
         mEnemyGens = new EnemyGenerator[MAX_ENEMY_GENS];
@@ -142,9 +140,8 @@ namespace Koga {
     // https://decomp.me/scratch/w96BL
     bool EnemyGenManager::vt_0C(Koga::ToolDataIter* pIter) {
         const char* entryName;
-        const char* genType;
-        Koga::ToolDataIter localRef = *pIter;
-        if (!localRef.getToolData()->getValue(localRef.getEntryIndex(), "name", &entryName)) {
+        Koga::ToolDataIter iter(pIter->mToolData, pIter->mEntryIndex);
+        if (!iter.getToolData()->getValue(iter.getEntryIndex(), "name", &entryName)) {
             return false;
         }
 
@@ -152,30 +149,26 @@ namespace Koga {
             return false;
         }
 
-        EnemyGenerator* freeGen = findFreeEnemyGen();
-
+        EnemyGenerator* freeGen = std::find_if(begin(), end(), EnemyGenerator::isFree);
         if (freeGen != end()) {
-            // I think there is some other Loop here but can't get it right for the minute. Leaving this at like ~70% until these other functions are done.
-            // for (Koga::ToolDataIter** pIter = curr->_820.getFirstMember(); pIter != curr->_820.getMaxMember(); curr++) {}
-            genType = "";
-            localRef.getToolData()->getValue(localRef.getEntryIndex(), "type", &genType);
-            //int uVar1 = fn_800DAB18(genType);
-            //void* pcVar3 = fn_800DAC54();
-            freeGen->_808 = localRef.getToolData();
-            freeGen->_80C = localRef.getEntryIndex();
+            const char* genType = "";
+            iter.getValueUnchecked("type", &genType);
+            s32 actorType = EnTypesManager::getActorIndex(genType);
+            // Some call to 800DAC54
+
+            freeGen->setGenInfo(pIter->mToolData, pIter->mEntryIndex);
             freeGen->_814 = 0; //uVar1
             freeGen->_810 = MissionMode::sMissionMode->getEnManager();
-            // some call on pcVar3 / localRef?
 
+            // Looks like it does something with taht result from that 800DAC54 call
             freeGen->destroyStrategy();
-            freeGen->setStrategy(0); // maybe uses pcVar3 here
-            // fn_800C1BAC(curr) call?
+            freeGen->setStrategy(0); // uses the above result;
+            // Some call to fn_800C1BAC, which looks to be in EnThought?
 
-            Koga::ToolData* tData = freeGen->_808;
-            s32 currIdx = freeGen->_80C;
-            tData->getValue(currIdx, "pos_x", &freeGen->mPos.x);
-            tData->getValue(currIdx, "pos_y", &freeGen->mPos.y);
-            tData->getValue(currIdx, "pos_z", &freeGen->mPos.z);
+            ToolDataIter genIter = freeGen->mGenInfo;
+            genIter.getValueUnchecked("pos_x", &freeGen->mPos.x);
+            genIter.getValueUnchecked("pos_y", &freeGen->mPos.y);
+            genIter.getValueUnchecked("pos_z", &freeGen->mPos.z);
 
             freeGen->getStrategy()->init();
         }
@@ -184,12 +177,10 @@ namespace Koga {
 
     // https://decomp.me/scratch/2kU0Q
     bool EnemyGenManager::vt_10(Koga::ToolDataIter* pIter) {
-        // This does some pass by value maybe or copy constructor? dunno, something like that
-        Koga::ToolData* pData = pIter->getToolData();
-        s32 entryIdx = pIter->getEntryIndex();
+        ToolDataIter iter(pIter->mToolData, pIter->mEntryIndex);
         const char* isGenerator;
 
-        if (!pData->getValue(entryIdx, "name", &isGenerator)) {
+        if (!iter.getValueUnchecked("name", &isGenerator)) {
             return false;
         }
 
@@ -197,13 +188,14 @@ namespace Koga {
             return false;
         }
 
-        EnemyGenerator* enGen = searchEnemyGen(pData, entryIdx);
+        EnemyGenerator* enGen = std::find_if(begin(), end(), IsRow<EnemyGenerator>(iter));
         if (enGen == end()) {
             return false;
         }
 
-        for (EnZako** pIter = enGen->_820.getArray(); pIter != enGen->_820.getLastMember(); enGen++) {
-            //some call out to fn_800C0EBC?
+        for (EnZako** pZako = enGen->_820.getArray(); pZako != enGen->_820.getLastMember(); pZako++) {
+            (*pZako)->mGenerator = nullptr;
+            (*pZako)->fn_800C0EBC();
         }
 
         enGen->fn_800C2500();
@@ -212,12 +204,10 @@ namespace Koga {
 
     // https://decomp.me/scratch/Js1a9
     bool EnemyGenManager::vt_14(Koga::ToolDataIter* pIter, char* message) {
-        // This does some pass by value maybe or copy constructor? dunno, something like that
-        Koga::ToolData* pData = pIter->getToolData();
-        s32 entryIdx = pIter->getEntryIndex();
+        ToolDataIter iter(pIter->mToolData, pIter->mEntryIndex);
         const char* isGenerator;
 
-        if (!pData->getValue(entryIdx, "name", &isGenerator)) {
+        if (!iter.getValueUnchecked("name", &isGenerator)) {
             return false;
         }
 
@@ -225,7 +215,7 @@ namespace Koga {
             return false;
         }
 
-        EnemyGenerator* enGen = searchEnemyGen(pData, entryIdx);
+        EnemyGenerator* enGen = std::find_if(begin(), end(), IsRow<EnemyGenerator>(iter));
         if (enGen == end()) {
             return false;
         }
@@ -254,6 +244,6 @@ namespace Koga {
     }
 }
 
-EnemyStrategy* EnemyGenerator::getGenStrategy() {
+EnemyStrategy* EnemyGenerator::getGenStrategy() const {
     return getStrategy();
 }

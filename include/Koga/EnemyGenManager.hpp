@@ -19,7 +19,7 @@ namespace Koga {
 class EnemyStrategy;
 class EnZako;
 
-class EnemyGenerator : public JORReflexible, public IncludeStrategy {
+class EnemyGenerator : public IncludeStrategy, public JORReflexible {
 public:
     EnemyGenerator();
     virtual ~EnemyGenerator();
@@ -27,12 +27,12 @@ public:
     void fn_800C2500();
     void fn_800C2560();
     EnZako* fn_800C25F0(s32, s32); // Need to validate arg / return type.
-    Koga::ToolDataIter fn_800C2784();
+    Koga::ToolDataIter fn_800C2784() const;
     Koga::ToolData* initGenPath();
     s32 fn_800C2830(const char*);
      // Need to validate arg / return type.
     void fn_800C287C(EnThought*);
-    EnemyStrategy* getGenStrategy();
+    EnemyStrategy* getGenStrategy() const;
 
     inline void updateStrategy() {
         if (getStrategy() != nullptr) { 
@@ -49,13 +49,15 @@ public:
         return ref;
     }
 
-    inline bool isSameGenerator(const Koga::ToolDataIter& key) {
-        Koga::ToolDataIter ref = fn_800C2784();
-        return ref == key;
+    inline void setGenInfo(Koga::ToolData* pData, s32 entryIdx) {
+        mGenInfo.mToolData = pData;
+        mGenInfo.mEntryIndex = entryIdx;
     }
 
-    /* 0x808 */ Koga::ToolData* _808;
-    /* 0x80C */ s32 _80C;
+    inline u8 hasStrategy() const { return static_cast<u8>(reinterpret_cast<u32>(getGenStrategy())); }
+    static inline bool isFree(const EnemyGenerator& rGen) { return !rGen.hasStrategy(); }
+
+    /* 0x808 */ Koga::ToolDataIter mGenInfo;
     /* 0x810 */ Koga::EnManager* _810;
     /* 0x814 */ s32 _814; // Generator type? See vt_C
     /* 0x818 */ Koga::ToolData mGenPath;
@@ -68,7 +70,7 @@ public:
 #define MAX_ENEMY_GENS 0x14
 
 namespace Koga {
-    class EnemyGenManager : public JORReflexible, public MessageReceiver {
+    class EnemyGenManager : public MessageReceiver, public JORReflexible {
     public:
         EnemyGenManager();
         /* 0x08 */ virtual ~EnemyGenManager();
@@ -83,32 +85,6 @@ namespace Koga {
         inline EnemyGenerator* begin() { return &mEnemyGens[0]; }
         inline EnemyGenerator* last() { return &mEnemyGens[MAX_ENEMY_GENS - 1]; }
         inline EnemyGenerator* end() { return &mEnemyGens[MAX_ENEMY_GENS]; }
-
-        inline EnemyGenerator* searchEnemyGen(Koga::ToolData* pData, s32 entryIdx) {
-            Koga::ToolDataIter ref;
-            ref.setToolData(pData);
-            ref.setEntryIndex(entryIdx);
-
-            EnemyGenerator* curr = begin();
-            EnemyGenerator* last = end();
-
-            while (curr != last && !curr->isSameGenerator(ref)) {
-                curr++;
-            }
-
-            return curr;
-        }
-
-        inline EnemyGenerator* findFreeEnemyGen() {
-            EnemyGenerator* curr = begin();
-            EnemyGenerator* last = end();
-
-            while (curr != last && curr->getGenStrategy() != nullptr) {
-                curr++;
-            }
-
-            return curr;
-        }
 
     private:
         /* 0x4 */  EnemyGenerator* mEnemyGens;

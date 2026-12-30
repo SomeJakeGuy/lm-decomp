@@ -1,18 +1,27 @@
-//Warning: very messy
+#include <algorithm>
+
 #include "Koga/JMPMessageSender.hpp"
+#include "Koga/Message.hpp"
 #include "Koga/ToolData.hpp"
 
 #include "System/Scenes/SceneManager.hpp"
+#include "Unsorted/Event.hpp"
 #include "Unsorted/EventScript.hpp"
 #include "Unsorted/PlayerStatus.hpp"
+#include "Unsorted/AssortedEnManager.hpp"
+#include "Koga/800E634C.hpp"
 
-#include <JSystem/JGeometry/JGVec3.hpp>
 
 dummy_float_data()
 
 extern void fn_800620F4(int);
 extern void fn_800624BC(int);
 extern bool fn_801883F8(int);
+
+template<>
+inline bool Koga::IsRow<unkJmpMessageSender1>::operator()(const unkJmpMessageSender1& rElem) const {
+    return rElem.mIter == mIter;
+}
 
 JmpMessageSender::JmpMessageSender() {
     _CE8 = 0;
@@ -142,65 +151,76 @@ void JmpMessageSender::fn_800EB5CC(u8* param_1) {
 
 // Need a few more functions decompiled to validate this and its name
 void JmpMessageSender::fn_800EB634(Koga::ToolData* pData, s32 param_2, bool param_3) {
-    if (pData != nullptr) {
-        s32 posX = pData->searchItemInfo("pos_x");
-        s32 posY = pData->searchItemInfo("pos_y");
-        s32 posZ = pData->searchItemInfo("pos_z");
-        s32 appearFlagIdx = pData->searchItemInfo("appear_flag");
-        s32 disappearFlagIdx = pData->searchItemInfo("disappear_flag");
-        s32 eventSetNoIdx = pData->searchItemInfo("event_set_no");
-        s32 stay = pData->searchItemInfo("stay");
+    if (pData == nullptr) {
+        return;
+    }
 
-        for (int i = 0; i < pData->getDataEntryNum(); i++) {
-            JGeometry::TVec3f eventPos;
-            eventPos.x = pData->getFloatValue(i, posX);
-            eventPos.y = pData->getFloatValue(i, posY);
-            eventPos.z = pData->getFloatValue(i, posZ);
-            //fn_80017ADC(eventPos, -1);
+    s32 posXIdx = pData->searchItemInfo("pos_x");
+    s32 posYIdx = pData->searchItemInfo("pos_y");
+    s32 posZIdx = pData->searchItemInfo("pos_z");
+    s32 appearFlagIdx = pData->searchItemInfo("appear_flag");
+    s32 disappearFlagIdx = pData->searchItemInfo("disappear_flag");
+    s32 eventSetNoIdx = pData->searchItemInfo("event_set_no");
+    s32 stayIdx = pData->searchItemInfo("stay");
+    s32 numEntries = pData->getDataEntryNum();
 
-            u32 appearFlagNo = 0;
-            u32 disappearFlagNo = 0;
-            u32 event_no_value = 0;
-            bool shouldEventRun = true; //there may be a better name, unsure currently.
-            bool appearFlagVal = true;
-            bool disappearFlagVal = true;
-            
-            if (appearFlagIdx > -1) {
-                appearFlagNo = pData->getExpectedUnsignedValue(i, appearFlagIdx);
-            }
+    for (s32 i = 0; i < numEntries; i++) {
+        JGeometry::TVec3f eventPos(0.0f);
+        bool stay = false;
 
-            if (disappearFlagIdx > -1) {
-                disappearFlagNo = pData->getExpectedUnsignedValue(i, disappearFlagIdx);
-            }
+        const Koga::ToolData::JMapData* pMap = pData->getJMapData();
+        const u8* pEntry = pMap->getEntry(i);
+        eventPos.x = pMap->getEntryRaw<f32>(pEntry, posXIdx);
+        eventPos.y = pMap->getEntryRaw<f32>(pEntry, posYIdx);
+        eventPos.z = pMap->getEntryRaw<f32>(pEntry, posZIdx);
 
-            if (eventSetNoIdx > -1) {
-                event_no_value = pData->getExpectedUnsignedValue(i, eventSetNoIdx);
-            }
-
-            if (event_no_value == 0) {
-                shouldEventRun = false;
-            }
-            else {
-                // shouldEventRun = fn_8002B4B8((int)(short)event_no_val) // may not return a direct bool though, unsure
-            }
-
-            // If Event should always appear
-            if (appearFlagNo == 0) {
-                appearFlagVal = true;
-            } else {
-                appearFlagVal = EventScript::checkFlag(static_cast<u8>(appearFlagNo));
-            }
-
-            // If Event should never appear
-            if (disappearFlagNo == 0) {
-                disappearFlagVal = false;
-            } else {
-                disappearFlagVal = EventScript::checkFlag(static_cast<u8>(disappearFlagNo));
-            }
-
-
+        if (stayIdx >= 0) {
+            stay = pMap->getBoolValue(pEntry, stayIdx);
         }
-        //s32
+
+        u32 temp = fn_80017ADC(eventPos, -1);
+        bool temp2 = fn_800E7280(static_cast<u8>(temp)) || stay;
+
+        u32 appearFlagNo = 0;
+        u32 disappearFlagNo = 0;
+        u32 eventSetNo = 0;
+
+        if (appearFlagIdx >= 0) {
+            appearFlagNo = pData->getUnsignedValue<u32>(i, appearFlagIdx);
+        }
+
+        if (disappearFlagIdx >= 0) {
+            disappearFlagNo = pData->getUnsignedValue<u32>(i, disappearFlagIdx);
+        }
+
+        if (eventSetNoIdx >= 0) {
+            eventSetNo = pData->getUnsignedValue<u32>(i, eventSetNoIdx);
+        }
+
+        bool isEventSet = eventSetNo != 0 ? Event::hasEventFlags(eventSetNo) : false;
+        bool hasAppeared = appearFlagNo != 0 ? EventScript::isFlagOn(appearFlagNo) : true;
+        bool hasDisappeared = disappearFlagNo != 0 ? EventScript::isFlagOn(disappearFlagNo) : false;
+        bool shouldExist = isEventSet || (hasAppeared && !hasDisappeared);
+
+        Koga::ToolDataIter iter(pData, i);
+        unkJmpMessageSender1* pElem = std::find_if(_38.getFirstMember(), _38.getLastMember(), Koga::IsRow<unkJmpMessageSender1>(iter));
+
+        switch (param_2) {
+            case 1:
+                if (pElem == _38.getLastMember() && ((temp2 && shouldExist) || param_3)) {
+                    if (_38.getSize() < MAX_JMP_MESSAGE_SENDERS) {
+                        _38.addMember(&unkJmpMessageSender1(1, iter, temp));
+                        vt_14(&MessageReceiver::vt_0C, &iter);
+                    }
+                }
+                break;
+            case 0:
+                if (pElem != _38.getLastMember() && (param_3 || !temp2 || !shouldExist)) {
+                    vt_14(&MessageReceiver::vt_10, pElem->mIter.getPtr());
+                    _38.eraseMember(pElem);
+                }
+                break;
+        }
     }
 }
 
