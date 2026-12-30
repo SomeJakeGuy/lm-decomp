@@ -518,8 +518,7 @@ void EventScript::executeActorCmd() {
         }
         case EVENT_CMD_ACTIVE: {
             chr->mFlags &= ~MoveObj::FLAG_INACTIVE;
-            fn_80097F00(chr);
-            fn_800BF66C();
+            fn_80097F00(chr)->fn_800BF66C();
             break;
         }
         case EVENT_CMD_COLON: {
