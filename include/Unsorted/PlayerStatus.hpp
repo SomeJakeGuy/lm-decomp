@@ -40,8 +40,8 @@ class PlayerStatus {
         /* 0x03C */ f32 _3C;
         /* 0x040 */ f32 _40;
         /* 0x044 */ PlayerStatusUnk44* _44;
-        /* 0x048 */ s16 _48;
-        /* 0x04A */ s16 _4A;
+        /* 0x048 */ s16 mHealth;
+        /* 0x04A */ s16 mMaxHealth;
         /* 0x04C */ s16 _4C;
         /* 0x04E */ s16 _4E;
         /* 0x050 */ s16 _50;

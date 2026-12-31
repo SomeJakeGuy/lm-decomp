@@ -538,7 +538,7 @@ s8 Event::canStart() {
         return 0;
     }
     
-    if (fn_800AD39C(0)->_48 == 0) {
+    if (fn_800AD39C(0)->mHealth == 0) {
         return 0;
     }
 
@@ -609,7 +609,7 @@ void Event::update() {
 
     mFrameCount++;
 
-    if ((mFlags & EVENT_SCRIPT_DONE) || mEndCheck(this) == 1 || fn_800AD39C(0)->_48 == 0) {
+    if ((mFlags & EVENT_SCRIPT_DONE) || mEndCheck(this) == 1 || fn_800AD39C(0)->mHealth == 0) {
         end();
     }
 }
