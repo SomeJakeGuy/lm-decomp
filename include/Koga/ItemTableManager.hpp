@@ -1,5 +1,5 @@
-#ifndef KOGA_800E82D8_HPP
-#define KOGA_800E82D8_HPP
+#ifndef ITEM_TABLE_MANAGER_HPP
+#define ITEM_TABLE_MANAGER_HPP
 
 #include <types.h>
 #include <JSystem/JGeometry/JGVec3.hpp>

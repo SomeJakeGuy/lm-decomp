@@ -424,7 +424,7 @@ Koga/800E634C.cpp:
 	.sdata      start:0x804D3E48 end:0x804D3EC0
 	.sdata2     start:0x804DBA98 end:0x804DBAF0
 
-Koga/800E82D8.cpp:
+Koga/ItemTableManager.cpp:
 	.text       start:0x800E82D8 end:0x800E9568
 	.rodata     start:0x8020C950 end:0x8020C980
 	.data       start:0x80363E38 end:0x80363F88

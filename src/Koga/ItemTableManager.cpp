@@ -10,7 +10,7 @@
 #include "Unsorted/ActorData.hpp"
 #include "System/MathUtils.hpp"
 #include "Unsorted/PlayerStatus.hpp"
-#include "Koga/800E82D8.hpp"
+#include "Koga/ItemTableManager.hpp"
 #include "Kawamoto/KtHata.hpp"
 #include "Koga/Find.hpp"
 

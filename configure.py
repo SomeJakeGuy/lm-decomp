@@ -742,6 +742,46 @@ config.libs = [
     ]),
 
     Game([
+        # Main
+        Object(NonMatching, "Main.cpp"),
+
+        # System
+        Object(NonMatching, "System/Reset.cpp"),
+        Object(NonMatching, "System/Memory.cpp"),
+        Object(NonMatching, "System/DiscFile.cpp"),
+        Object(Matching, "System/DiscThread.cpp"),
+        Object(Matching, "System/BackgroundTask.cpp"),
+        Object(NonMatching, "System/Yay0.cpp"),
+        Object(Matching, "System/DataOnly.cpp"),
+        Object(NonMatching, "System/DisplayUtil.cpp"),
+        Object(NonMatching, "System/ScreenTransitionCtrl.cpp"),
+        Object(NonMatching, "System/Camera.cpp"),
+        Object(NonMatching, "System/80009584.cpp"),
+        Object(NonMatching, "System/MathUtils.cpp"),
+        Object(NonMatching, "System/ResetGX.cpp"),
+        Object(NonMatching, "System/8000A0D0.cpp"),
+        Object(NonMatching, "System/GameRender.cpp"),
+        Object(NonMatching, "System/ButtonCombo.cpp"),
+        Object(Matching, "System/ClearDepth.cpp"),
+
+        # System/Scenes
+        Object(NonMatching, "System/Scenes/SceneManager.cpp"),
+        Object(NonMatching, "System/Scenes/BootScene.cpp"),
+        Object(NonMatching, "System/Scenes/TitleScene.cpp"),
+        Object(NonMatching, "System/Scenes/SelectScene.cpp"),
+        Object(NonMatching, "System/Scenes/MainGameScene.cpp"),
+        Object(NonMatching, "System/Scenes/MainGameSceneUtil1.cpp"),
+        Object(NonMatching, "System/Scenes/MainGameSceneUtil2.cpp"),
+        Object(NonMatching, "System/Scenes/MainGameSceneUtil3.cpp"),
+        Object(NonMatching, "System/Scenes/MainGameSceneUtil4.cpp"),
+        Object(NonMatching, "System/Scenes/OpeningScene.cpp"),
+        Object(NonMatching, "System/Scenes/StuffRollScene.cpp"),
+        Object(NonMatching, "System/Scenes/EndingScene.cpp"),
+        Object(NonMatching, "System/Scenes/MovieScene.cpp"),
+        Object(NonMatching, "System/Scenes/ScreenTransition.cpp"),
+        Object(NonMatching, "System/Scenes/J2DTexture_k.cpp"),
+        Object(NonMatching, "System/GameArchives.cpp"),
+        
         # Sato
         Object(Matching, "Sato/EnemyStrategy.cpp"),
         Object(NonMatching, "Sato/EnHeyMask.cpp"),
@@ -814,52 +854,11 @@ config.libs = [
         Object(NonMatching, "Koga/CharacterColManager.cpp"),
         Object(NonMatching, "Koga/EnManager.cpp"),
         Object(NonMatching, "Koga/800E634C.cpp"),
-        Object(NonMatching, "Koga/800E82D8.cpp"),
+        Object(NonMatching, "Koga/ItemTableManager.cpp"),
         Object(NonMatching, "Koga/800E9568.cpp"),
         Object(NonMatching, "Koga/EnTypesManager.cpp"),
         Object(NonMatching, "Koga/EnChase.cpp"),
         Object(NonMatching, "Koga/EnemyGenManager.cpp"),
-
-
-        # Main
-        Object(NonMatching, "Main.cpp"),
-
-        # System
-        Object(NonMatching, "System/Reset.cpp"),
-        Object(NonMatching, "System/Memory.cpp"),
-        Object(NonMatching, "System/DiscFile.cpp"),
-        Object(Matching, "System/DiscThread.cpp"),
-        Object(Matching, "System/BackgroundTask.cpp"),
-        Object(NonMatching, "System/Yay0.cpp"),
-        Object(Matching, "System/DataOnly.cpp"),
-        Object(NonMatching, "System/DisplayUtil.cpp"),
-        Object(NonMatching, "System/ScreenTransitionCtrl.cpp"),
-        Object(NonMatching, "System/Camera.cpp"),
-        Object(NonMatching, "System/80009584.cpp"),
-        Object(NonMatching, "System/MathUtils.cpp"),
-        Object(NonMatching, "System/ResetGX.cpp"),
-        Object(NonMatching, "System/8000A0D0.cpp"),
-        Object(NonMatching, "System/GameRender.cpp"),
-        Object(NonMatching, "System/ButtonCombo.cpp"),
-        Object(Matching, "System/ClearDepth.cpp"),
-
-        # System/Scenes
-        Object(NonMatching, "System/Scenes/SceneManager.cpp"),
-        Object(NonMatching, "System/Scenes/BootScene.cpp"),
-        Object(NonMatching, "System/Scenes/TitleScene.cpp"),
-        Object(NonMatching, "System/Scenes/SelectScene.cpp"),
-        Object(NonMatching, "System/Scenes/MainGameScene.cpp"),
-        Object(NonMatching, "System/Scenes/MainGameSceneUtil1.cpp"),
-        Object(NonMatching, "System/Scenes/MainGameSceneUtil2.cpp"),
-        Object(NonMatching, "System/Scenes/MainGameSceneUtil3.cpp"),
-        Object(NonMatching, "System/Scenes/MainGameSceneUtil4.cpp"),
-        Object(NonMatching, "System/Scenes/OpeningScene.cpp"),
-        Object(NonMatching, "System/Scenes/StuffRollScene.cpp"),
-        Object(NonMatching, "System/Scenes/EndingScene.cpp"),
-        Object(NonMatching, "System/Scenes/MovieScene.cpp"),
-        Object(NonMatching, "System/Scenes/ScreenTransition.cpp"),
-        Object(NonMatching, "System/Scenes/J2DTexture_k.cpp"),
-        Object(NonMatching, "System/GameArchives.cpp"),
         
         # Unsorted
         Object(NonMatching, "Unsorted/EventScript.cpp"),
