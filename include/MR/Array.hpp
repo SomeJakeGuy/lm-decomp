@@ -4,6 +4,7 @@
 // Based on some eerily similar findings from SMG: https://github.com/SMGCommunity/Petari/blob/master/include/Game/Util/Array.hpp
 #include <types.h>
 
+// Managed Resources
 namespace MR {
     template <typename T, s32 S>
     class AssignableArray {
