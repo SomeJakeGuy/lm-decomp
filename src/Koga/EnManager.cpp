@@ -74,7 +74,7 @@ namespace Koga {
         if (rIter.getValueUnchecked("OpenDoorNo", &doorNo)) {
             s32 num = SceneManager::getPlayerCount();
             for (s32 i = 0; i < num; i++) {
-                if (fn_800AD39C(i)->mDoorsOpened->isFlagOn(static_cast<u8>(doorNo))) {
+                if (fn_800AD39C(i)->mKeysHeld->isFlagOn(static_cast<u8>(doorNo))) {
                     return true;
                 }
             }

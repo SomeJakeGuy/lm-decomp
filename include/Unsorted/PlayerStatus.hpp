@@ -51,7 +51,7 @@ class PlayerStatus {
         /* 0x056 */ u8 _56;
         /* 0x057 */ u8 _57;
         /* 0x058 */ u8 _58[0x4];
-        /* 0x05C */ KtHata* mDoorsOpened; // Or Keys Held
+        /* 0x05C */ KtHata* mKeysHeld;
         /* 0x060 */ KtHata* _60;
         /* 0x064 */ KtHata* _64;
         /* 0x068 */ KtHata* _68;
