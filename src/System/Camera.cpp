@@ -33,17 +33,15 @@ Camera::Camera(JGeometry::TVec3f param_1) {
     mViewportHeight = 480;
 }
 
-// https://decomp.me/scratch/KRIkT
 void Camera::fn_8000853C() {
     fn_800089DC();
 
-    MTXLookAt(_18C, _0, _48, _C);
+    MTXLookAt(_18C, &_0, &_48, &_C);
     J3DPSMtx34Copy(_18C, j3dSys.getViewMtx());
 }
 
-// https://decomp.me/scratch/SXnxl
 void Camera::fn_8000858C() {
-    MTXLookAt(_18C, _24, _18, _30);
+    MTXLookAt(_18C, &_24, &_18, &_30);
     J3DPSMtx34Copy(_18C, j3dSys.getViewMtx());
 }
 
