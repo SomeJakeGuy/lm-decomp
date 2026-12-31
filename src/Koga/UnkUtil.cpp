@@ -24,7 +24,7 @@ s32 normalizeAngle(f64 x) {
 }
 
 f32 fn_800BA380() {
-    return randomIntModulate(10000) / 9999.0f;
+    return randomIntBelow(10000) / 9999.0f;
 }
 
 // https://decomp.me/scratch/MlUyC
