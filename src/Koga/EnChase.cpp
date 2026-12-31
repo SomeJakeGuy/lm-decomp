@@ -1,4 +1,5 @@
 
+#include "JSystem/JGeometry/JGVec3.hpp"
 #include "Koga/800E634C.hpp"
 #include "Koga/EnCircleMove.hpp"
 #include "Koga/EnChase.hpp"
@@ -43,7 +44,7 @@ bool EnCircleMove::state_0_Init() {
 
 bool EnCircleMove::state_0_Behavior() {
     EnZako* zako = getZako();
-    Vec vec = getZako()->getCharacter()->mVelocity;
+    JGeometry::TVec3f vec = getZako()->getCharacter()->mVelocity;
 
     fn_800E6D24(getZako(), zako->getPlayerID());
 

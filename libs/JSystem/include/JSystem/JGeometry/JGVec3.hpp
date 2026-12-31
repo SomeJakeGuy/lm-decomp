@@ -7,7 +7,7 @@
 
 namespace JGeometry {
 
-template <class T> class TVec3 { };
+template <class T> class TVec3 { T x, y, z; };
 
 template <> struct TVec3<s16> : public S16Vec {
 public:
@@ -20,17 +20,6 @@ public:
 
 	// fabricated
 	TVec3(s16 x_, s16 y_, s16 z_) { set(x_, y_, z_); }
-
-	// I replaced this with the one in TP and it matched perfectly for me
-	// I could not see it was in use anywhere, so i suspect the
-	// replacement below is more correct. Yell at me to move it back if needed
-	// in PR :) Or else i will remove this! -AZ template <class TY> void set(TY
-	// x_, TY y_, TY z_)
-	// {
-	// 	x = x_;
-	// 	y = y_;
-	// 	z = z_;
-	// }
 
 	void set(s16 x_, s16 y_, s16 z_)
 	{
@@ -119,7 +108,15 @@ public:
 
 	void sub(const TVec3& translate)
 	{
-		PSVECSubtract(this, &translate, this);
+		x -= translate.x;
+		y -= translate.y;
+		z -= translate.z;
+	}
+
+	template <class TY> void sub(TY x_, TY y_, TY z_) {
+		x -= x_;
+		x -= y_;
+		x -= z_;
 	}
 
 	void sub(const TVec3& fst, const TVec3& snd)
@@ -165,25 +162,16 @@ public:
 		return *this;
 	}
 
-	// fabricated and fake and UB but it makes things match??
-	friend const TVec3& operator-(TVec3 fst, const TVec3& snd)
-	{
-		fst -= snd;
-		return fst;
+	TVec3 operator+(const TVec3& rOther) const {
+		TVec3 sum(*this);
+		sum += rOther;
+		return sum;
 	}
 
-	// fabricated and fake and UB but it makes things match??
-	friend const TVec3& operator+(TVec3 fst, const TVec3& snd)
-	{
-		fst += snd;
-		return fst;
-	}
-
-	// @fabricated
-	friend TVec3 operator*(TVec3 fst, f32 snd)
-	{
-		fst *= snd;
-		return fst;
+	TVec3 operator*(f32 s) const {
+		TVec3 scaled(*this);
+		scaled.scale(s);
+		return scaled;
 	}
 
 	f32 dot(const TVec3& other) const
@@ -194,14 +182,6 @@ public:
 	void cross(const TVec3& a, const TVec3& b)
 	{
 		PSVECCrossProduct(&a, &b, this);
-	}
-
-	// Incorrect!!!
-	void cross2(const TVec3& a, const TVec3& b)
-	{
-		set(a.y * b.z - a.z * b.y, //
-		    a.z * b.x - a.x * b.z, //
-		    a.x * b.y - a.y * b.x);
 	}
 
 	void negate()
@@ -225,6 +205,13 @@ public:
 		z = b.z * scale;
 	}
 
+	// Move from a location towards the target. 
+	void lerp(const TVec3& target, f32 t) {
+		x += t * (target.x - x);
+		y += t * (target.y - y);
+		z += t * (target.z - z);
+	}
+
 	void scaleAdd(f32 scale, const TVec3& b, const TVec3& c)
 	{
 		x = b.x + c.x * scale;
@@ -245,9 +232,6 @@ public:
 	f32 squared() const { return dot(*this); }
 
 	f32 length() const { return VECMag(*this); }
-
-	// @fabricated
-	f32 length2() const { return length(); }
 
 	bool isZero() const { return squared() <= TUtil<f32>::epsilon(); }
 

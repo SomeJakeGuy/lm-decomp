@@ -142,11 +142,6 @@ public:
 	// Assumes unit quaternion. These were renamed to "transform" in SMG.
 	void rotate(const TVec3<T>& v, TVec3<T>& rDest) const
 	{
-		// Incollect regalloc
-		f32 vx = v.x;
-		f32 vy = v.y;
-		f32 vz = v.z;
-
 		T w = this->w;
 		T z = this->z;
 		T y = this->y;
@@ -154,19 +149,18 @@ public:
 
 		// clang-format off
 		TQuat4 q;
-		q.x =  w *  0 + y * vz - z * vy + w * vx;
-		q.y = -x * vz + y *  0 + z * vx + w * vy;
-		q.z =  x * vy - y * vx + z *  0 + w * vz;
-		q.w = -x * vx - y * vy - z * vz + w *  0;
+		q.x =  y * v.z - z * v.y + w * v.x;
+		q.y = -x * v.z + z * v.x + w * v.y;
+		q.z =  x * v.y - y * v.x + w * v.z;
+		q.w = -x * v.x - y * v.y - z * v.z;
 
-		TQuat4 q2;
-		q2.x =  q.x *  w + q.y * -z - q.z * -y + q.w * -x;
-		q2.y = -q.x * -z + q.y *  w + q.z * -x + q.w * -y;
-		q2.z =  q.x * -y - q.y * -x + q.z *  w + q.w * -z;
+		T _x = 	q.x *  w + q.y * -z - q.z * -y + q.w * -x;
+		T _y = -q.x * -z + q.y *  w + q.z * -x + q.w * -y;
+		T _z =  q.x * -y - q.y * -x + q.z *  w + q.w * -z;
 		// clang-format on
 
 		// This set wasn't inlined in SMG, so should be real?
-		rDest.set(q2.x, q2.y, q2.z);
+		rDest.set(_x, _y, _z);
 	}
 
 	void rotate(TVec3<T>& rDest) const { rotate(rDest, rDest); }
