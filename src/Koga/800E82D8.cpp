@@ -1,3 +1,6 @@
+#include <algorithm>
+#include <string.h>
+
 #include "Koga/800E9568.hpp"
 #include "Koga/EnManager.hpp"
 #include "Koga/EnTypesManager.hpp"
@@ -6,229 +9,267 @@
 #include "Sato/EnThought.hpp"
 #include "Unsorted/ActorData.hpp"
 #include "System/MathUtils.hpp"
+#include "Unsorted/PlayerStatus.hpp"
 #include "Koga/800E82D8.hpp"
+#include "Kawamoto/KtHata.hpp"
+#include "Koga/Find.hpp"
 
 
-// https://decomp.me/scratch/PdZKG
-void fn_800E82D8(Koga::ToolDataIter* pOut, u32 roomNo) {
-    FORCE_DONT_INLINE
-    if (roomNo == -1) {
-        pOut->reset();
-        return;
+struct TableSwap {
+    s32 mTableId;
+    s32 mLowHealthTableId;
+};
+
+static const TableSwap sLowHealthTables[] = { 
+    {2, 12}, 
+    {3, 13}
+};
+
+namespace Koga {
+    template<>
+    inline bool IsMatch<TableSwap, s32>::operator()(const TableSwap& rSwap) const {
+        return rSwap.mTableId == mKey;
     }
 
-    Koga::ToolData* treasureTable = Koga::GameModeUtil::getJmpResource("treasuretable");
-    if (treasureTable == nullptr) {
-        pOut->reset();
-        return;
+    ItemTable::ItemTable(const char* pTableName) : mToolData(GameModeUtil::getJmpResource(pTableName)) {}
+
+    TreasureTable::TreasureTable() : ItemTable("treasuretable") {}
+
+    ItemAppearTable::ItemAppearTable() : ItemTable("itemappeartable") {}
+    
+    ItemInfoTable::ItemInfoTable() : ItemTable("iteminfotable") {}
+
+    ItemFishingTable::ItemFishingTable() : ItemTable("itemfishingtable") {}
+
+    s32 TreasureTable::findRoom(u8 roomNo) const {
+        return mToolData->findEntryByValue(mToolData->searchItemInfo("room"), roomNo, 0);
     }
 
-    s32 roomIdx = treasureTable->findEntryByValue(treasureTable->searchItemInfo("room"), static_cast<u8>(roomNo), 0);
-    if (roomIdx == -1) {
-        pOut->reset();
-        return;
+    s32 ItemFishingTable::getFieldIndexFromStart(s32 fieldIdx, s32 startIdx) const { 
+        s32 fieldCount = mToolData->getDataFieldNum();
+        s32 column = fieldIdx;
+        if (startIdx <= fieldCount) {
+            if (startIdx <= fieldIdx) {
+                column -= startIdx;
+                column %= fieldCount - startIdx;
+                column += startIdx;
+            } else if (fieldCount <= fieldIdx) {
+                column = fieldCount - 1;
+            }
+        }
+
+        return column;
     }
 
-    pOut->setToolData(treasureTable);
-    pOut->setEntryIndex(roomIdx);
+    const char* ItemFishingTable::getItemName(s32 entryIdx, s32 fieldIdx) {
+        return mToolData->getStringValue(entryIdx, fieldIdx);
+    }
+
+    s32 ItemInfoTable::findItem(const char* pItemName) const {
+        return mToolData->findEntryByValue(mToolData->searchItemInfo("name"), pItemName, 0);
+    }
+
+    ToolDataIter TreasureTable::getTreasure(u32 roomNo) {
+        if (roomNo == -1) {
+            return ToolDataIter(nullptr, -1);
+        }
+
+        TreasureTable treasureTable;
+        if (!treasureTable.isValid()) {
+            return ToolDataIter(nullptr, -1);
+        }
+
+        s32 entryIdx = treasureTable.findRoom(roomNo);
+        if (entryIdx == -1) {
+            return ToolDataIter(nullptr, -1);
+        }
+
+        return ToolDataIter(treasureTable.mToolData, entryIdx);
+    }
 }
 
-void fn_800E83A0(EnThought* param_1) {
-    s32 temp;
-    s32 enNormalTblId = fn_800E8438(param_1);
+void EnThought::fn_800E83A0() {
+    s32 itemId = getDropItemId();
 
     // _900 has something else we need to check against, cannot continue without more details
-    if (param_1->_900 && enNormalTblId == 3) {
-        Koga::ToolDataIter sheart = fn_800E8D1C("sheart");
-        temp = fn_800E8EF4(&sheart, param_1->getCharacter()->mPosition, nullptr);
+    if (_900 && itemId == 3) {
+        Koga::ItemInfo item("sheart");
+        item.fn_800E8EF4(getCharacter()->mPosition, nullptr);
     } else {
-        Koga::ToolDataIter tRef = fn_800E84CC(enNormalTblId);
-        temp = fn_800E8EF4(&tRef, param_1->getCharacter()->mPosition, nullptr);
+        Koga::ItemInfo item = Koga::ItemAppearTable::getRandomItem(itemId);
+        item.fn_800E8EF4(getCharacter()->mPosition, nullptr);
     }
 }
 
-// There is probably some inline or macro as this pattern comes up a few times in several other files.
-s32 fn_800E8438(EnThought* pEnemy) {
-    Koga::ToolDataIter tRef = pEnemy->getToolDataIter();
-    Koga::ToolData* pData = tRef.mToolData;
-    s32 idx = tRef.mEntryIndex;
+s32 EnThought::getDropItemId() {
+    Koga::ToolDataIter iter = getToolDataIter();
+    Koga::ToolData* pData = iter.mToolData;
+    s32 idx = iter.mEntryIndex;
     u32 itemNum = 0;
 
-    if (Koga::ToolDataIter::isValid(pData, idx) && tRef.getValueUnchecked("item_table", &itemNum) && itemNum != 0) {
+    if (Koga::ToolDataIter::isValid(pData, idx) && iter.getValueUnchecked("item_table", &itemNum) && itemNum != 0) {
         return itemNum;
     }
 
-    return Koga::EnTypesManager::getEnemyNormalItemTblId(pEnemy->getCharacter()->getActorType());
+    return Koga::EnTypesManager::getEnemyNormalItemTblId(getCharacter()->getActorType());
 }
 
-
-// https://decomp.me/scratch/iXsZ8
-Koga::ToolDataIter fn_800E84CC(s32 param_1) {
-    Koga::ToolDataIter vRef;
-    Koga::ToolData* itemAppear = Koga::GameModeUtil::getJmpResource("itemappeartable");
-    
-    if (itemAppear == nullptr) {
-        vRef.reset();
-        return Koga::ToolDataIter(&vRef);
-    }
-
-    int entryIdx = fn_800E85C8(param_1);
-    if (entryIdx > itemAppear->getDataEntryNum()) {
-        vRef.reset();
-        return Koga::ToolDataIter(&vRef);
-    }
-    int randValue = randomInt();
-
-    int fieldIdx = randValue - (randValue / itemAppear->getDataEntryNum());
-    fn_800E8D1C(itemAppear->getStringValue(entryIdx, fieldIdx));
-    return vRef;
-}
-
-// https://decomp.me/scratch/mcYqn
-Koga::ToolDataIter fn_800E8658(s32 param_1, s32 param_2, s32 param_3) {
-    Koga::ToolDataIter tmp;
-    Koga::ToolData* itemFishing = Koga::GameModeUtil::getJmpResource("itemfishingtable");
-
-    if (itemFishing == nullptr) {
-        tmp.reset();
-        return Koga::ToolDataIter(&tmp);
-    }
-
-    if (itemFishing->getDataEntryNum() <= param_1) {
-        tmp.reset();
-        return Koga::ToolDataIter(&tmp);
-    }
-
-    s32 fieldCount = itemFishing->getDataFieldNum();
-    if (param_3 <= fieldCount) {
-        if (param_3 <= param_2) {
-            param_2 = (param_2 - param_3) - (
-                ((param_2 - param_3) / (fieldCount - param_3) * (fieldCount - param_3))) + param_3;
+namespace Koga {
+    ItemInfo ItemAppearTable::getRandomItem(s32 tableId) {
+        ItemAppearTable itemAppear;
+        if (!itemAppear.isValid()) {
+            return ItemInfo(ToolDataIter(nullptr, -1));
         }
-    } 
-    
-    else if (fieldCount <= param_2) {
-        param_2 = fieldCount - 1;
+
+        s32 entryIdx = getTableForHealth(tableId);
+        if (itemAppear.mToolData->getDataEntryNum() <= entryIdx) {
+            return ItemInfo(ToolDataIter(nullptr, -1));
+        }
+
+        u32 fieldCount = itemAppear.mToolData->getDataFieldNum();
+        return ItemInfo(itemAppear.mToolData->getStringValue(entryIdx, randomInt() % fieldCount));
     }
 
-    const char* itemName = itemFishing->getStringValue(param_2, param_3);
-    if (strcmp(itemName, "-") == 0) {
-        tmp.reset();
-        return Koga::ToolDataIter(&tmp); 
+    s32 ItemAppearTable::getTableForHealth(s32 tableId) {
+        if (fn_800AD39C(0)->mHealth > 30) {
+            return tableId;
+        }
+
+        const TableSwap* pSwap = std::find_if(&sLowHealthTables[0], &sLowHealthTables[2], IsMatch<TableSwap, s32>(tableId));
+        if (pSwap == &sLowHealthTables[2]) {
+            return tableId;
+        }
+
+        return pSwap->mLowHealthTableId;
     }
 
-    return fn_800E8D1C(itemName);;
-}
+    ItemInfo ItemFishingTable::getItem(s32 entryIdx, s32 fieldIdx, s32 startIdx) {
+        ItemFishingTable itemFishing;
 
-void fn_800E87B0(u8* param_1, s32 param_2) {
-    u32 temp2;
-    Koga::ToolData* itemInfo = Koga::GameModeUtil::getJmpResource("itemappeartable");
-    if (itemInfo == nullptr) {
-        return;
+        if (!itemFishing.isValid()) {
+            return ItemInfo(ToolDataIter(nullptr, -1));
+        }
+
+        if (itemFishing.mToolData->getDataEntryNum() <= entryIdx) {
+            return ItemInfo(ToolDataIter(nullptr, -1));
+        }
+
+        s32 column = itemFishing.getFieldIndexFromStart(fieldIdx, startIdx);
+        const char* itemName = itemFishing.getItemName(entryIdx, column);
+        if (strcmp(itemName, "-") == 0) {
+            return ItemInfo(ToolDataIter(nullptr, -1));
+        }
+
+        return ItemInfo(itemName);
     }
 
-    s32 numFields = itemInfo->getDataEntryNum();
-    for (s32 i = 0; i < numFields; i++) {
-        Koga::ToolDataIter tRef = fn_800E8D1C(itemInfo->getStringValue(param_2, i));
-        if (!fn_800E91B8(&tRef) && !fn_800E9224(&tRef)) {
-            s32 temp = fn_800E8E78(&tRef);
-            if (temp < 0) {
-                continue;
+    void ItemAppearTable::fn_800E87B0(bool* param_1, s32 entryIdx) {
+        ItemAppearTable itemAppear;
+        if (!itemAppear.isValid()) {
+            return;
+        }
+
+        ToolData* pData = itemAppear.mToolData;
+        s32 numFields = pData->getDataFieldNum();
+        for (s32 i = 0; i < numFields; i++) {
+            const char* itemName = pData->getStringValue(entryIdx, i);
+            ItemInfo item(itemName);
+
+            if (!item.isNothing() && !item.isMoney()) {
+                s32 actorType = item.getActorType();
+                if (actorType >= 0) {
+                    param_1[ActorData::getModelID(actorType)] = true;
+                }
             }
-
-            *param_1 = ActorData::getModelID(temp);
-        }
-    }
-}
-
-void fn_800E8880(u32 param_1) {
-    u8 temp2;
-    Koga::ToolDataIter tRef;
-    
-    fn_800E82D8(&tRef, param_1);
-
-    if (!Koga::ToolDataIter::isValid(tRef.mToolData, tRef.mEntryIndex)) {
-        return;
-    }
-
-    const char* other;
-    tRef.getValueUnchecked("other", &other);
-    Koga::ToolDataIter temp = fn_800E8D1C(other);
-    fn_800E8E0C(&temp, &temp2);
-}
-
-// https://decomp.me/scratch/qYZ9J
-Koga::ToolDataIter* fn_800E8D1C(Koga::ToolDataIter* temp, const char* pName) {
-    Koga::ToolData* itemInfo = Koga::GameModeUtil::getJmpResource("iteminfotable");
-    int fieldIndex = itemInfo->searchItemInfo("name");
-    int charFound = itemInfo->findEntryByValue(fieldIndex, pName, 0);
-
-    if (charFound == -1) {
-        itemInfo = nullptr;
-        charFound = -1;
-    } 
-    
-    temp->setToolData(itemInfo);
-    temp->setEntryIndex(charFound);
-
-    return temp;
-}
-
-// Needed to match isNameValid/Money for now, otherwise it inlines this function.
-// https://decomp.me/scratch/JdML7
-const char* fn_800E8DAC(Koga::ToolDataIter* pIter) {
-    FORCE_DONT_INLINE;
-    return pIter->getStringValue("name");
-}
-
-void fn_800E8E0C(Koga::ToolDataIter* pIter, bool* param_2) {
-    if (fn_800E91B8(pIter)) {
-        return;
-    }
-
-    if (fn_800E9224(pIter)) {
-        return;
-    }
-
-    s32 temp = fn_800E8E78(pIter);
-    if (temp < 0) {
-        return;
-    }
-
-    param_2[ActorData::getModelID(temp)] = 1;
-}
-
-s32 fn_800E8E78(Koga::ToolDataIter* param_1) {
-    const char* char_name = param_1->getStringValue("character_name");
-    if (char_name == nullptr) {
-        return -1;
-    }
-
-    return Koga::EnTypesManager::getActorIndex(char_name);
-}
-
-// Matches except one instruction. Also depends on the getName above to not inline.
-// https://decomp.me/scratch/wZ68w
-bool fn_800E91B8(Koga::ToolDataIter* pIter) {
-    bool nameValid = true;
-
-    if (pIter->isValid() && strcmp(fn_800E8DAC(pIter), "nothing") != 0) {
-        nameValid = false;
-    }
-
-    return nameValid;
-}
-
-// Matches except one instruction. Also depends on the getName above to not inline.
-// https://decomp.me/scratch/WT1gF
-bool fn_800E9224(Koga::ToolDataIter* pIter) {
-    bool nameMoney = false;
-
-    if (pIter->isValid()) {
-        if (strcmp(fn_800E8DAC(pIter), "money") == 0) {
-            nameMoney = true;
         }
     }
 
-    return nameMoney;
+    void TreasureTable::fn_800E8880(bool* param_1, u32 roomNo) {
+        ToolDataIter treasure = getTreasure(roomNo);
+
+        if (!ToolDataIter::isValid(treasure.mToolData, treasure.mEntryIndex)) {
+            return;
+        }
+
+        const char* other = "";
+        treasure.getValueUnchecked("other", &other);
+        ItemInfo item(other);
+        item.fn_800E8E0C(param_1);
+    }
+
+    ItemInfo::ItemInfo(const ToolDataIter& rIter) {
+        setToolData(rIter.mToolData);
+        setEntryIndex(rIter.mEntryIndex);
+    }
+
+    ItemInfo::ItemInfo(const char* pName) {
+        ItemInfoTable itemInfo;
+        s32 entryIdx = itemInfo.findItem(pName);
+
+        ToolDataIter row;
+        if (entryIdx == -1) {
+            row.reset();
+        } else {
+            row.setToolData(itemInfo.mToolData);
+            row.setEntryIndex(entryIdx);
+        }
+
+        setToolData(row.getToolData());
+        setEntryIndex(row.getEntryIndex());
+    }
+
+    const char* ItemInfo::getName() {
+        const char* pName = nullptr;
+        if (isValid()) {
+            getValueUnchecked("name", &pName);
+        }
+
+        return pName;
+    }
+
+    void ItemInfo::fn_800E8E0C(bool* param_1) {
+        if (!isNothing() && !isMoney()) {
+            s32 actorType = getActorType();
+            if (actorType >= 0) {
+                param_1[ActorData::getModelID(actorType)] = true;
+            }
+        }
+    }
+
+    s32 ItemInfo::getActorType() {
+        const char* pActorName = getStringValue("character_name");
+        return pActorName == nullptr ? -1 : EnTypesManager::getActorIndex(pActorName);
+    }
+
+    bool ItemInfo::isNothing() {
+        return !isValid() || strcmp(getName(), "nothing") == 0;
+    }
+
+    bool ItemInfo::isMoney() {
+        return isValid() && strcmp(getName(), "money") == 0;
+    }
+
+    bool ItemInfo::fn_800E9358(s32 playerID) {
+        if (fn_800E9464()) {
+            u32 doorNo;
+            if (getValueUnchecked("OpenDoorNo", &doorNo) && fn_800AD39C(playerID)->mKeysHeld->isFlagOn(static_cast<u8>(doorNo))) {
+                return true;
+            }
+        } else {
+            s32 actorType = getActorType();
+            if (EnManager::fn_800E4A04(actorType)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    bool ItemInfo::fn_800E9464() {
+        if (isNothing()){
+            return false;
+        }
+
+        return fn_800EA0A8(getActorType());
+    }
 }

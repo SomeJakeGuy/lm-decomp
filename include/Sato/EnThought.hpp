@@ -54,6 +54,10 @@ public:
     virtual void vt_0C() = 0; // Did not check args/return type
     virtual void vt_10() { }; // Did not check args/return type
 
+    // Enemy Drops or similar, defined in 800E82D8
+    void fn_800E83A0();
+    s32 getDropItemId();
+
     void fn_800BF384(); // Did not check return type
     void fn_800BF3E0(); // Did not check return type
     void fn_800BF66C(); // Did not check return type

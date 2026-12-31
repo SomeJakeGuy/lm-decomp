@@ -4,32 +4,80 @@
 #include <types.h>
 #include <JSystem/JGeometry/JGVec3.hpp>
 
+#include "Koga/ToolData.hpp"
+
+
 class EnThought;
 
 namespace Koga {
-    class ToolDataIter;
-}
+    class ItemInfo : public Koga::ToolDataIter {
+        public:
+            ItemInfo(const Koga::ToolDataIter&);
+            ItemInfo(const char* pName);
 
-//Some stuff in Koga::ToolDataIter split. Most of these args / returns could be wrong.
-void fn_800E82D8(Koga::ToolDataIter*, u32);
-void fn_800E83A0(EnThought*);
-s32 fn_800E8438(EnThought*);
-Koga::ToolDataIter fn_800E84CC(s32);
-s32 fn_800E85C8(s32);
-void fn_800E87B0(u8*, s32);
-void fn_800E8880(u32);
-s32 fn_800E8904(void*, JGeometry::TVec3f*, void*);
-void fn_800E8C40(JGeometry::TVec3f*, void*);
-Koga::ToolDataIter fn_800E8D1C(const char *);
-const char* fn_800E8DAC(Koga::ToolDataIter*);
-void fn_800E8E0C(Koga::ToolDataIter*, u8*);
-s32 fn_800E8EF4(Koga::ToolDataIter*, Vec*, void*);
-void fn_800E9174(JGeometry::TVec3f*, f32, f32, f32);
-void fn_800E9184(JGeometry::TVec3f*, JGeometry::TVec3f*);
-bool fn_800E91B8(Koga::ToolDataIter*);
-bool fn_800E9224(Koga::ToolDataIter*);
-void* fn_800E9548();
-s32 fn_800E8E78(Koga::ToolDataIter*);
+            const char* getName();
+            void fn_800E8E0C(bool*);
+            s32 getActorType();
+            // Maybe spawns the item? At the very least dynamic casts to EnItem
+            s32 fn_800E8EF4(const JGeometry::TVec3f& rPost, JGeometry::TVec3f* pVelocity);
+
+            bool isNothing();
+            bool isMoney();
+            bool fn_800E9290();
+            bool fn_800E9358(s32 playerID);
+            bool fn_800E9464();
+    };
+
+    class ItemTable {
+        public:
+            inline ItemTable(const char* pTableName);
+
+            bool isValid() const { return mToolData != nullptr; }
+
+            ToolData* mToolData;
+    };
+
+    class TreasureTable : ItemTable {
+        public:
+            inline TreasureTable();
+            
+            static ToolDataIter getTreasure(u32 roomNo);
+            static void fn_800E8880(bool*, u32);
+
+            inline s32 findRoom(u8 roomNo) const;
+    };
+
+    class ItemAppearTable : public ItemTable {
+        public:
+            inline ItemAppearTable();
+
+            static ItemInfo getRandomItem(s32 tableId);
+            static void fn_800E87B0(bool*, s32);
+
+        private:
+            static s32 getTableForHealth(s32);
+    };
+
+    class ItemFishingTable : public ItemTable {
+        public:
+            inline ItemFishingTable();
+
+            static ItemInfo getItem (s32 entryIdx, s32 fieldIdx, s32 startIdx);
+
+            inline s32 getFieldIndexFromStart(s32 fieldIdx, s32 startIdx) const;
+            inline const char* getItemName(s32 entryIdx, s32 fieldIdx);
+    };
+
+    class ItemInfoTable : public ItemTable {
+        public:
+            inline ItemInfoTable();
+
+            inline s32 findItem(const char* pItemName) const;
+    };
+
+    s32 fn_800E8904(s32, JGeometry::TVec3f&, JGeometry::TVec3f*);
+    s32 fn_800E9548(s32);
+}
 
 
 #endif

@@ -100,7 +100,7 @@ void fn_800E9F08();
 void fn_800E9F5C();
 void fn_800E9F90();
 bool fn_800E9FCC(s32 actorType);
-void fn_800EA0A8();
+bool fn_800EA0A8(s32 actorType);
 bool fn_800EA0E0(Koga::unkEnManager1*);
 bool fn_800EA134(void*, s32);
 void fn_800EA174();
