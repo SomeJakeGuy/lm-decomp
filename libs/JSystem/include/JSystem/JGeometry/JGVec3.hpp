@@ -39,6 +39,7 @@ public:
 
 	template <class T> TVec3(T x_, T y_, T z_) { set(x_, y_, z_); }
 
+	explicit TVec3(const Vec* pOther) { set(*pOther); }
 	explicit TVec3(f32 value) { setAll(value); }
 
 	TVec3(const TVec3& other)
@@ -115,8 +116,8 @@ public:
 
 	template <class TY> void sub(TY x_, TY y_, TY z_) {
 		x -= x_;
-		x -= y_;
-		x -= z_;
+		y -= y_;
+		z -= z_;
 	}
 
 	void sub(const TVec3& fst, const TVec3& snd)
