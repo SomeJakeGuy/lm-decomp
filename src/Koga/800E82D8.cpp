@@ -8,29 +8,29 @@
 #include "System/MathUtils.hpp"
 #include "Koga/800E82D8.hpp"
 
-// Does not match due to some ToolData inline shenanigans. Seems to match more as a u32 input though than u8
+
 // https://decomp.me/scratch/PdZKG
-void fn_800E82D8(Koga::ToolDataIter* param_1, u32 param_2) {
+void fn_800E82D8(Koga::ToolDataIter* pOut, u32 roomNo) {
     FORCE_DONT_INLINE
-    if (param_2 == -1) {
-        param_1->reset();
+    if (roomNo == -1) {
+        pOut->reset();
         return;
     }
 
     Koga::ToolData* treasureTable = Koga::GameModeUtil::getJmpResource("treasuretable");
     if (treasureTable == nullptr) {
-        param_1->reset();
+        pOut->reset();
         return;
     }
 
-    s32 roomNo = treasureTable->findEntryByValue(treasureTable->searchItemInfo("room"), static_cast<u8>(param_2), 0);
-    if (roomNo == -1) {
-        param_1->reset();
+    s32 roomIdx = treasureTable->findEntryByValue(treasureTable->searchItemInfo("room"), static_cast<u8>(roomNo), 0);
+    if (roomIdx == -1) {
+        pOut->reset();
         return;
     }
 
-    param_1->setToolData(treasureTable);
-    param_1->setEntryIndex(roomNo);
+    pOut->setToolData(treasureTable);
+    pOut->setEntryIndex(roomIdx);
 }
 
 void fn_800E83A0(EnThought* param_1) {
@@ -48,8 +48,8 @@ void fn_800E83A0(EnThought* param_1) {
 }
 
 // There is probably some inline or macro as this pattern comes up a few times in several other files.
-s32 fn_800E8438(EnThought* param_1) {
-    Koga::ToolDataIter tRef = param_1->getToolDataIter();
+s32 fn_800E8438(EnThought* pEnemy) {
+    Koga::ToolDataIter tRef = pEnemy->getToolDataIter();
     Koga::ToolData* pData = tRef.mToolData;
     s32 idx = tRef.mEntryIndex;
     u32 itemNum = 0;
@@ -58,7 +58,7 @@ s32 fn_800E8438(EnThought* param_1) {
         return itemNum;
     }
 
-    return Koga::EnTypesManager::getEnemyNormalItemTblId(param_1->getCharacter()->getActorType());
+    return Koga::EnTypesManager::getEnemyNormalItemTblId(pEnemy->getCharacter()->getActorType());
 }
 
 
