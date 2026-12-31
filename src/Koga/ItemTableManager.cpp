@@ -53,9 +53,9 @@ namespace Koga {
                 column -= startIdx;
                 column %= fieldCount - startIdx;
                 column += startIdx;
-            } else if (fieldCount <= fieldIdx) {
-                column = fieldCount - 1;
-            }
+            } 
+        } else if (fieldCount <= fieldIdx) {
+            column = fieldCount - 1;
         }
 
         return column;
