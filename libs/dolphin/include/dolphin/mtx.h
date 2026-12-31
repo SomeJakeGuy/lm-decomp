@@ -147,30 +147,30 @@ void PSMTXROMultS16VecArray(ROMtx *m, S16Vec *srcBase, Vec *dstBase, u32 count);
 void PSMTXMultS16VecArray(Mtx44 *m, S16Vec *srcBase, Vec *dstBase, u32 count);
 
 // vec.c
-f32 VECMag(Vec *v);
+f32 VECMag(const Vec *v);
 void VECHalfAngle(Vec *a, Vec *b, Vec *half);
 void VECReflect(Vec *src, Vec *normal, Vec *dst);
-f32 VECDistance(Vec *a, Vec *b);
+f32 VECDistance(const Vec *a, const Vec *b);
 
 // C functions
-void C_VECAdd(Vec *a, Vec *b, Vec *c);
-void C_VECSubtract(Vec *a, Vec *b, Vec *c);
-void C_VECScale(Vec *src, Vec *dst, f32 scale);
-void C_VECNormalize(Vec *src, Vec *unit);
-f32 C_VECSquareMag(Vec *v);
-f32 C_VECDotProduct(Vec *a, Vec *b);
-void C_VECCrossProduct(Vec *a, Vec *b, Vec *axb);
-f32 C_VECSquareDistance(Vec *a, Vec *b);
+void C_VECAdd(const Vec *a, const Vec *b, Vec *c);
+void C_VECSubtract(const Vec *a, const Vec *b, Vec *c);
+void C_VECScale(const Vec *src, Vec *dst, f32 scale);
+void C_VECNormalize(const Vec *src, Vec *unit);
+f32 C_VECSquareMag(const Vec *v);
+f32 C_VECDotProduct(const Vec *a, const Vec *b);
+void C_VECCrossProduct(const Vec *a, const Vec *b, Vec *axb);
+f32 C_VECSquareDistance(const Vec *a, const Vec *b);
 
 // Asm functions
-void PSVECAdd(Vec *a, Vec *b, Vec *c); 
-void PSVECSubtract(Vec *a, Vec *b, Vec *c);
-void PSVECScale(Vec *src, Vec *dst, f32 scale);
-void PSVECNormalize(Vec *vec1, Vec *dst);
-f32 PSVECSquareMag(Vec *vec1);
-f32 PSVECDotProduct(Vec *vec1, Vec *vec2);
-void PSVECCrossProduct(Vec *vec1, Vec *vec2, Vec *dst);
-f32 PSVECSquareDistance(Vec *vec1, Vec *vec2);
+void PSVECAdd(const Vec *a, const Vec *b, Vec *c); 
+void PSVECSubtract(const Vec *a, const Vec *b, Vec *c);
+void PSVECScale(const Vec *src, Vec *dst, f32 scale);
+void PSVECNormalize(const Vec *vec1, Vec *dst);
+f32 PSVECSquareMag(const Vec *vec1);
+f32 PSVECDotProduct(const Vec *vec1, const Vec *vec2);
+void PSVECCrossProduct(const Vec *vec1, const Vec *vec2, Vec *dst);
+f32 PSVECSquareDistance(const Vec *vec1, const Vec *vec2);
 
 #ifdef __cplusplus
 }
