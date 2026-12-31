@@ -3,6 +3,7 @@
 #include <dolphin/macros.h>
 #include <JSystem/JGeometry/JGVec3.hpp>
 
+#include "Koga/Find.hpp"
 #include "Koga/GeneratorEvent.hpp"
 #include "Koga/EnemyGenManager.hpp"
 #include "Koga/EnManager.hpp"
@@ -19,8 +20,8 @@
 dummy_float_data()
 
 template<>
-inline bool Koga::IsRow<EnemyGenerator>::operator()(const EnemyGenerator& rElem) const {
-    return rElem.fn_800C2784().isSameRow(mIter);
+inline bool Koga::IsMatch<EnemyGenerator, Koga::ToolDataIter>::operator()(const EnemyGenerator& rElem) const {
+    return rElem.fn_800C2784().isSameRow(mKey);
 }
 
 EnemyGenerator::EnemyGenerator() {
@@ -188,7 +189,7 @@ namespace Koga {
             return false;
         }
 
-        EnemyGenerator* enGen = std::find_if(begin(), end(), IsRow<EnemyGenerator>(iter));
+        EnemyGenerator* enGen = std::find_if(begin(), end(), IsMatch<EnemyGenerator, ToolDataIter>(iter));
         if (enGen == end()) {
             return false;
         }
@@ -215,7 +216,7 @@ namespace Koga {
             return false;
         }
 
-        EnemyGenerator* enGen = std::find_if(begin(), end(), IsRow<EnemyGenerator>(iter));
+        EnemyGenerator* enGen = std::find_if(begin(), end(), IsMatch<EnemyGenerator, ToolDataIter>(iter));
         if (enGen == end()) {
             return false;
         }

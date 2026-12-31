@@ -127,7 +127,7 @@ namespace Koga {
         }
 
         u32 fieldCount = itemAppear.mToolData->getDataFieldNum();
-        return ItemInfo(itemAppear.mToolData->getStringValue(entryIdx, randomInt() % fieldCount));
+        return ItemInfo(itemAppear.mToolData->getStringValue(entryIdx, randomIntBelow(fieldCount)));
     }
 
     s32 ItemAppearTable::getTableForHealth(s32 tableId) {

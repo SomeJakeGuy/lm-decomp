@@ -61,6 +61,11 @@ namespace Koga {
         static const char* getActorName(s32 idx);
         static s32 getActorIndex(const char* pName);
         static s32 getActorIndex(const ToolDataIter& rIter);
+
+        static u32 fn_800DAC14(void*); // To confirm args/params
+        static u32 fn_800DAC54(void*); // To confirm args/params
+        static s32 fn_800DAC6C(s32); // To confirm args/params
+
         static s32 getPoolIndex(s32 actorType);
         static s32 getPoolMaxMtxNum(s32 actorType);
 

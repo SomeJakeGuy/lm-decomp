@@ -944,7 +944,7 @@ s32 EventScript::execute() {
                     n++;
                 }
 
-                strcpy(mJumpLabel, mOptionLabels[randomInt() % n]);
+                strcpy(mJumpLabel, mOptionLabels[randomIntBelow(n)]);
                 jumpToLabel();
                 break;
             }

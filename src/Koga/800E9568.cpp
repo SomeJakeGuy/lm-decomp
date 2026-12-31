@@ -1,5 +1,4 @@
 #include <string.h>
-#include <algorithm>
 #include <functional>
 
 #include "Koga/800E9568.hpp"
@@ -14,6 +13,7 @@
 #include "Unsorted/ActorData.hpp"
 #include "Unsorted/Character.hpp"
 #include "Koga/ToolData.hpp"
+#include "Koga/Find.hpp"
 
 
 static const u32 sIYapooIDs[] = {
@@ -26,10 +26,6 @@ static s32 lbl_804D3F54 = -1;
 static s32 lbl_804D3F58 = 3;
 static s32 lbl_804D3F5C = 2;
 static s32 lbl_804D3F60 = 1;
-
-static inline bool isInList(const u32* pBegin, const u32* pEnd, u32 actorType) {
-    return std::find(pBegin, pEnd, actorType) != pEnd;
-}
 
 Vec* fn_800E9568(s32 appearSlotIndex) {
     return Koga::MissionMode::getMissionMode()->getEnManager()->fn_800E5564(appearSlotIndex);
@@ -219,7 +215,7 @@ bool fn_800E9E8C(s32 actorType) {
 }
 
 bool fn_800E9FCC(s32 actorType) {
-    if (isInList(&sIYapooIDs[0], &sIYapooIDs[15], actorType)) {
+    if (Koga::isInList(&sIYapooIDs[0], &sIYapooIDs[15], actorType)) {
         return false;
     }
 

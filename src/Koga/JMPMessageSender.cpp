@@ -1,6 +1,7 @@
 #include <algorithm>
 
 #include "Koga/JMPMessageSender.hpp"
+#include "Koga/Find.hpp"
 #include "Koga/Message.hpp"
 #include "Koga/ToolData.hpp"
 
@@ -19,8 +20,8 @@ extern void fn_800624BC(int);
 extern bool fn_801883F8(int);
 
 template<>
-inline bool Koga::IsRow<unkJmpMessageSender1>::operator()(const unkJmpMessageSender1& rElem) const {
-    return rElem.mIter == mIter;
+inline bool Koga::IsMatch<unkJmpMessageSender1, Koga::ToolDataIter>::operator()(const unkJmpMessageSender1& rElem) const {
+    return rElem.mIter == mKey;
 }
 
 JmpMessageSender::JmpMessageSender() {
@@ -203,7 +204,7 @@ void JmpMessageSender::fn_800EB634(Koga::ToolData* pData, s32 param_2, bool para
         bool shouldExist = isEventSet || (hasAppeared && !hasDisappeared);
 
         Koga::ToolDataIter iter(pData, i);
-        unkJmpMessageSender1* pElem = std::find_if(_38.getFirstMember(), _38.getLastMember(), Koga::IsRow<unkJmpMessageSender1>(iter));
+        unkJmpMessageSender1* pElem = std::find_if(_38.getFirstMember(), _38.getLastMember(), Koga::IsMatch<unkJmpMessageSender1, Koga::ToolDataIter>(iter));
 
         switch (param_2) {
             case 1:

@@ -7,6 +7,7 @@
 #include "Koga/EnManager.hpp"
 #include "Koga/800E9568.hpp"
 #include "Koga/EnTypesManager.hpp"
+#include "Koga/Find.hpp"
 #include "Sato/EnObjThought.hpp"
 #include "Sato/EnThought.hpp"
 #include "Koga/GameModeUtil.hpp"
@@ -49,12 +50,12 @@ static MessageState sMessageStates[2] = {
 
 namespace Koga {
     template<>
-    inline bool IsRow<unkEnManager1>::operator()(const unkEnManager1& rElem) const {
-        return rElem.isAlive() && rElem.getEnThought()->getToolDataIter().isSameRow(mIter);
+    bool IsMatch<unkEnManager1, ToolDataIter>::operator()(const unkEnManager1& rElem) const {
+        return rElem.isAlive() && rElem.getEnThought()->getToolDataIter().isSameRow(mKey);
     }
 
-    IsRow<unkEnManager1> EnManager::isRowAlive(ToolDataIter iter) {
-        return IsRow<unkEnManager1>(iter);
+    IsMatch<unkEnManager1, ToolDataIter> EnManager::isRowAlive(ToolDataIter iter) {
+        return IsMatch<unkEnManager1, ToolDataIter>(iter);
     }
 
     bool EnManager::isLuige(const ToolDataIter &rIter) {
@@ -109,7 +110,7 @@ namespace Koga {
             return false;
         }
 
-        if (randomInt() % 100 < percent) {
+        if (randomIntBelow(100) < percent) {
             return false;
         }
 
