@@ -11,15 +11,18 @@
 #include "Sato/EnThought.hpp"
 #include "Koga/EnTypesManager.hpp"
 #include "Unsorted/ActorData.hpp"
+#include "Unsorted/ActorID.hpp"
 #include "Unsorted/Character.hpp"
 #include "Koga/ToolData.hpp"
 #include "Koga/Find.hpp"
 
 
 static const u32 sIYapooIDs[] = {
-    239, 240, 241, 242, 243,
-    244, 245, 246, 247, 248, 
-    249, 250, 251, 252, 253
+    ACTOR_IYAPOO1, ACTOR_IYAPOO2, ACTOR_IYAPOO3,
+    ACTOR_IYAPOO4, ACTOR_IYAPOO5, ACTOR_IYAPOO6,
+    ACTOR_IYAPOO7, ACTOR_IYAPOO8, ACTOR_IYAPOO9,
+    ACTOR_IYAPOO10, ACTOR_IYAPOO11, ACTOR_IYAPOO12,
+    ACTOR_IYAPOO13, ACTOR_IYAPOO14, ACTOR_IYAPOO15,
 };
 
 static s32 lbl_804D3F54 = -1;

@@ -15,6 +15,12 @@
 #include "Koga/Find.hpp"
 
 
+static const u32 sSpecialItems[] = {
+    ACTOR_MLETTER, ACTOR_MCAP, ACTOR_MSHOES,
+    ACTOR_MGLOVE, ACTOR_MSTAR, ACTOR_ELFFST,
+    ACTOR_ELIFST, ACTOR_ELWFST
+};
+
 struct TableSwap {
     s32 mTableId;
     s32 mLowHealthTableId;
@@ -247,6 +253,14 @@ namespace Koga {
 
     bool ItemInfo::isMoney() {
         return isValid() && strcmp(getName(), "money") == 0;
+    }
+
+    bool ItemInfo::fn_800E9290() {
+        if (fn_800E9464()) {
+            return true;
+        }
+
+        return isInList(&sSpecialItems[0], &sSpecialItems[8], getActorType());
     }
 
     bool ItemInfo::fn_800E9358(s32 playerID) {

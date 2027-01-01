@@ -19,6 +19,7 @@
 #include "System/ScreenTransitionCtrl.hpp"
 #include "Unsorted/800627D0.hpp"
 #include "Unsorted/ActorData.hpp"
+#include "Unsorted/ActorID.hpp"
 #include "Unsorted/Character.hpp"
 #include "Unsorted/Event.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
@@ -28,8 +29,8 @@
 #include "Unsorted/Player.hpp"
 #include "Unsorted/PlayerInteraction.hpp"
 #include "Unsorted/PlayerStatus.hpp"
-#include "dolphin/macros.h"
 #include "macros.h"
+
 
 #define MAX_COMMANDS 131
 
@@ -484,7 +485,7 @@ void EventScript::executeActorCmd() {
             JGeometry::TVec3f diff;
             diff.sub(*targetPos, chr->mPosition);
             chr->mTargetRotY = atan2BAM(diff.z, diff.x);
-            if (chr->mActorType == 0) {
+            if (chr->mActorType == ACTOR_LUIGE) {
                 sPlayerReaction.mLookAtTarget = targetPos;
                 sendPlayerInteraction(0, INTERACTION_LOOK_AT, &sPlayerReaction);
             }
