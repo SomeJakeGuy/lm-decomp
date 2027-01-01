@@ -2,6 +2,8 @@
 
 dummy_float_data()
 
+inline IMessageReceiver::~IMessageReceiver() {}
+
 MessageReceiver::MessageReceiver() {}
 
 MessageReceiver::~MessageReceiver() {}

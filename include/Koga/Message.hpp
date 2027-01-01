@@ -32,7 +32,7 @@ public:
 class IMessageReceiver {
 public:
     //Seems to be inlined where its used and doesn't show up in the final binary
-    /* 0x08 */ inline virtual ~IMessageReceiver() { }
+    /* 0x08 */ virtual ~IMessageReceiver() = 0;
     /* 0x0C */ virtual bool vt_0C(Koga::ToolDataIter* pIter) = 0;
     /* 0x10 */ virtual bool vt_10(Koga::ToolDataIter* pIter) = 0;
     /* 0x14 */ virtual bool vt_14(Koga::ToolDataIter* pIter, char* pName) = 0;
