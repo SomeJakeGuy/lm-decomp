@@ -84,7 +84,7 @@ bool AEnEBone::state_1_Init() {
 
     zako->getCharacter()->setVelocity(velocity);
     s16 angle = atan2BAM(velocity.z, velocity.x);
-    zako->getCharacter()->set_8A(angle);
+    zako->getCharacter()->setTargetRotY(angle);
 
     zako->fn_800BFB98("FLYC", 0);
 

@@ -18,8 +18,8 @@ u16 atan2BAM(f32 firstAxis, f32 secondAxis);
 Vec lineIntersectWithPlane(Vec* f2, Vec* f3, Vec* f4, Vec* f5);
 s32 getClosestPointOnLine(Vec* f1, Vec* f2, Vec* f3, f32* f4, Vec* f5);
 
-inline s32 randomIntModulate(s32 val) {
-    return randomInt() % val;
+inline s32 randomIntBelow(s32 limit) {
+    return randomInt() % limit;
 }
 
 #define PI_OVER_180 0.017453292f

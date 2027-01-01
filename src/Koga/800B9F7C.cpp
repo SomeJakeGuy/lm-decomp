@@ -1,4 +1,4 @@
-#include "Unsorted/character.hpp"
+#include "Unsorted/Character.hpp"
 #include "Koga/800B9F7C.hpp"
 
 extern void fn_8001B31C(u8, u8*, u8*);
@@ -68,7 +68,7 @@ namespace Koga {
 
     bool fn_800BA194(Mtx44 param_1, MoveObj* pObj) {
 
-        if (!fn_800E9ED0(pObj->get_3C())) return false;
+        if (!fn_800E9ED0(pObj->getActorType())) return false;
         Mtx stack_38;
 
         fn_80097B24(&stack_38, pObj, 0);

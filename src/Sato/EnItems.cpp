@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <functional>
 #include <stdio.h>
 #include <JSystem/JKernel/JKRMemArchive.hpp>
 
@@ -5,9 +7,10 @@
 #include "Koga/800E634C.hpp"
 #include "Koga/CharacterEventObserver.hpp"
 #include "Koga/EnTypesManager.hpp"
+#include "Koga/ToolData.hpp"
 #include "Sato/EnZako.hpp"
 #include "System/Scenes/SceneFunctionCalls.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 #include "Unsorted/PlayerInteraction.hpp"
 #include "System/MathUtils.hpp"
 #include "Koga/MathUtil.hpp"
@@ -104,7 +107,7 @@ bool EnItem::state_0_Behavior() {
         return true;
     }
 
-    const ToolDataRef& dataRef = getZako()->getToolDataRef();
+    const Koga::ToolDataIter& dataRef = getZako()->getToolDataIter();
     Koga::ToolData* pData = dataRef.mToolData;
     s32 entryIdx = dataRef.mEntryIndex;
 
@@ -213,8 +216,8 @@ bool EnItem::EnItem_fn_800D00B4() { return false; }
 
 void EnItem::fn_800D01EC() {
     PlayerInteractionInfo interactionInfo;
-    interactionInfo._78 = getZako()->getCharacter()->get_3C();
-    sendPlayerInteraction(0, INTERACTION_UNK15, &interactionInfo);
+    interactionInfo._78 = getZako()->getCharacter()->getActorType();
+    sendPlayerInteraction(0, INTERACTION_ITEM_GET, &interactionInfo);
 }
 
 EnemyStrategy* EnItem::getCondStrategy(CondTypes condType) {
@@ -286,14 +289,14 @@ bool EnKey::onCaptureEnd(Koga::CharacterEvent* pMsg) {
 
     u32 openDoorNo;
 
-    if (ToolDataRef::getValue(&getZako()->getToolDataRef(), "OpenDoorNo", &openDoorNo)) {
+    if (Koga::ToolDataIter::getValue(&getZako()->getToolDataIter(), "OpenDoorNo", &openDoorNo)) {
             PlayerInteractionInfo info;
             info.mOpenDoorNo = openDoorNo;
             sendPlayerInteraction(0, INTERACTION_KEY_GET, &info);
     } else {
-        ToolDataRef dataRef2 = _98;
+        Koga::ToolDataIter dataRef2 = _98;
 
-        if (ToolDataRef(_98).isValid()) {
+        if (Koga::ToolDataIter(_98).isValid()) {
             u32 openDoorNo;
             if (dataRef2.getToolData()->getValue(dataRef2.getEntryIndex(), "OpenDoorNo", &openDoorNo)) {
                 PlayerInteractionInfo info;
@@ -306,28 +309,21 @@ bool EnKey::onCaptureEnd(Koga::CharacterEvent* pMsg) {
     return true;
 }
 
-// https://decomp.me/scratch/izIKR
+static const char* sKeyNames[] = { "3_1" };
 void EnKey::initItemParams() {
     mThrowUp.loadParamsFromFile("/param/th/EnThrowupKey.prm");
     setFlagOn(ITEM_FLAG_2);
 
-    if (!getZako()->getToolDataRef().isValid()) {
+    if (!getZako()->getToolDataIter().isValid()) {
         setFlagOn(ITEM_FLAG_14);
     }
 
     const char* createName = "";
-
-    const char* createNameCheck = "3_1";
-
-
-    if (ToolDataRef::getValue(&getZako()->getToolDataRef(), "create_name", &createName)) {
-        char** i = &createNameCheck;
-
-        while (*i != "" && strcmp(*i, createName) != 0) {
-            i++;
-        }
-
-        if (*i != "") {
+    const Koga::ToolDataIter iter = getZako()->getToolDataIter();
+    if (Koga::ToolDataIter::isValid(iter.mToolData, iter.mEntryIndex) && iter.getValueUnchecked("create_name", &createName)) {
+        const char** pName = std::find_if(&sKeyNames[0], &sKeyNames[1], 
+            std::not1(std::bind2nd(std::ptr_fun(strcmp), createName)));
+        if (pName != &sKeyNames[1]) {
             fn_8018A2A0(0x381C);
         }
     }
@@ -346,7 +342,7 @@ void EnKey::EnItem_fn_800D00AC() {
     if (sParams.getIgnoreColFrame() < getTimer()) {
         getZako()->fn_800BFB98("NORMAL", 0);
     } else {
-        if (!getZako()->getToolDataRef().isValid()) {
+        if (!getZako()->getToolDataIter().isValid()) {
             getZako()->fn_800BFB98("NOMAPCOL", 0);
         }
     }
@@ -366,14 +362,14 @@ void EnKey::EnItem_fn_800D00B0() {
 bool EnKey::EnFiniteItem_fn_800D1318() { return true; }
 
 void EnMarioItem::initItemParams() {
-    const char* name = Koga::EnTypesManager::fn_800DAAF8(getZako()->getCharacter()->get_3C());
+    const char* name = Koga::EnTypesManager::getActorName(getZako()->getCharacter()->getActorType());
     char paramFilename[128];
     snprintf(paramFilename, 128, "/param/th/EnItem_%s.prm", name);
     mItemParams.load(paramFilename, getGameArc());
 
     setFlagOn(ITEM_FLAG_6);
 
-    if (!getZako()->getToolDataRef().isValid()) {
+    if (!getZako()->getToolDataIter().isValid()) {
         setFlagOn(ITEM_FLAG_10);
     }
 }
@@ -456,8 +452,8 @@ void EnFiniteItem::fn_800D11AC(EnZako* pZako) {
     if (fn_800D13D4()) {
         fn_80143174(pZako, 0.0f, 25.0f);
         getZako()->getCharacter()->setScale(1.0f, 1.0f, 1.0f);
-        getZako()->getCharacter()->set_84And86(0);
-        getZako()->getCharacter()->set_8CAnd8E(0);
+        getZako()->getCharacter()->setRotX(0);
+        getZako()->getCharacter()->setRotZ(0);
     }
 
     if (EnFiniteItem_fn_800D1318() || _90) return;

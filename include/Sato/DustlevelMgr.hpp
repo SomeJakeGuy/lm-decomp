@@ -68,8 +68,8 @@ public:
     virtual ~DustlevelMgr() {};
 
     // From MessageReceiver
-    virtual BOOL vt_0C(ToolDataRef*);
-    virtual BOOL vt_10(ToolDataRef*);
+    virtual bool vt_0C(Koga::ToolDataIter* pIter);
+    virtual bool vt_10(Koga::ToolDataIter* pIter);
 
     u32 fn_801300B8();
     void fn_801303EC();

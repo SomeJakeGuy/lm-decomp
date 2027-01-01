@@ -6,7 +6,18 @@
 #include <JSystem/JGeometry/JGVec3.hpp>
 
 namespace Koga {
-    class SimpleModeler {
+    class SimpleModelerBase {
+        public:
+            static s32 sSimpleModelerInitialized;
+            
+            SimpleModelerBase();
+            inline ~SimpleModelerBase() { sSimpleModelerInitialized -= 1;}
+
+            inline static s32 isSimpleModelerInitialized() { return sSimpleModelerInitialized; }
+            static void setInitialized();
+    };
+
+    class SimpleModeler : private SimpleModelerBase {
     public:
         struct SphereInfo {
             /* 0x00 */ Vec mTranslation;
@@ -27,11 +38,7 @@ namespace Koga {
         };
 
         SimpleModeler() {}
-
-        //https://decomp.me/scratch/ILg4C
-        /* 0x08 */ virtual ~SimpleModeler() {
-            sSimpleModelerInitialized -= 1;
-        }
+        /* 0x08 */ virtual ~SimpleModeler();
 
         static void newSimpleModeler();
         static void deleteSimpleModeler();
@@ -40,17 +47,16 @@ namespace Koga {
         bool addCylinder(const Vec& rTranslation, f32 width, f32 height, const GXColor& rColor);
         bool addCube(Mtx, const GXColor& rColor);
 
+        static inline void drawSphereInfo(const SphereInfo& rSphere);
+        static inline void drawCylinderInfo(const CylinderInfo& rCylinder);
+        static inline void drawCubeInfo(CubeInfo& rCube);
         void draw(); //Draws the models of each class in a loop.
-
-        SimpleModeler* fn_800BB88C();
-        void setInitialized();
     public:
         /* 0x004 */ MR::AssignableArray<SphereInfo, 32> mSpheres;
         /* 0x288 */ MR::AssignableArray<CylinderInfo, 32> mCylinders;
         /* 0x58C */ MR::AssignableArray<CubeInfo, 32> mCubes;
 
         static SimpleModeler* sCurSimpleModeler;
-        static int sSimpleModelerInitialized;
     };
 
 };

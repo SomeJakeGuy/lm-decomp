@@ -2,9 +2,8 @@
 #include "Koga/EnManager.hpp"
 #include "Koga/EnemyGenManager.hpp"
 #include "Koga/GameMode.hpp"
-#include "Koga/JmpMessage.hpp"
+#include "Koga/JMPMessageSender.hpp"
 #include "Koga/MissionMode.hpp"
-#include "Koga/Message.hpp"
 
 namespace Koga { 
     namespace GameModeUtil {
@@ -68,7 +67,7 @@ namespace Koga {
         ToolData::JMapData* getPathResource(const char* pName) {
             MissionMode* missionMode = MissionMode::getMissionMode();
 
-            return reinterpret_cast<ToolData::JMapData*>(missionMode->getMapArchiveResource(pName, 'PATH'));
+            return reinterpret_cast<ToolData::JMapData*>(missionMode->getMapArchiveResource(pName, MAP_PATH_FOLDER));
         }
 
         void addJmpReceiver(MessageReceiver* pReceiver) {

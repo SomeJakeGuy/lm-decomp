@@ -1,8 +1,9 @@
 #include "Ajioka/Generators/AGeHideSeek.hpp"
 #include "Koga/GeneratorEvent.hpp"
 #include "Sato/EnThought.hpp"
+#include "Unsorted/ActorID.hpp"
 #include "Unsorted/AssortedEnManager.hpp"
-#include "Unsorted/InGameFlagsUtil.hpp"
+#include "Unsorted/EventScript.hpp"
 #include "macros.h"
 
 dummy_float_data()
@@ -55,8 +56,9 @@ static EnemyStrategyState enemiesStates[7] = {
     },
 };
 
-static s32 lbl_8036D6DC[5] = {
-    124, 125, 126, 127, 128
+static s32 sBoxIDs[5] = {
+    ACTOR_IBOX01, ACTOR_IBOX02, ACTOR_IBOX03, 
+    ACTOR_IBOX04, ACTOR_IBOX05
 };
 
 AGeHideSeek::AGeHideSeek() : _19(0) {}
@@ -88,18 +90,18 @@ void AGeHideSeek::receiveMessage(GeneratorEvent* pMsg) {
 
     switch (msg) {
         case GeneratorEvent::MESSAGE_1:
-            for (int i = 0; i < 7; i++) {
+            for (s32 i = 0; i < 7; i++) {
                 if (_30[i] == pMsg->mThought->getStrategy()) {
                     _30[i] = nullptr;
                 }
             }
         break;
         case GeneratorEvent::MESSAGE_0:
-            pMsg->_8[lbl_8036D6DC[0]] = 1;
-            pMsg->_8[lbl_8036D6DC[1]] = 1;
-            pMsg->_8[lbl_8036D6DC[2]] = 1;
-            pMsg->_8[lbl_8036D6DC[3]] = 1;
-            pMsg->_8[lbl_8036D6DC[4]] = 1;
+            pMsg->_8[sBoxIDs[0]] = 1;
+            pMsg->_8[sBoxIDs[1]] = 1;
+            pMsg->_8[sBoxIDs[2]] = 1;
+            pMsg->_8[sBoxIDs[3]] = 1;
+            pMsg->_8[sBoxIDs[4]] = 1;
             break;
         default:
             break;
@@ -113,13 +115,13 @@ bool AGeHideSeek::state_0_Init() {
     _19 = 0;
 
     getGenerator()->initGenPath();
-    ToolDataRef data = getGenerator()->getToolDataRef();
+    Koga::ToolDataIter data = getGenerator()->getToolDataIter();
 
     data.mToolData->getValue(data.mEntryIndex, "pos_x", &mGeneratorPos.x);
     data.mToolData->getValue(data.mEntryIndex, "pos_y", &mGeneratorPos.y);
     data.mToolData->getValue(data.mEntryIndex, "pos_z", &mGeneratorPos.z);
 
-    for (int i =  0; i < 7; i++) {
+    for (s32 i =  0; i < 7; i++) {
         _30[i] = nullptr;
     }
 
@@ -132,7 +134,7 @@ bool AGeHideSeek::state_0_Behavior() { return true; }
 bool AGeHideSeek::state_1_Init() { return true; }
 
 bool AGeHideSeek::state_1_Behavior() {
-    if (EventScript::getFlagValue(mEnabledFlag)) {
+    if (EventScript::checkFlag(mEnabledFlag)) {
         u32 uVar1 = fn_80017ADC(mGeneratorPos, -1);
         // todo: needs to struct not decompiled yet
     }

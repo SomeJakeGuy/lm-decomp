@@ -21,27 +21,28 @@ namespace Koga {
         mData = nullptr;
     }
 
-    bool ToolData::getValue(int entryIndex, const char* key, u32* valueOut) const {
+    bool ToolData::getValue(s32 entryIndex, const char* key, u32* valueOut) const {
         s32 itemIndex = searchItemInfo(key);
         if (itemIndex < 0) {
             return FALSE;
         }
 
-        *valueOut = getUnsignedValue< u32 >(entryIndex, itemIndex);
+        *valueOut = getUnsignedValue<u32>(entryIndex, itemIndex);
         return TRUE;
     }
 
-    bool ToolData::getValue(int entryIndex, const char* key, s32* valueOut) const {
+    bool ToolData::getValue(s32 entryIndex, const char* key, s32* valueOut) const {
         s32 itemIndex = searchItemInfo(key);
         if (itemIndex < 0) {
             return FALSE;
         }
 
-        *valueOut = getSignedValue< s32 >(entryIndex, itemIndex);
+        s32 value = getRawValue<s32>(entryIndex, itemIndex);
+        *valueOut = value;
         return TRUE;
     }
 
-    bool ToolData::getValue(int entryIndex, const char* key, u8* valueOut) const {
+    bool ToolData::getValue(s32 entryIndex, const char* key, u8* valueOut) const {
         s32 itemIndex = searchItemInfo(key);
         if (itemIndex < 0) {
             return FALSE;
@@ -51,7 +52,7 @@ namespace Koga {
         return TRUE;
     }
 
-    bool ToolData::getValue(int entryIndex, const char* key, const char** valueOut) const {
+    bool ToolData::getValue(s32 entryIndex, const char* key, const char** valueOut) const {
         s32 itemIndex = searchItemInfo(key);
         if (itemIndex < 0) {
             return FALSE;
@@ -61,13 +62,13 @@ namespace Koga {
         return TRUE;
     }
 
-    bool ToolData::getValue(int entryIndex, const char* key, f32* valueOut) const {
+    bool ToolData::getValue(s32 entryIndex, const char* key, f32* valueOut) const {
         s32 itemIndex = searchItemInfo(key);
         if (itemIndex < 0) {
             return FALSE;
         }
 
-        *valueOut = getFloatValue(entryIndex, itemIndex);
+        *valueOut = getRawValue<f32>(entryIndex, itemIndex);
         return TRUE;
     }
 
@@ -75,7 +76,7 @@ namespace Koga {
         s32 nFields = mData->mNumFields;
         u32 hash = hashString(key);
 
-        for (int i = 0; i < nFields; ++i) {
+        for (s32 i = 0; i < nFields; ++i) {
             if (hash == mData->mItems[i].mHash) {
                 return i;
             }
@@ -84,12 +85,12 @@ namespace Koga {
         return -1;
     }
 
-    s32 ToolData::findEntryByValue(int fieldIndex, const u32 expectedValue, int entryIndex) {
-        int currIndex = entryIndex;
-        int maxIndex = mData->mNumEntries;
+    s32 ToolData::findEntryByValue(s32 fieldIndex, const u32 expectedValue, s32 entryIndex) {
+        s32 currIndex = entryIndex;
+        s32 maxIndex = mData->mNumEntries;
 
         while (currIndex < maxIndex) {
-            u32 currVal = getExpectedUnsignedValue(currIndex, fieldIndex);
+            u32 currVal = getUnsignedValue<u32>(currIndex, fieldIndex);
 
             if (currVal == expectedValue) {
                 return currIndex;
@@ -101,7 +102,7 @@ namespace Koga {
         return -1;
     }
 
-    s32 ToolData::findEntryByValue(int fieldIndex, const char* cmpStr, int entryIndex) {
+    s32 ToolData::findEntryByValue(s32 fieldIndex, const char* cmpStr, s32 entryIndex) {
         while (entryIndex < mData->mNumEntries) {
             const char* currStr = getStringValue(entryIndex, fieldIndex);
             if (strcmp(currStr, cmpStr) == 0) {
@@ -112,5 +113,4 @@ namespace Koga {
 
         return -1;
     }
-
-}  // namespace Koga
+}

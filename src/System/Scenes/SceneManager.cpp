@@ -74,7 +74,7 @@ namespace SceneManager {
     MapNumber sNextMapNo;
     static BOOL sSceneEnd;
     BOOL sDiscErrorActive;
-    s32 lbl_804D80B0;
+    s32 gPlayerCount;
     static s32 sUnusedSceneInt;
     static s32 lbl_804D80B8; // If set, would call fn_80188710
 

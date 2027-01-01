@@ -1,0 +1,35 @@
+#ifndef ALGORITHM_HPP
+#define ALGORITHM_HPP
+
+// Based on Petari's implementation here: https://github.com/SMGCommunity/Petari/blob/91e1a3a725698bf1663a33256ec521911d29f303/libs/MSL_C%2B%2B/include/algorithm
+
+namespace std {
+    template<class InputIterator, class T>
+    inline InputIterator find(InputIterator first, InputIterator last, const T& value) {
+        while (first != last && !(*first == value)) {
+            ++first;
+        }
+
+        return first;
+    }
+
+    template<class InputIterator, class Predicate>
+    inline InputIterator find_if(InputIterator first, InputIterator last, Predicate pred) {
+        while(first != last && !pred(*first)) {
+            ++first;
+        }
+
+        return first;
+    }
+
+    template <class InputIterator, class Function>
+    inline Function for_each(InputIterator first, InputIterator last, Function func) {
+        for (; first != last; ++first) {
+            func(*first);
+        }
+
+        return func;
+    }
+};
+
+#endif

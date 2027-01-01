@@ -40,16 +40,14 @@ void EnZako::attachPathData(const Koga::ToolData::JMapData* pPathData) {
 
 
 bool EnZako::attachPathData() {
-    ToolDataRef temp = getToolDataRef();
-    const char* pathName;
+    Koga::ToolDataIter ref = getToolDataIter();
+    const char* pathName = nullptr;
 
-
-    if (!temp.isValid() || !(temp.getToolData()->getValue(temp.getEntryIndex(), "path_name", &pathName)))  {
+    if (!Koga::ToolDataIter::isValid(ref.mToolData, ref.mEntryIndex) || !(ref.getValueUnchecked("path_name", &pathName)))  {
         return false;
-    } else {
-        mPathData.attach(Koga::GameModeUtil::getPathResource(pathName));
     }
 
+    mPathData.attach(Koga::GameModeUtil::getPathResource(pathName));
     return true;
 }
 

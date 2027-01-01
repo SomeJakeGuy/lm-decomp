@@ -3,20 +3,30 @@
 #include "Koga/EnTypesManager.hpp"
 #include "Koga/EnManager.hpp"
 #include "Koga/ParamInst.hpp"
+#include "Koga/ToolData.hpp"
 #include "Koga/UnkUtil.hpp"
 #include "Unsorted/ActorData.hpp"
-#include "Unsorted/AssortedEnManager.hpp"
-#include "macros.h"
+#include "Unsorted/80187920.hpp"
+#include "dolphin/macros.h"
 
 dummy_float_data()
 enemies_float_data()
 
-// TODO figure this out and stick this in the appropriate class/place
-// _0 is probably GroupID here
-SomeIntStruct intStruct[4] = {{5, 72}, {32, 222}, {130, 11}, {318, 177}};
-inline s32 forLine(u32 val) {
+struct ActorPoolInfo {
+    s32 mMaxMtxNum; // Max matrices allocated for S3DModel
+    s32 mActorType;
+};
+
+ActorPoolInfo sActorPool[4] = {
+    {5, 72}, 
+    {32, 222}, 
+    {130, 11}, 
+    {318, 177}
+};
+
+inline s32 findPoolIndex(u32 val) {
     for (s32 i = 0; i < 4; i++) {
-        if (val <= intStruct[i]._0) {
+        if (val <= sActorPool[i].mMaxMtxNum) {
             return i;
         }
     }
@@ -76,21 +86,12 @@ namespace Koga {
         sManager = nullptr;
     }
 
-    const char* EnTypesManager::fn_800DAAF8(s32 idx) {
+    const char* EnTypesManager::getActorName(s32 idx) {
        return ActorData::getActorName(idx);
     }
 
-    s32 EnTypesManager::fn_800DABA4(ToolDataRef* param_1) {
-        const char* name;
-
-        if (param_1->isValid() && param_1->getToolData()->getValue(param_1->mEntryIndex, "name", &name)) {
-            return EnTypesManager::fn_800DAB18(name);
-        }
-
-        return -1;
-    }
-
-    s32 EnTypesManager::fn_800DAB18(const char* pName) {
+    s32 EnTypesManager::getActorIndex(const char* pName) {
+        FORCE_DONT_INLINE
         u32 nameHash = hashStringSeperate(pName);
 
         for (u32 i = 0; i < ACTOR_COUNT; i++) {
@@ -104,14 +105,24 @@ namespace Koga {
         return -1;
     }
 
-    s32 EnTypesManager::fn_800DAC84(s32 idx) {
-        u32 groupID = fn_80187920(ActorData::getGroupID(idx));
-        return forLine(groupID);
+    s32 EnTypesManager::getActorIndex(const Koga::ToolDataIter& rActor) {
+        const char* name;
+
+        if (rActor.isValid() && rActor.getValueUnchecked("name", &name)) {
+            return EnTypesManager::getActorIndex(name);
+        }
+
+        return -1;
     }
 
-    s32 EnTypesManager::fn_800DAD00(s32 idx) {
-        u32 groupID = fn_80187920(ActorData::getGroupID(idx));
-        return intStruct[forLine(groupID)]._0;
+    s32 EnTypesManager::getPoolIndex(s32 actorType) {
+        u32 mtxNum = fn_80187920(ActorData::getModelID(actorType));
+        return findPoolIndex(mtxNum);
+    }
+
+    s32 EnTypesManager::getPoolMaxMtxNum(s32 actorType) {
+        u32 mtxNum = fn_80187920(ActorData::getModelID(actorType));
+        return sActorPool[findPoolIndex(mtxNum)].mMaxMtxNum;
     }
 
     s32 EnTypesManager::getEnemyLife(int enemyIdx) {
@@ -222,7 +233,7 @@ namespace Koga {
         return getManager()->mEnParams[enemyIdx].mCheckBox.get() & 1;
     }
 
-    s32 EnTypesManager::fn_800DB06C(s32 idx) {
-        return intStruct[idx]._4;
+    s32 EnTypesManager::getPoolActorType(s32 idx) {
+        return sActorPool[idx].mActorType;
     }
 }

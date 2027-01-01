@@ -1,7 +1,7 @@
 #include "Unsorted/ActorData.hpp"
 #include "Koga/EnTypesManager.hpp"
 
-ActorData ActorData::sActorData[ACTOR_COUNT] = {
+ActorData sActorData[] = {
     {0, 0, 0, 2, 0, -1, -1, "luige"},
     {0, 0, 0, 0xA, 0x800, -1, -1, "waluige"},
     {0x14, 3, 0, 2, 0x800, -1, -1, "dluige01"},
@@ -385,27 +385,27 @@ ActorData ActorData::sActorData[ACTOR_COUNT] = {
     {0x105, 4, 0, 2, 0, -1, -1, "mphand"},
 };
 
-u32 ActorData::getGroupID(s32 idx) {
-    return ActorData::sActorData[idx].mGroupID;
+u32 ActorData::getModelID(s32 actorType) {
+    return sActorData[actorType].mModelID;
 }
 
-u16 ActorData::fn_8006A36C(s32 idx) {
-    return ActorData::sActorData[idx]._4;
+u16 ActorData::fn_8006A36C(s32 actorType) {
+    return sActorData[actorType]._4;
 }
 
 u32 ActorData::getEnemyBrightColor(s32 idx) {
     return Koga::EnTypesManager::getEnemyBrightColor(idx);
 }
 
-const char* ActorData::getActorName(s32 idx) {
-    return ActorData::sActorData[idx].mActorName;
+const char* ActorData::getActorName(s32 actorType) {
+    return sActorData[actorType].mActorName;
 }
 
-u16 ActorData::checkFlags(s32 idx, u16 flag) {
-    ActorData* pData = &ActorData::sActorData[idx];
+u32 ActorData::checkFlags(s32 actorType, u32 flag) {
+    ActorData* pData = &sActorData[actorType];
     return pData->mFlags & flag;
 }
 
-ActorData* ActorData::getActorData(s32 idx) {
-    return &ActorData::sActorData[idx];
+ActorData* ActorData::getActorData(s32 actorType) {
+    return &sActorData[actorType];
 }

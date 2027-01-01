@@ -29,7 +29,7 @@ bool EnAttackBase::loadAttackParams(const char* pFilePath) {
 
 void EnAttackBase::sendAttack() {
     PlayerInteractionInfo info;
-    info.mSenderID = getZako()->getCharacter()->get_38();
+    info.mSenderID = getZako()->getCharacter()->getCharacterID();
     info._18 = vt_70()->mDamage.get();
     info._20 = EnAttackBase_fn_800DDF58();
     info._24 = 0;
@@ -43,7 +43,7 @@ void EnAttackBase::EnAttackBase_fn_800DDEC8() {
 
 
 bool EnAttackBase::EnAttackBase_fn_800DDED4() {
-    s32 disappearFrame = Koga::EnTypesManager::getEnemyDisappearFrame(getZako()->getCharacter()->get_3C());
+    s32 disappearFrame = Koga::EnTypesManager::getEnemyDisappearFrame(getZako()->getCharacter()->getActorType());
     if (disappearFrame == 0)
         return false;
 

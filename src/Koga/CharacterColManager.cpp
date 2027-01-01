@@ -1,55 +1,58 @@
 #include "Koga/CharacterColManager.hpp"
 #include "Unsorted/ActorData.hpp"
 
-static const unkCharactColStruct2 sUnkCharactColStruct = {
+CharacterColRecord* fn_800BE5C0(s32 actorType) {
+    return lbl_8038E118[actorType] != nullptr ? 
+        lbl_8038E118[actorType] : lbl_8038DD00[ActorData::getModelID(actorType)];
+}
+
+static const CharacterColDefault sCharacterColDefault = {
     {-1, 50.0, 0.0, 50.0, 0.0},
     {4.0, 100.0, 0.0, -50.0,0.0},
     {100.0, 100.0, 100.0, 0.0, 0.0, 0.0}
 };
 
-// Fake Match for now, will need to not const_cast, probably
-CharacterColElement::CharacterColElement() : mGroupID(0), _18(1) {
-    _1C.addMember(const_cast<unkCharactColStruct1*>(&sUnkCharactColStruct._0));
-    _0._4 = _1C.getArray();
-    _0._0 = _1C.getSize();
-    _0._8 = 1;
-    _0._C = &_C0;
-    _0._10 = &_D4;
-    _C0 = sUnkCharactColStruct._14;
-    _D4 = sUnkCharactColStruct._28;
+CharacterColElement::CharacterColElement() : mModelID(0), mIsDefault(1) {
+    mSpheres.addMember(sCharacterColDefault.mSphere);
+    mRecord.mSpheres = mSpheres.getArray();
+    mRecord.mSphereNum = mSpheres.getSize();
+    mRecord.mShape.mType = CharacterColShape::TYPE_CYLINDER;
+    mRecord.mShape.mCyl = &mCyl;
+    mRecord.mShape.mBox = &mBox;
+    mCyl = sCharacterColDefault.mCyl;
+    mBox = sCharacterColDefault.mBox;
 }
 
-void CharacterColElement::init(s32 param_1) {
-    _1C.resetSize();
-    mGroupID = ActorData::getGroupID(param_1);
+void CharacterColElement::init(s32 actorType) {
+    mSpheres.resetSize();
+    mModelID = ActorData::getModelID(actorType);
 
-    unkCharactColStruct5* unk = unkCharactColStruct5::lbl_8038E118[param_1] != nullptr ? 
-        unkCharactColStruct5::lbl_8038E118[param_1] : unkCharactColStruct5::lbl_8038DD00[ActorData::getGroupID(param_1)];
+    CharacterColRecord* pRecord = fn_800BE5C0(actorType);
 
-    _18 = 0;
-    for (int i = 0; i < unk->_0; i++) {
-        unkCharactColStruct1* unk2 = &unk->_4[i];
-        _1C.addMember(unk2);
+    mIsDefault = 0;
+    for (s32 i = 0; i < pRecord->mSphereNum; i++) {
+        CharacterColSphere* pSphere = &pRecord->mSpheres[i];
+        mSpheres.addMember(*pSphere);
     }
 
-    _0._4 = _1C.getArray();
-    _0._0 = _1C.getSize();
-    _0._8 = unk->_8;
-    _0._C = &_C0;
-    _0._10 = &_D4;
+    mRecord.mSpheres = mSpheres.getArray();
+    mRecord.mSphereNum = mSpheres.getSize();
+    mRecord.mShape.mType = pRecord->mShape.mType;
+    mRecord.mShape.mCyl = &mCyl;
+    mRecord.mShape.mBox = &mBox;
 
-    if (unk->_C != nullptr) {
-        _C0 = *unk->_C;
+    if (pRecord->mShape.mCyl != nullptr) {
+        mCyl = *pRecord->mShape.mCyl;
     }
 
-    if (unk->_10 != nullptr) {
-        _D4 = *unk->_10;
+    if (pRecord->mShape.mBox != nullptr) {
+        mBox = *pRecord->mShape.mBox;
     }
 }
 
 CharacterColManager::CharacterColManager() {
-    _4 = nullptr;
-    _4 = new CharacterColElement[ACTOR_COUNT];
+    mCharacterColElms = nullptr;
+    mCharacterColElms = new CharacterColElement[ACTOR_COUNT];
 
     for (CharacterColElement* currElm = begin(); currElm != end(); currElm++) {
         currElm->init(currElm - begin()); // Some sort of index management here, idk its gross
@@ -59,5 +62,5 @@ CharacterColManager::CharacterColManager() {
 CharacterColElement::~CharacterColElement() {}
 
 CharacterColManager::~CharacterColManager() {
-    delete [] _4;
+    delete [] mCharacterColElms;
 }

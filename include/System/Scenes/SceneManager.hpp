@@ -15,7 +15,8 @@ namespace SceneManager {
     extern SceneID sCurrSceneId;
     extern MapNumber sNextMapNo;
     extern BOOL sDiscErrorActive;
-    extern s32 lbl_804D80B0; // Definitely not AppearPointSlot, will need to re-evaluate this.
+    extern s32 gPlayerCount;
+    inline s32 getPlayerCount() { return gPlayerCount + 1; }
 }
 
 #endif

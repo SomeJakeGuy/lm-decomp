@@ -6,48 +6,73 @@
 
 #include "Sato/EnThought.hpp"
 
-namespace Koga {
-    class CharacterEvent;
-}
 
 class EnThought;
 class Character;
 class Player;
 
-enum CharacterState {
-    /* 0 */ DEFAULT_CHARSTATE,
-    /* 1 */ CHARSTATE_1,
-    /* 2 */ CHARSTATE_2
-};
+namespace Koga {
+    class CharacterEvent;
+    class unkEnManager1;
+    class ToolDataIter;
 
-class unkEnManager1 {
-public:
-    unkEnManager1();
-    ~unkEnManager1();
+    enum EnCharacterState {
+        /* 0 */ DEFAULT_CHARSTATE,
+        /* 1 */ CHARSTATE_DEAD,
+        /* 2 */ CHARSTATE_ALIVE,
+    };
 
-    /* 0x0 */ EnThought* _0;
-    /* 0x4 */ CharacterState mState;
-    /* 0x8 */ u32 _8;
-    /* 0xC */ u8 _C;
+    class EnCharacterStatus {
+        public:
+            EnCharacterStatus() : mState(DEFAULT_CHARSTATE), mPoolIdx(0) {}
+            EnCharacterStatus(const EnCharacterState& rState, s32& rPoolIndex) : mState(rState), mPoolIdx(rPoolIndex) {}
 
-    void fn_800E9A0C(EnThought*);
-    bool fn_800E9A58(s32);
-    void fn_800E9ACC();
+            bool operator==(const EnCharacterStatus& rOther) const {
+                return mState == rOther.mState && mPoolIdx == rOther.mPoolIdx;
+            }
+            inline bool operator()(const unkEnManager1&) const;
 
-    void fn_800E9B44();
-    void fn_800E9B74();
-    bool fn_800E9C38(const Koga::CharacterEvent&);
+            /* 0x0 */ EnCharacterState mState;
+            /* 0x4 */ s32 mPoolIdx;
+    };
 
-    bool fn_800E9C78();
-    Character* getCharacter();
-    void fn_800E9CDC(); // Something to do with invisible Character.
-    void* fn_800E9F90();
-};
+    class unkEnManager1 {
+        public:
+            unkEnManager1();
+            ~unkEnManager1();
 
-struct unkEnManager1Wrapper {
-    unkEnManager1* mBegin;
-    unkEnManager1* mEnd;
-};
+            void fn_800E9A0C(EnThought*);
+            bool fn_800E9A58(s32);
+            void fn_800E9ACC();
+
+            void fn_800E9B44();
+            void fn_800E9B74();
+            bool fn_800E9C38(const Koga::CharacterEvent&);
+
+            bool fn_800E9C78();
+            Character* getCharacter();
+            void fn_800E9CDC(); // Something to do with invisible Character.
+            void* fn_800E9F90();
+
+            inline bool isAlive() const { return mStatus.mState == CHARSTATE_ALIVE; }
+            inline EnThought* getEnThought() const { return _0; }
+            inline void setStrategyState(u16 state) {
+                _0->getStrategy()->setNextState(state);
+            }
+
+            /* 0x0 */ EnThought* _0;
+            /* 0x4 */ EnCharacterStatus mStatus;
+            /* 0xC */ u8 _C;
+    };
+
+    class unkEnManager1Wrapper {
+        public:
+            unkEnManager1Wrapper(unkEnManager1* pBegin, unkEnManager1* pEnd) : mBegin(pBegin), mEnd(pEnd) {}
+
+            unkEnManager1* mBegin;
+            unkEnManager1* mEnd;
+    };
+}
 
 // Return types or argument types could be wrong.
 Vec* fn_800E9568(s32);
@@ -58,41 +83,36 @@ s32 fn_800E96E8(JGeometry::TVec3f*, JGeometry::TVec3f*);
 s32 fn_800E971C(JGeometry::TVec3f*, JGeometry::TVec3f*);
 Player* getPlayer(s32);
 s32 fn_800E977C(s32, s32);
-void fn_800E97B0(s32);
-Character* fn_800E97DC(char*); // Gets something from ToolData by CodeName
-void fn_800E98E0(unkEnManager1Wrapper*);
-BOOL fn_800E9914(const char*, s32); //Probably some sort of static function
+void fn_800E97B0(s32); // Kill some character or something like that
+Character* getCharacterByCodeName(char*); // Gets something from ToolData by CodeName
+Koga::unkEnManager1Wrapper fn_800E98E0(); // Returns the wrapper or something similar instead.
+// Could be named like sendJMPMessage
+bool fn_800E9914(const char* pCodeName, char* pMessage); //Probably some sort of static function
 s32 fn_800E9948(const char*);
 s32 fn_800E9974(const char*);
 void fn_800E99A0();
 void fn_800E9DC8();
-void fn_800E9E04();
-void fn_800E9E48();
-void fn_800E9E8C();
+bool fn_800E9E04(s32 actorType);
+bool fn_800E9E48(s32 actorType);
+bool fn_800E9E8C(s32 actorType);
 void fn_800E9ED0();
 void fn_800E9F08();
 void fn_800E9F5C();
 void fn_800E9F90();
-void fn_800E9FCC();
-void fn_800EA0A8();
-bool fn_800EA0E0(unkEnManager1*);
-void fn_800EA134();
+bool fn_800E9FCC(s32 actorType);
+bool fn_800EA0A8(s32 actorType);
+bool fn_800EA0E0(Koga::unkEnManager1*);
+bool fn_800EA134(void*, s32);
 void fn_800EA174();
 
-static inline unkEnManager1* nextAlive(unkEnManager1Wrapper* list, unkEnManager1* current) {
+static inline Koga::unkEnManager1* nextAlive(Koga::unkEnManager1Wrapper* list, Koga::unkEnManager1* current) {
     current = current != nullptr ? current : list->mBegin;
     while (current != list->mEnd)
     {
-        if (current->mState == CHARSTATE_2 && fn_800EA0E0(current)) break;
+        if (current->mStatus.mState == Koga::CHARSTATE_ALIVE && fn_800EA0E0(current)) break;
         current++;
     }
     return current;
-}
-
-static inline unkEnManager1Wrapper getEnList() {
-    unkEnManager1Wrapper tmp;
-    fn_800E98E0(&tmp);
-    return tmp;
 }
 
 #endif

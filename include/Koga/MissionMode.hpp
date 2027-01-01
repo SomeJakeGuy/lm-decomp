@@ -1,8 +1,11 @@
-#ifndef MISSION_MODE_H_
-#define MISSION_MODE_H_
+#ifndef MISSION_MODE_HPP
+#define MISSION_MODE_HPP
 
 #include <JSystem/JORReflexible.hpp>
 #include "Koga/GameMode.hpp"
+
+#define MAP_JMP_FOLDER 'JMP '
+#define MAP_PATH_FOLDER 'PATH'
 
 class CharacterColManager;
 class JmpMessageSender;

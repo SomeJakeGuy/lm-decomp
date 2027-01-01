@@ -1,15 +1,15 @@
 #include <JSystem/JKernel/JKRFileFinder.hpp>
 #include <JSystem/JKernel/JKRArchive.hpp>
 #include <stdio.h>
+#include <algorithm>
 
 #include "Koga/MissionMode.hpp"
+#include "Koga/JMPMessageSender.hpp"
 #include "Koga/MapCol.hpp"
 #include "Koga/EnTypesManager.hpp"
 #include "Koga/EnManager.hpp"
 #include "Koga/EnemyGenManager.hpp"
-#include "Koga/JmpMessage.hpp"
 #include "Koga/CharacterColManager.hpp"
-#include "Koga/Message.hpp"
 #include "Koga/SimpleModeler.hpp"
 #include "Koga/ToolData.hpp"
 
@@ -17,6 +17,8 @@
 #include "System/Scenes/MainGameScene.hpp"
 
 dummy_float_data()
+static char sMapPath[] = "/Map/map";
+static const char sJmpDir[] = "/jmp";
 
 namespace Koga {
 
@@ -63,29 +65,22 @@ namespace Koga {
         return sMissionMode;
     }
 
-    //Needed for data ordering
-    void unk() {
-        char data[10];
-        sprintf(data, "/Map/map");
-    }
-
     void MissionMode::init() {
         char mapName[128];
 
-        sprintf(mapName, "%s%d.szp", "/Map/map", MainGameScene::sCurMapNo);
+        sprintf(mapName, "%s%d.szp", sMapPath, MainGameScene::sCurMapNo);
         mMapArchive = reinterpret_cast<JKRArchive*>(openCompressedArchive(mapName, nullptr));
 
         mEnMgr->loadCharacterInfo(mMapArchive);
-        s32 jmpFileCount = mMapArchive->countFile("/jmp") - 2;
+        s32 jmpFileCount = mMapArchive->countFile(sJmpDir) - 2;
 
         if (jmpFileCount > 0) {
             mJmpCount = jmpFileCount;
             mMapData = new ToolData[jmpFileCount];
 
-            JKRFileFinder* jmpFile = mMapArchive->getFirstFile("/jmp");
-            for (int i = 0; i < jmpFileCount; i++, jmpFile->findNextFile()) {
-                //Why the space lol
-                mMapData[i].attach((ToolData::JMapData*)mMapArchive->getResource('JMP ', jmpFile->mBase.mFileName));
+            JKRFileFinder* jmpFile = mMapArchive->getFirstFile(sJmpDir);
+            for (s32 i = 0; i < jmpFileCount; i++, jmpFile->findNextFile()) {
+                mMapData[i].attach((ToolData::JMapData*)mMapArchive->getResource(MAP_JMP_FOLDER, jmpFile->mBase.mFileName));
             }
             delete jmpFile;
         }
@@ -107,11 +102,9 @@ namespace Koga {
 
     void MissionMode::loadCollisionInfo(const char* pFile, const char* pPath) {
         MapCol* curColl = MapCol::getCurMapCol();
-
         curColl->load(mMapArchive->getResource(pFile), mMapArchive->getResource(pPath));
     }
 
-    // Toggles the loaded JMP tables between their blackout mode variants
     void MissionMode::toggleBlackoutTables(Mission mission) {
         switch (mission) {
         case MISSION_DEFAULT:
@@ -148,16 +141,14 @@ namespace Koga {
         return mMapArchive->getResource(type, name);
     }
 
-    //https://decomp.me/scratch/FshSz
     ToolData* MissionMode::getJmpResource(const char* pName) {
         ToolData jmpToolData;
-        jmpToolData.attach((ToolData::JMapData*)mMapArchive->getResource('JMP ', pName));
-        ToolData* mapData = &mMapData[0];
+        jmpToolData.attach((ToolData::JMapData*)mMapArchive->getResource(MAP_JMP_FOLDER, pName));
 
-        for (; mapData != &mMapData[mJmpCount] && mapData->getJMapData() != jmpToolData.getJMapData(); mapData++) {}
-
-        if (mapData == &mMapData[mJmpCount] || mapData->getJMapData() == nullptr)
+        ToolData* mapData = std::find(&mMapData[0], &mMapData[mJmpCount], jmpToolData);
+        if (mapData == &mMapData[mJmpCount] || !mapData->isValid()) {
             return nullptr;
+        }
 
         return mapData;
     }
