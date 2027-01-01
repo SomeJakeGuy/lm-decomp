@@ -1659,7 +1659,7 @@ void initGasSystem() {
 }
 
 inline void inline_8012cafc() {
-    Character* actor = fn_80069130((fn_800AD39C(0))->mActorId);
+    Character* actor = Character::getCharacter((fn_800AD39C(0))->mActorId);
     for (s32 type = 14; type <= 16; type++) {
         if (sGas.fn_80129228(actor, (GAS_TYPE) type)) {
             PlayerInteractionInfo info;

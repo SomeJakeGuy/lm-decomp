@@ -6,31 +6,31 @@ MessageReceiver::MessageReceiver() {}
 
 MessageReceiver::~MessageReceiver() {}
 
-BOOL MessageReceiver::vt_0C(ToolDataRef* param_1) { return 0; }
+bool MessageReceiver::vt_0C(ToolDataRef* pRef) { return 0; }
 
-BOOL MessageReceiver::vt_10(ToolDataRef* param_1) { return 0; }
+bool MessageReceiver::vt_10(ToolDataRef* pRef) { return 0; }
 
-BOOL MessageReceiver::vt_14(ToolDataRef* param_1, char* param_2) { return 0; }
+bool MessageReceiver::vt_14(ToolDataRef* pRef, char* pName) { return 0; }
 
 MessageSender::MessageSender() { }
 
 MessageSender::~MessageSender() { }
 
-bool MessageSender::addReceiver(MessageReceiver* receiver) {
+bool MessageSender::addReceiver(MessageReceiver* pReceiver) {
     if (_4.getSize() < 12) {
-        _4.addMember(&receiver);
+        _4.addMember(&pReceiver);
         return true;
     }
 
     return false;
 }
 
-s32 MessageSender::vt_14(MessageCallback1 fn, int arg0) {
+bool MessageSender::vt_14(MessageCallback1 fn, ToolDataRef* pRef) {
     s32 receiverCount = _4.getSize();
     MessageReceiver** instance = _4.getArray();
 
     for (s32 i = 0; i < receiverCount; ++instance, ++i) {
-        if ((*instance->*fn)(arg0) != 0) {
+        if ((*instance->*fn)(pRef) != 0) {
             return true;
         }
     }
@@ -38,12 +38,12 @@ s32 MessageSender::vt_14(MessageCallback1 fn, int arg0) {
     return false;
 }
 
-s32 MessageSender::vt_18(MessageCallback2 fn, int arg0, int arg1) {
+bool MessageSender::vt_18(MessageCallback2 fn, ToolDataRef* pRef, char* pName) {
     s32 receiverCount = _4.getSize();
     MessageReceiver** recv = _4.getArray();
 
     for (s32 i = 0; i < receiverCount; ++recv, ++i) {
-        if ((*recv->*fn)(arg0, arg1) != 0) {
+        if ((*recv->*fn)(pRef, pName) != 0) {
             return true;
         }
     }

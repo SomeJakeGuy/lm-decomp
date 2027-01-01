@@ -1,4 +1,7 @@
 #include "Koga/GameMode.hpp"
+#include "macros.h"
+
+dummy_float_data()
 
 namespace Koga {
     GameMode* GameModeBase::sCurrentGameMode = nullptr;

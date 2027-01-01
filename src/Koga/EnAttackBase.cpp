@@ -43,7 +43,7 @@ void EnAttackBase::EnAttackBase_fn_800DDEC8() {
 
 
 bool EnAttackBase::EnAttackBase_fn_800DDED4() {
-    s32 disappearFrame = Koga::EnTypesManager::getEnemyDisappearFrame(getZako()->getCharacter()->get_3C());
+    s32 disappearFrame = Koga::EnTypesManager::getEnemyDisappearFrame(getZako()->getCharacter()->getActorType());
     if (disappearFrame == 0)
         return false;
 
