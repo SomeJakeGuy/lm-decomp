@@ -56,7 +56,7 @@ public:
         };
 
         /* 0x00 */ u16 _0;
-        /* 0x06 */ u16 mDisplayListSize;
+        /* 0x02 */ u16 mDisplayListSize;
         /* 0x04 */ u32 mFlags;
         /* 0x08 */ u8 _8;
         /* 0x09 */ u8 mCullMode;
@@ -90,7 +90,7 @@ public:
         /* 0x08 */ s16 mSamplerIndices[8];
         /* 0x18 */ u8 _18[0x1A - 0x18];
         /* 0x1A */ s16 _1A;
-        /* 0x1B */ u8 _1C[0x28 - 0x1C];
+        /* 0x1C */ u8 _1C[0x28 - 0x1C];
     };
 
     struct Texture {
@@ -116,7 +116,7 @@ public:
     struct unk_40 {
         /* 0x00 */ u8 _0[0x4];
         /* 0x04 */ s16 _4[2];
-        /* 0x06 */ u8 _6[0x20 - 0x8];
+        /* 0x08 */ u8 _8[0x20 - 0x8];
     };
 
 
@@ -180,7 +180,11 @@ public:
     MtxPtr  fn_8001DC6C(s16 idx);
     void fn_8001DDC0(Mtx);
 
-    inline Header* getHeader() { return (Header*)(mData); }
+    inline Header* getHeader() { return reinterpret_cast<Header*>(mData); }
+
+    inline void* getBinData(u32 offset) const {
+        return mData + offset;
+    }
 
     inline bool checkFlag(u32 flag) { return (mFlags & flag) != 0; }
     inline void setFlagOn(u32 flag) { mFlags |= flag; }
@@ -194,12 +198,12 @@ public:
     /* 0x10 */ Texture* mTextures;
     /* 0x14 */ Sampler* mSamplers;
     /* 0x18 */ void* mVtxPositions;
-    /* 0x1C */ void* mVtxNormals;
+    /* 0x1C */ f32* mVtxNormals;
     /* 0x20 */ GXColor* mVtxColors0;
-    /* 0x24 */ void* mVtxTex0Coords;
-    /* 0x28 */ void* mVtxTex1Coords;
-    /* 0x2C */ void* mVtxTex2Coords;
-    /* 0x30 */ void* mVtxTex3Coords;
+    /* 0x24 */ f32* mVtxTex0Coords;
+    /* 0x28 */ f32* mVtxTex1Coords;
+    /* 0x2C */ f32* mVtxTex2Coords;
+    /* 0x30 */ f32* mVtxTex3Coords;
     /* 0x34 */ Material* mMaterials;
     /* 0x38 */ VertexGroup* mVertexGroups;
     /* 0x3C */ SceneGraphNode* mSceneGraphNodes;

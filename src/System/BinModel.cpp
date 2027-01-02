@@ -1,17 +1,14 @@
-#include <System/BinModel.hpp>
-#include "System/DiscFile.hpp"
-#include "System/MathUtils.hpp"
-#include "System/Memory.hpp"
-#include "dolphin/gx/GXEnum.h"
 #include <dolphin/gx.h>
 #include <dolphin/mtx.h>
 #include <dolphin/os.h>
+#include "System/BinModel.hpp"
+#include "System/DiscFile.hpp"
+#include "System/MathUtils.hpp"
+#include "System/Memory.hpp"
 
 extern bool lbl_804D8230;
 
-#define GET_BIN_DATA(type, offset) (type)(mData + offset)
-
-Mtx lbl_803A4BD0;
+static Mtx lbl_803A4BD0;
 
 BinModel::BinModel() {
     mLoadState = STATE_UNLOADED;
@@ -59,49 +56,49 @@ void BinModel::fn_8001CFB4(s8 param_1, s16 param_2, Mtx pDst) {
 void BinModel::loadFromHeader() {
     Header* header = getHeader();
 
-    mTextures = GET_BIN_DATA(Texture*, header->mTexturesOffset);
-    mSamplers = GET_BIN_DATA(Sampler*, header->mSamplersOffset);
-    mVtxPositions = GET_BIN_DATA(void*, header->mVtxPositionsOffset);
-    mMaterials = GET_BIN_DATA(Material*, header->mMaterialsOffset);
-    mVertexGroups = GET_BIN_DATA(VertexGroup*, header->mVertexGroupsOffset);
-    mSceneGraphNodes = GET_BIN_DATA(SceneGraphNode*, header->mSceneGraphNodesOffset);
-    _40 = GET_BIN_DATA(unk_40*, header->_40);
-    _44 = GET_BIN_DATA(unk_44*, header->_44);
+    mTextures = reinterpret_cast<Texture*>(getBinData(header->mTexturesOffset));
+    mSamplers = reinterpret_cast<Sampler*>(getBinData(header->mSamplersOffset));
+    mVtxPositions = getBinData(header->mVtxPositionsOffset);
+    mMaterials = reinterpret_cast<Material*>(getBinData(header->mMaterialsOffset));
+    mVertexGroups = reinterpret_cast<VertexGroup*>(getBinData(header->mVertexGroupsOffset));
+    mSceneGraphNodes = reinterpret_cast<SceneGraphNode*>(getBinData(header->mSceneGraphNodesOffset));
+    _40 = reinterpret_cast<unk_40*>(getBinData(header->_40));
+    _44 = reinterpret_cast<unk_44*>(getBinData(header->_44));
 
     if (header->mVtxNormalsOffset == 0) {
         mVtxNormals = nullptr;
     } else {
-        mVtxNormals = GET_BIN_DATA(void*, header->mVtxNormalsOffset);
+        mVtxNormals = reinterpret_cast<f32*>(getBinData(header->mVtxNormalsOffset));
     }
 
     if (header->mVtxColors0Offset == 0) {
         mVtxColors0 = nullptr;
     } else {
-        mVtxColors0 = GET_BIN_DATA(GXColor*, header->mVtxColors0Offset);
+        mVtxColors0 = reinterpret_cast<GXColor*>(getBinData(header->mVtxColors0Offset));
     }
 
     if (header->mVtxTex0CoordsOffset == 0) {
         mVtxTex0Coords = nullptr;
     } else {
-        mVtxTex0Coords = GET_BIN_DATA(void*, header->mVtxTex0CoordsOffset);
+        mVtxTex0Coords = reinterpret_cast<f32*>(getBinData(header->mVtxTex0CoordsOffset));
     }
 
     if (header->mVtxTex1CoordsOffset == 0) {
         mVtxTex1Coords = nullptr;
     } else {
-        mVtxTex1Coords = GET_BIN_DATA(void*, header->mVtxTex1CoordsOffset);
+        mVtxTex1Coords = reinterpret_cast<f32*>(getBinData(header->mVtxTex1CoordsOffset));
     }
 
     if (header->mVtxTex2CoordsOffset == 0) {
         mVtxTex2Coords = nullptr;
     } else {
-        mVtxTex2Coords = GET_BIN_DATA(void*, header->mVtxTex2CoordsOffset);
+        mVtxTex2Coords = reinterpret_cast<f32*>(getBinData(header->mVtxTex2CoordsOffset));
     }
 
     if (header->mVtxTex3CoordsOffset == 0) {
         mVtxTex3Coords = nullptr;
     } else {
-        mVtxTex3Coords = GET_BIN_DATA(void*, header->mVtxTex3CoordsOffset);
+        mVtxTex3Coords = reinterpret_cast<f32*>(getBinData(header->mVtxTex3CoordsOffset));
     }
 }
 
@@ -336,12 +333,12 @@ void BinModel::setCullMode(s16 idx) {
 
 void BinModel::drawNode(s16 idx) {
     // u8 cast is required to prevent extra mulli instruction
-    u8* VertexGroupPtr = (u8*)mVertexGroups;
+    u8* VertexGroupPtr = reinterpret_cast<u8*>(mVertexGroups);
 
     GXCallDisplayList(VertexGroupPtr + mVertexGroups[idx].mDisplayListOffset, mVertexGroups[idx].mDisplayListSize * 32);
 }
 
-// https://decomp.me/scratch/0CqUZ
+// https://decomp.me/scratch/NxS7e
 void BinModel::fn_8001D96C(s16 idx, Mtx pDst) {
     SceneGraphNode& node = mSceneGraphNodes[idx];
 
@@ -349,6 +346,7 @@ void BinModel::fn_8001D96C(s16 idx, Mtx pDst) {
     f32 scaleY = node.mScale.y; // f1
     f32 scaleZ = node.mScale.z; // f2
 
+    // TODO: Use sinShort and other inlines
     u16 angleX = ((u16)(0.5 + 182.04444 * node.mRotation.x) >> 4) & 0xFFFF;
     u16 angleY = ((u16)(0.5 + 182.04444 * node.mRotation.y) >> 4) & 0xFFFF;
     u16 angleZ = ((u16)(0.5 + 182.04444 * node.mRotation.z) >> 4) & 0xFFFF;
@@ -372,8 +370,8 @@ void BinModel::fn_8001D96C(s16 idx, Mtx pDst) {
     mtx[0][3] = translationX;
 
     mtx[1][0] = scaleX * (sinZ * cosY);
-    mtx[1][1] = scaleY * ((sinX * (cosZ * sinY)) + cosZ * cosX);
-    mtx[1][2] = scaleZ * ((-cosZ * sinX) + cosX * (cosZ * sinY));
+    mtx[1][1] = scaleY * ((sinX * (sinZ * sinY)) + cosZ * cosX);
+    mtx[1][2] = scaleZ * ((-cosZ * sinX) + cosX * (sinZ * sinY));
     mtx[1][3] = translationY;
 
     mtx[2][0] = scaleX * -sinY;
