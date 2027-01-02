@@ -5,6 +5,8 @@
 #include "macros.h"
 #include <types.h>
 
+#define PI_OVER_180 0.017453292f
+
 extern u32 lbl_80218210[2][4];
 extern f32 lbl_80218230[];
 extern f32 sinTable[1024];
@@ -22,8 +24,6 @@ inline s32 randomIntModulate(s32 val) {
     return randomInt() % val;
 }
 
-#define PI_OVER_180 0.017453292f
-
 #define RANDF() (randomInt() / MAX_U32_IN_FLOAT)
 static inline f32 randS() { return 1.0f - 2.0f * RANDF(); }
 static inline f32 randF() { return RANDF(); }
@@ -34,6 +34,18 @@ static inline u16 maxU16(u16 a, u16 b) { return a < b ? b : a; }
 static inline f32 minF(f32 a, f32 b) { return a > b ? b : a; }
 static inline s16 minS16(s16 a, s16 b) { return a > b ? b : a; }
 static inline u8 minU8(u8 a, u8 b) { return a > b ? b : a; }
+
+inline u16 getAngle(f32 value) {
+    return 0.5 + 182.04444 * value;
+}
+
+inline f32 sinShort(s16 angle) {
+    return sinTable[(angle >> 4)];
+}
+
+inline f32 cosShort(s16 angle) {
+    return cosTable[(angle >> 4)];
+}
 
 // TODO determine if this TU owns this, if ResetGX owns this, whatever the case may be.
 // TODO declared here for now though, defined in ResetGX.cpp
