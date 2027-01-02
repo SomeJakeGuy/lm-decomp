@@ -71,7 +71,7 @@ void MoveObj::fn_80068268(s32 val, JGeometry::TVec3<f32>& rVec) {
 
     if (mModel->_4 != nullptr) {
         setFlagOn(FLAG_80000);
-        fn_8013DCD8(_10C, _100, mPosition, val);
+        fn_8013DCD8(&_10C, &_100, &mPosition, val);
     }
 }
 

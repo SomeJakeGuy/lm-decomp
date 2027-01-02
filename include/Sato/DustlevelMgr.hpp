@@ -4,11 +4,11 @@
 #include <dolphin/mtx.h>
 
 #include "Koga/Message.hpp"
-#include "Sato/DustBase.hpp"
+#include "Sato/GasEffect.hpp"
 #include "Sato/saGrainControl.hpp"
 #include "System/MathUtils.hpp"
 
-class Dust : public DustBase {
+class Dust : public GasBase {
 public:
     Dust() {
         _458 = false;
@@ -25,6 +25,7 @@ public:
     void fn_8012E350();
     void fn_8012fc50();
 
+    // 1 = Mansion dust (luigi step, dust sucked by the poltergust, etc)
     static GrainParam sGrainParams[5];
 
     friend class DustlevelMgr;
